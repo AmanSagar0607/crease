@@ -236,6 +236,7 @@
 .site .showcase { --body-text: #49352b; --signal: var(--brand); color: #2d2d2d; border-radius: var(--radius-card); }
 .site .terminal { --focus-ring: var(--on-brand); }
 .site .sceneControls button { min-height: 44px; transition: background-color var(--motion-instant) ease; }
+.site .sceneControls button:not([aria-pressed='true']) { background: transparent; color: var(--on-brand); }
 .site .sceneControls button:hover:not([aria-pressed='true']) { background: var(--dark-surface); }
 .site .chart { gap: var(--space-5); }
 .site .chart button { min-width: 24px; }
@@ -362,7 +363,7 @@
 }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.site .showcase { background: linear-gradient(135deg, #eb3514, #ff6a3d 55%, #ffb38a); border: 0; }
+.site .showcase { background: linear-gradient(90deg, #a8260d 0%, #c12c10 48%, #ffb38a 100%); border: 0; }
 .site .showcase > div:first-child { color: white; }
 .site .showcase > div:first-child > p { color: white; }
 .site .home .showcase > div:first-child > p { color: white; }
