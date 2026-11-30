@@ -555,8 +555,12 @@ function CityLocationMap({ theme, countries, countryFeature, rows }: {
   rows: GeographyRow[];
 }) {
   const colors = COUNTRY_MAP_COLORS[theme];
+  const selectedCountry = countryFeature?.properties.ISO_A3;
+  const countryData = countries && selectedCountry
+    ? { ...countries, features: countries.features.filter((feature) => feature.properties.ISO_A3 === selectedCountry) }
+    : null;
   const fillPaint = useMemo(() => ({
-    'fill-color': ['case', ['>', ['coalesce', ['get', 'visitors'], 0], 0], colors.hover, colors.base],
+    'fill-color': colors.hover,
     'fill-opacity': .94,
   }), [colors]);
   const mappedRows = rows.filter((row) => row.latitude !== null && row.longitude !== null);
@@ -565,20 +569,44 @@ function CityLocationMap({ theme, countries, countryFeature, rows }: {
     <div className={`${s.demographicMap} ${s.cityGeoMap}`} role="region" aria-label="Map of cities in the selected country">
       <InteractiveMap blank theme={theme} center={[78, 22]} zoom={2.4} minZoom={1} maxZoom={6} scrollZoom={false} dragRotate={false} pitchWithRotate={false}>
         <FocusCountryOnOpen feature={countryFeature} zoom={2.8} />
-        {countries && <MapGeoJSON
-          data={countries}
+        {countryData && <MapGeoJSON
+          data={countryData}
           promoteId="NAME_LONG"
           fillPaint={fillPaint as never}
           linePaint={{ 'line-color': colors.line, 'line-width': .7 }}
         />}
-        {mappedRows.map((row) => <MapMarker key={row.key} longitude={row.longitude!} latitude={row.latitude!} anchor="bottom">
-          <MarkerContent><span className={s.cityMapMarker} aria-hidden="true" /></MarkerContent>
-          <MarkerTooltip><strong>{row.label}</strong><span>{row.visitors.toLocaleString()} {row.visitors === 1 ? 'visitor' : 'visitors'}</span></MarkerTooltip>
-        </MapMarker>)}
+        {mappedRows.map((row) => <CityLocationMarker key={row.key} row={row} />)}
         <MapControls position="top-right" showZoom />
       </InteractiveMap>
-      <span className={s.countryMapNote}>{mappedRows.length ? 'City dots show approximate locations' : 'No city coordinates available yet'}</span>
+      <span className={s.countryMapNote}>{mappedRows.length ? 'Select a city to zoom in · Approximate locations' : 'No city coordinates available yet'}</span>
     </div>
+  );
+}
+
+function CityLocationMarker({ row }: { row: GeographyRow }) {
+  const { map, isLoaded } = useMap();
+  const focusCity = () => {
+    if (!map || !isLoaded || row.latitude === null || row.longitude === null) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    map.flyTo({
+      center: [row.longitude, row.latitude],
+      zoom: 6,
+      duration: reduceMotion ? 0 : 550,
+    });
+  };
+
+  return (
+    <MapMarker longitude={row.longitude!} latitude={row.latitude!} anchor="bottom">
+      <MarkerContent>
+        <button
+          type="button"
+          className={s.cityMapMarker}
+          aria-label={`Zoom map to ${row.label}`}
+          onClick={(event) => { event.stopPropagation(); focusCity(); }}
+        />
+      </MarkerContent>
+      <MarkerTooltip><strong>{row.label}</strong><span>{row.visitors.toLocaleString()} {row.visitors === 1 ? 'visitor' : 'visitors'}</span></MarkerTooltip>
+    </MapMarker>
   );
 }
 
