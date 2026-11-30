@@ -425,14 +425,32 @@
 .panelBenefits a { display: grid; gap: 8px; padding: 24px; text-decoration: none !important; }
 .panelBenefits a + a { border-left: 1px solid var(--divider); }
 .panelBenefits span { color: var(--body-text); }
-.setupGrid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; }
-.setupGrid .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin-block: 32px; }
-.setupGrid .steps li { padding: 20px 0; }
-.setupGrid .install { min-width: 0; }
-.setupGrid .install a { display: inline-block; margin-top: 16px; }
+.setupGrid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: stretch; gap: 16px; margin-top: 48px; }
+.setupGrid .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.setupGrid .steps li { display: flex; flex-direction: column; min-height: 150px; padding: 24px; border: 1px solid var(--dark-divider); border-radius: 18px; background: #171717; transition: border-color var(--motion-fast) ease, transform var(--motion-fast) ease; }
+.setupGrid .steps li:first-child, .setupGrid .steps li:last-child { grid-column: 1 / -1; }
+.setupGrid .steps li:hover { border-color: color-mix(in srgb, var(--dark-accent) 70%, var(--dark-divider)); transform: translateY(-2px); }
+.setupGrid .steps li > span, .installEyebrow { display: block; margin-bottom: auto; color: var(--dark-accent); font: 600 12px/1.4 var(--font-mono); letter-spacing: .07em; }
+.setupGrid .steps strong { display: block; margin-top: 24px; font-size: clamp(20px, 2.3vw, 28px); line-height: 1.15; letter-spacing: -.035em; }
+.setupGrid .steps p { max-width: 36ch; margin: 10px 0 0; color: var(--dark-body); font-size: 14px; line-height: 1.55; }
+.setupGrid .install { display: flex; flex-direction: column; min-width: 0; min-height: 100%; margin: 0; padding: 24px; border: 1px solid var(--dark-divider); border-radius: 18px; background: #171717; overflow-wrap: anywhere; }
+.setupGrid .installEyebrow { margin: 0 0 24px; }
+.setupGrid .install h3 { font-size: clamp(22px, 2.5vw, 32px); line-height: 1.15; letter-spacing: -.035em; }
+.setupGrid .install .commandWindow { margin-top: 24px; }
+.setupGrid .install a { display: inline-flex; align-self: flex-start; align-items: center; min-height: 44px; margin-top: auto; padding-top: 24px; color: var(--on-brand); text-underline-offset: 5px; }
 @media (max-width: 800px) {
   .panelBenefits, .setupGrid { grid-template-columns: 1fr; }
   .panelBenefits a + a { border-left: 0; border-top: 1px solid var(--divider); }
+}
+@media (max-width: 560px) {
+  .setupGrid .steps { grid-template-columns: 1fr; }
+  .setupGrid .steps li:first-child, .setupGrid .steps li:last-child { grid-column: auto; }
+  .setupGrid .steps li { min-height: 136px; padding: 20px; }
+  .setupGrid .install { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setupGrid .steps li { transition: none; }
+  .setupGrid .steps li:hover { transform: none; }
 }
 .retentionVisual { display: flex; justify-content: space-between; position: relative; margin-top: 32px; padding-top: 24px; border-top: 4px solid var(--brand); font-size: 13px; }
 .retentionVisual::before, .retentionVisual::after { position: absolute; top: -9px; width: 14px; height: 14px; border: 2px solid var(--brand); border-radius: 50%; background: var(--surface); content: ''; }
