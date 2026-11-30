@@ -41,7 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning>
       <head>
         <Script id="Zappa-theme-init" strategy="beforeInteractive">
-          {`(function(){var key='Zappa-theme',theme='system';try{var stored=localStorage.getItem(key);if(stored==='system'||stored==='light'||stored==='dark')theme=stored;}catch(e){}var resolved=theme==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);root.setAttribute('data-theme',resolved);root.style.colorScheme=resolved;})();`}
+          {`(function(){var key='Zappa-theme',theme='light';try{var stored=localStorage.getItem(key);if(stored==='system'||stored==='light'||stored==='dark')theme=stored;}catch(e){}var resolved=theme==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);root.setAttribute('data-theme',resolved);root.style.colorScheme=resolved;})();`}
         </Script>
       </head>
       <body>

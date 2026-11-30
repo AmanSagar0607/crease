@@ -321,10 +321,30 @@
 .site .navigation { position: sticky; top: 0; background: var(--canvas); }
 .site .navigation nav { min-height: 64px; }
 .site .home .hero { padding-top: clamp(48px, 6vw, 96px); padding-bottom: clamp(72px, 11vw, 160px); }
-.site .home .hero::after { height: 50%; clip-path: none; background: radial-gradient(ellipse at bottom, color-mix(in srgb, var(--brand) 8%, transparent), transparent 68%); }
+.site .home .hero::after {
+  height: clamp(120px, 17vw, 240px);
+  clip-path: polygon(0 88%, 12% 88%, 12% 68%, 24% 68%, 24% 43%, 38% 43%, 38% 22%, 60% 22%, 60% 45%, 74% 45%, 74% 68%, 87% 68%, 87% 87%, 100% 87%, 100% 100%, 0 100%);
+  background: linear-gradient(0deg, var(--brand), #f58137 38%, #ffd7a5 78%, transparent);
+  filter: blur(12px);
+  opacity: .8;
+}
 .site .home .hero h1 { letter-spacing: -.04em; line-height: 1.05; font-weight: 600; }
 .site .home .hero > div > p { max-width: 58ch; font-size: clamp(1rem, 1.5vw, 1.125rem); }
 .trust, .quote { margin: 0 auto; width: min(100%, var(--container)); text-align: center; border-block-start: 1px solid var(--divider); }
+.site .announcement {
+  min-height: 36px;
+  background: color-mix(in srgb, var(--brand) 8%, var(--canvas));
+  color: var(--accent-text) !important;
+}
+.announcement button {
+  width: 32px;
+  min-height: 28px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.site .home #preview > p { margin-inline: auto; text-align: center; }
 .trust { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--layout-1) var(--layout-3); padding: var(--layout-2); list-style: none; color: var(--body-text); }
 .quote { padding: var(--layout-5) var(--layout-2); }
 .quote blockquote { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; }
@@ -340,3 +360,33 @@
   .site .values { grid-template-columns: 2fr 1fr 1fr; }
   .site .home .close { padding-block: 128px; }
 }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.site .showcase { background: linear-gradient(135deg, #eb3514, #ff6a3d 55%, #ffb38a); border: 0; }
+.site .showcase > div:first-child { color: white; }
+.site .showcase > div:first-child > p { color: white; }
+.site .home .showcase > div:first-child > p { color: white; }
+.site .chart button { border: 0; background: transparent; color: white; }
+.commandWindow { display: grid; gap: 20px; margin-top: 32px; padding: 24px; border: 1px solid #ffffff30; border-radius: 12px; background: #121214; color: white; }
+.commandWindow code { display: block; font: 13px/1.6 var(--font-mono, monospace); overflow-wrap: anywhere; }
+.commandTabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.commandTabs button { min-height: 44px; padding: 8px 12px; border: 1px solid #ffffff55; border-radius: 10px; background: transparent; color: white; }
+.commandTabs button[aria-pressed='true'] { background: white; color: #121214; }
+.commandWindow > button { justify-self: start; min-height: 44px; padding: 8px 16px; border: 1px solid white; border-radius: 10px; background: transparent; color: white; }
+.panelBenefits { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--divider); margin-top: 32px; }
+.panelBenefits a { display: grid; gap: 8px; padding: 24px; text-decoration: none !important; }
+.panelBenefits a + a { border-left: 1px solid var(--divider); }
+.panelBenefits span { color: var(--body-text); }
+.setupGrid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; }
+.setupGrid .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin-block: 32px; }
+.setupGrid .steps li { padding: 20px 0; }
+.setupGrid .install { min-width: 0; }
+.setupGrid .install a { display: inline-block; margin-top: 16px; }
+@media (max-width: 800px) {
+  .panelBenefits, .setupGrid { grid-template-columns: 1fr; }
+  .panelBenefits a + a { border-left: 0; border-top: 1px solid var(--divider); }
+}
+.retentionVisual { display: flex; justify-content: space-between; position: relative; margin-top: 32px; padding-top: 24px; border-top: 4px solid var(--brand); font-size: 13px; }
+.retentionVisual::before, .retentionVisual::after { position: absolute; top: -9px; width: 14px; height: 14px; border: 2px solid var(--brand); border-radius: 50%; background: var(--surface); content: ''; }
+.retentionVisual::before { left: 0; }
+.retentionVisual::after { right: 0; }

@@ -31,7 +31,7 @@ function applyTheme(theme: Theme) {
 }
 
 export default function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('system');
+  const [theme, setThemeState] = useState<Theme>('light');
 
   const setTheme = useCallback((nextTheme: Theme) => {
     setThemeState(nextTheme);
@@ -43,9 +43,9 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const readStoredTheme = (stored: string | null): Theme =>
-      stored === 'system' || stored === 'light' || stored === 'dark' ? stored : 'system';
+      stored === 'system' || stored === 'light' || stored === 'dark' ? stored : 'light';
 
-    let storedTheme: Theme = 'system';
+    let storedTheme: Theme = 'light';
     try {
       storedTheme = readStoredTheme(localStorage.getItem(STORAGE_KEY));
     } catch {}
