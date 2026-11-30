@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 const DEFAULT_ENDPOINT = 'https://www.zappa.in/api/ai-crawlers';
 const REGISTRY = [
   [/\bOAI-SearchBot\b/i, 'OAI-SearchBot', 'OpenAI', 'ai_search_crawler'],
@@ -7,7 +5,9 @@ const REGISTRY = [
   [/\bGPTBot\b/i, 'GPTBot', 'OpenAI', 'ai_training_crawler'],
   [/\bClaude-SearchBot\b/i, 'Claude-SearchBot', 'Anthropic', 'ai_search_crawler'],
   [/\bClaude-User\b/i, 'Claude-User', 'Anthropic', 'ai_assistant_fetcher'],
+  [/\bClaude-Agent\b/i, 'Claude-Agent', 'Anthropic', 'ai_assistant_fetcher'],
   [/\bClaudeBot\b/i, 'ClaudeBot', 'Anthropic', 'ai_training_crawler'],
+  [/\bPerplexity-User\b/i, 'Perplexity-User', 'Perplexity', 'ai_assistant_fetcher'],
   [/\bPerplexityBot\b/i, 'PerplexityBot', 'Perplexity', 'ai_search_crawler'],
   [/\bDuckAssistBot\b/i, 'DuckAssistBot', 'DuckDuckGo', 'ai_search_crawler'],
   [/\bGoogle-Extended\b/i, 'Google-Extended', 'Google', 'ai_training_crawler'],
@@ -71,7 +71,7 @@ export function createCrawlerMiddleware({ projectId, crawlerKey, endpoint = DEFA
         const payload = {
           projectId,
           requests: [{
-            requestId: randomUUID(),
+            requestId: globalThis.crypto.randomUUID(),
             timestamp: new Date().toISOString(),
             hostname,
             path,

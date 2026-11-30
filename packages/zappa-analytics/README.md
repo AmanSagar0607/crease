@@ -34,9 +34,27 @@ The SDK defaults to Zappa's hosted collector at `https://www.zappa.in/api/events
 
 Only initialize analytics when your consent policy permits it. Pass `enabled={false}` to the Next.js component until consent is granted, then render it with `enabled` set to `true`. `init` fails closed without a valid write key. The package tracks initial navigation, History API push/replace, query-only changes and browser back/forward, suppressing duplicate pageviews. It shares a persistent first-party visitor and session hint across tabs; the collector assigns the authoritative session after 30 minutes of inactivity or at a UTC day boundary. Use `analytics.reset()` to start a fresh anonymous identity and `analytics.optOut()` to stop collection and clear identifiers. Events are sent in batches of up to 20 and retried on transient network failures.
 
-## Server-side AI crawler observations (Node.js 18+)
+## AI crawler observations on Next.js/Vercel
 
-Browser tracking cannot see crawlers that do not execute JavaScript. For Node/Express-style sites, install the optional server middleware from the separate `./crawler` export:
+Browser analytics cannot see crawlers that do not execute JavaScript. For Next.js, add the collector to the site's existing `proxy.ts` (Next.js 16+) or `middleware.ts` (older Next.js). Do not replace existing auth, redirects, or rewrites; call the collector and keep the site's existing response logic:
+
+```ts
+import { createNextCrawlerProxy } from '@aman-sagar06077/zappa-analytics/next-crawler';
+
+const collectZappaCrawlerRequest = createNextCrawlerProxy({
+  projectId: process.env.ZAPPA_PROJECT_ID ?? '',
+  crawlerKey: process.env.ZAPPA_CRAWLER_KEY ?? '',
+});
+
+// Inside your existing proxy/middleware function, before returning its response:
+collectZappaCrawlerRequest(request, event);
+```
+
+The Next.js `event` argument keeps the small telemetry request alive after the site response is returned. The collector only reports recognized crawler-like GET/HEAD page requests, removes query strings, sends no IP address, and records status as `0` (unknown) because Proxy runs before the route. It recognizes search crawlers and user-triggered fetchers, including Perplexity-User and Claude-Agent. Extend your existing matcher to include public page routes while excluding static assets and API routes. In the Vercel project, set `ZAPPA_PROJECT_ID` and `ZAPPA_CRAWLER_KEY` as server-only environment variables, then redeploy. The key is private: never add a `NEXT_PUBLIC_` prefix or commit it.
+
+## AI crawler observations on Node/Express
+
+For Node/Express-style sites, use the optional server middleware from the separate `./crawler` export:
 
 ```js
 import express from 'express';
@@ -51,4 +69,4 @@ app.use(createCrawlerMiddleware({
 }));
 ```
 
-Generate or rotate the private crawler key in the Zappa dashboard under **Overview → AI Traffic → AI crawlers**. Set `ZAPPA_PROJECT_ID` and `ZAPPA_CRAWLER_KEY` on the website's server only; never expose the crawler key to browser code. The middleware logs recognized crawler-like requests asynchronously after the response completes. It records the hostname, query-free path, method, status, timestamp, bounded User-Agent and a deduplication ID; it does not send request bodies or IP addresses. Requests are identified by User-Agent patterns only and are explicitly marked **unverified**—this does not prove that a request came from the crawler operator. Apply your site's usual consent/privacy policy and deploy middleware only on the Node server that receives the requests.
+Generate or rotate the private crawler key in the Zappa dashboard under **Overview → AI Traffic → AI crawlers**. The middleware logs recognized crawler-like requests asynchronously after the response completes. It records the hostname, query-free path, method, status, timestamp, bounded User-Agent and a deduplication ID; it does not send request bodies or IP addresses. Requests are identified by User-Agent patterns only and are explicitly marked **unverified**—this does not prove that a request came from the crawler operator.

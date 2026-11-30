@@ -88,18 +88,26 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(key_response.status_code, 201, key_response.text)
         key = key_response.json()['crawler_key']
         self.assertTrue(key.startswith('ZappaCrawler_'))
+        self.assertEqual(main.ai_traffic.classify_crawler('Perplexity-User/1.0')['category'], 'ai_assistant_fetcher')
+        self.assertEqual(main.ai_traffic.classify_crawler('Claude-Agent/1.0')['category'], 'ai_assistant_fetcher')
         record = {'requestId':'test-request-001','timestamp':main.stamp(main.now()),'hostname':'example.com','path':'/docs','method':'GET','statusCode':200,'userAgent':'GPTBot/1.0'}
         payload = {'projectId':project['id'],'requests':[record]}
         response = self.client.post('/api/ai-crawlers', json=payload, headers={'x-zappa-crawler-key':key})
         self.assertEqual(response.status_code, 202, response.text)
         duplicate = self.client.post('/api/ai-crawlers', json=payload, headers={'x-zappa-crawler-key':key})
         self.assertEqual(duplicate.json()['accepted'], 0)
+        fetcher = {'requestId':'test-fetcher-002','timestamp':main.stamp(main.now()),'hostname':'example.com','path':'/pricing','method':'GET','statusCode':0,'userAgent':'Perplexity-User/1.0'}
+        fetcher_response = self.client.post('/api/ai-crawlers', json={'projectId':project['id'],'requests':[fetcher]}, headers={'x-zappa-crawler-key':key})
+        self.assertEqual(fetcher_response.status_code, 202, fetcher_response.text)
+        self.assertEqual(fetcher_response.json()['accepted'], 1)
         wrong_tenant = self.client.post('/api/ai-crawlers', json={'projectId':other['id'],'requests':[record]}, headers={'x-zappa-crawler-key':key})
         self.assertEqual(wrong_tenant.status_code, 401)
         private_data = self.client.get(f"/api/projects/{project['id']}/ai-crawlers?start={main.now().date()}&end={main.now().date()}")
         self.assertEqual(private_data.status_code, 200, private_data.text)
-        self.assertEqual(private_data.json()['total_rows'], 1)
-        self.assertEqual(private_data.json()['rows'][0]['verification_status'], 'unverified')
+        self.assertEqual(private_data.json()['total_rows'], 2)
+        self.assertTrue(all(row['verification_status'] == 'unverified' for row in private_data.json()['rows']))
+        fetcher_row = next(row for row in private_data.json()['rows'] if row['crawler'] == 'Perplexity-User')
+        self.assertEqual(fetcher_row['status_code'], 0)
 
     def test_cloudflare_geo_hmac_stores_normalized_snapshot_and_rejects_replay(self):
         self.client.cookies.set('__session', 'token')

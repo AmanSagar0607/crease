@@ -1,6 +1,6 @@
 {
   "name": "@aman-sagar06077/zappa-analytics",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Privacy-aware website analytics for Zappa projects.",
   "license": "MIT",
   "type": "module",
@@ -17,6 +17,10 @@
     "./crawler": {
       "types": "./crawler.d.ts",
       "default": "./crawler.js"
+    },
+    "./next-crawler": {
+      "types": "./next-crawler.d.ts",
+      "default": "./next-crawler.js"
     }
   },
   "files": [
@@ -26,6 +30,8 @@
     "next.d.ts",
     "crawler.js",
     "crawler.d.ts",
+    "next-crawler.js",
+    "next-crawler.d.ts",
     "README.md"
   ],
   "peerDependencies": {

@@ -10,6 +10,8 @@ test('classifies known AI and general search crawlers without claiming verificat
     crawler: 'OAI-SearchBot', organization: 'OpenAI', category: 'ai_search_crawler',
     detectionMethod: 'known_user_agent_match', verificationStatus: 'unverified',
   });
+  assert.equal(classifyCrawler('Mozilla/5.0 (compatible; Perplexity-User/1.0)').crawler, 'Perplexity-User');
+  assert.equal(classifyCrawler('Mozilla/5.0 Chrome/154; compatible; Claude-Agent/1.0').category, 'ai_assistant_fetcher');
   assert.equal(classifyCrawler('Mozilla/5.0 (compatible; Googlebot/2.1)').category, 'general_search_crawler');
   assert.equal(classifyCrawler('Mozilla/5.0 (compatible; UnknownCrawler/1.0)').category, 'unknown_bot');
   assert.equal(classifyCrawler('Mozilla/5.0 Chrome/126 Safari/537.36'), null);
