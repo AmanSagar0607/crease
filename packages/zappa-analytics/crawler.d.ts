@@ -32,6 +32,7 @@ export type CrawlerMiddlewareOptions = {
   endpoint?: string;
   fetchImpl?: (input: URL, init: Record<string, unknown>) => Promise<unknown>;
   timeoutMs?: number;
+  onDiagnostic?: (diagnostic: import('./web-crawler.js').CrawlerDiagnostic) => void;
 };
 
 export function classifyCrawler(userAgent: string | null | undefined): CrawlerMatch | null;

@@ -48,6 +48,31 @@ test('web collector reports safe diagnostics for missing config and API failures
   assert.deepEqual(diagnostics.at(-1), { code: 'collector_http_error', statusCode: 503 });
 });
 
+test('default timeout allows a slow backend wake-up and explicit timeout is diagnosed', async () => {
+  const diagnostics = [];
+  const slow = createWebCrawlerCollector({
+    projectId: 'project-1', crawlerKey: key,
+    fetchImpl: async () => new Promise((resolve) => setTimeout(() => resolve({ status: 202 }), 850)),
+    onDiagnostic: (value) => diagnostics.push(value),
+  });
+  let slowTask;
+  assert.equal(slow(request(), (task) => { slowTask = task; }), true);
+  await slowTask;
+  assert.deepEqual(diagnostics, []);
+
+  const timedOut = createWebCrawlerCollector({
+    projectId: 'project-1', crawlerKey: key, timeoutMs: 100,
+    fetchImpl: async (_url, options) => new Promise((resolve, reject) => {
+      options.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+    }),
+    onDiagnostic: (value) => diagnostics.push(value),
+  });
+  let timeoutTask;
+  assert.equal(timedOut(request(), (task) => { timeoutTask = task; }), true);
+  await timeoutTask;
+  assert.deepEqual(diagnostics.at(-1), { code: 'collector_timeout' });
+});
+
 test('web collector ignores ordinary users, API routes, and invalid scheduling callbacks', () => {
   const collect = createWebCrawlerCollector({ projectId: 'project-1', crawlerKey: key });
   const schedule = () => assert.fail('ignored requests must not schedule');

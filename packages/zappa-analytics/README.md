@@ -51,7 +51,7 @@ const collectCrawler = createWebCrawlerCollector({
 collectCrawler(request, (task) => executionContext.waitUntil(task));
 ```
 
-The callback is runtime-specific (`ctx.waitUntil` on Cloudflare, or `event.waitUntil` in Next.js); the collector itself is not. Keep your existing routing and response logic. Diagnostics identify missing credentials, transport errors, HTTP errors, and scheduling errors without logging the key, IP address, request body, or query string.
+The callback is runtime-specific (`ctx.waitUntil` on Cloudflare, or `event.waitUntil` in Next.js); the collector itself is not. Keep your existing routing and response logic. The default background-delivery timeout is 90 seconds (configurable up to 120 seconds) to accommodate sleeping free-tier backends without delaying the page response. Diagnostics identify missing credentials, timeouts, transport errors, HTTP errors, and scheduling errors without logging the key, IP address, request body, or query string.
 
 ### Next.js adapter
 

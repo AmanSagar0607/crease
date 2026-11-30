@@ -1,6 +1,8 @@
 import { classifyCrawler } from './crawler.js';
 
 const DEFAULT_ENDPOINT = 'https://www.zappa.in/api/ai-crawlers';
+const DEFAULT_TIMEOUT_MS = 90_000;
+const MAX_TIMEOUT_MS = 120_000;
 const PRIVATE_KEY = /^ZappaCrawler_[A-Za-z0-9_-]{32,}$/;
 const HOST_LABELS = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 const NON_PAGE_PATH = /(?:^\/_next\/|^\/api\/|\.(?:avif|bmp|css|gif|ico|jpe?g|js|map|mjs|png|svg|webp|woff2?|ttf|eot|pdf|zip|xml)$)/i;
@@ -17,7 +19,7 @@ export function createWebCrawlerCollector({
   crawlerKey,
   endpoint = DEFAULT_ENDPOINT,
   fetchImpl = globalThis.fetch,
-  timeoutMs = 800,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
   onDiagnostic,
 } = {}) {
   const diagnose = (code, statusCode) => {
@@ -36,7 +38,7 @@ export function createWebCrawlerCollector({
 
   const target = new URL(endpoint);
   if (target.protocol !== 'https:' && target.hostname !== 'localhost') throw new TypeError('The crawler endpoint must use HTTPS');
-  const safeTimeout = Math.max(100, Math.min(Number(timeoutMs) || 800, 3000));
+  const safeTimeout = Math.max(100, Math.min(Number(timeoutMs) || DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS));
 
   return function collectWebCrawlerRequest(request, schedule) {
     const userAgent = request?.headers?.get?.('user-agent')?.slice(0, 1024) ?? '';
@@ -76,7 +78,7 @@ export function createWebCrawlerCollector({
       .then((response) => {
         if (typeof response?.status === 'number' && response.status >= 400) diagnose('collector_http_error', response.status);
       })
-      .catch(() => diagnose('collector_transport_error'))
+      .catch(() => diagnose(controller.signal.aborted ? 'collector_timeout' : 'collector_transport_error'))
       .finally(() => clearTimeout(timeout));
 
     try {

@@ -5,7 +5,7 @@ export type WebCrawlerRequest = {
 };
 
 export type CrawlerDiagnostic = {
-  code: 'missing_credentials' | 'collector_http_error' | 'collector_transport_error' | 'schedule_failed';
+  code: 'missing_credentials' | 'collector_http_error' | 'collector_timeout' | 'collector_transport_error' | 'schedule_failed';
   statusCode?: number;
 };
 

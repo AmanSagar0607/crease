@@ -1,4 +1,6 @@
 const DEFAULT_ENDPOINT = 'https://www.zappa.in/api/ai-crawlers';
+const DEFAULT_TIMEOUT_MS = 90_000;
+const MAX_TIMEOUT_MS = 120_000;
 const REGISTRY = [
   [/\bOAI-SearchBot\b/i, 'OAI-SearchBot', 'OpenAI', 'ai_search_crawler'],
   [/\bChatGPT-User\b/i, 'ChatGPT-User', 'OpenAI', 'ai_assistant_fetcher'],
@@ -46,13 +48,17 @@ export function classifyCrawler(userAgent) {
  * Install on the site's own Node HTTP/Express-style server. It records only
  * crawler-like requests, never blocks the response, and strips the query string.
  */
-export function createCrawlerMiddleware({ projectId, crawlerKey, endpoint = DEFAULT_ENDPOINT, fetchImpl = globalThis.fetch, timeoutMs = 800 } = {}) {
+export function createCrawlerMiddleware({ projectId, crawlerKey, endpoint = DEFAULT_ENDPOINT, fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS, onDiagnostic } = {}) {
   if (typeof projectId !== 'string' || !projectId.trim()) throw new TypeError('projectId is required');
   if (typeof crawlerKey !== 'string' || !/^ZappaCrawler_[A-Za-z0-9_-]{32,}$/.test(crawlerKey)) throw new TypeError('A private Zappa crawler key is required');
   if (typeof fetchImpl !== 'function') throw new TypeError('Node.js fetch is required');
   const target = new URL(endpoint);
   if (target.protocol !== 'https:' && target.hostname !== 'localhost') throw new TypeError('The crawler endpoint must use HTTPS');
-  const safeTimeout = Math.max(100, Math.min(Number(timeoutMs) || 800, 3000));
+  const safeTimeout = Math.max(100, Math.min(Number(timeoutMs) || DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS));
+  const diagnose = (code, statusCode) => {
+    if (typeof onDiagnostic !== 'function') return;
+    try { onDiagnostic(statusCode === undefined ? { code } : { code, statusCode }); } catch { /* Diagnostics must not affect requests. */ }
+  };
 
   return function zappaCrawlerMiddleware(request, response, next) {
     const rawUserAgent = request?.headers?.['user-agent'];
@@ -89,7 +95,12 @@ export function createCrawlerMiddleware({ projectId, crawlerKey, endpoint = DEFA
           headers: { 'Content-Type': 'application/json', 'X-Zappa-Crawler-Key': crawlerKey },
           body: JSON.stringify(payload),
           signal: controller.signal,
-        })).catch(() => {}).finally(() => clearTimeout(timeout));
+        }))
+          .then((result) => {
+            if (typeof result?.status === 'number' && result.status >= 400) diagnose('collector_http_error', result.status);
+          })
+          .catch(() => diagnose(controller.signal.aborted ? 'collector_timeout' : 'collector_transport_error'))
+          .finally(() => clearTimeout(timeout));
       } catch {
         // Telemetry must not affect the website request.
       }
