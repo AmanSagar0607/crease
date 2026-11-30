@@ -9,7 +9,7 @@ import { alpha2ToAlpha3, alpha3ToAlpha2, alpha2ToNumeric, getName, registerLocal
 import englishLocale from 'i18n-iso-countries/langs/en.json';
 import type * as GeoJSON from 'geojson';
 import { Compass, Flame, Globe, Monitor, Smartphone, Tablet, UserRound, LogOut, SlidersHorizontal, ExternalLink, Sun, Moon } from 'lucide-react';
-import { Map as InteractiveMap, MapControls, MapGeoJSON, useMap } from '@/components/ui/map';
+import { Map as InteractiveMap, MapControls, MapGeoJSON, MapMarker, MarkerContent, MarkerTooltip, useMap } from '@/components/ui/map';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useWorldData } from '@/lib/use-world-data';
 import GitHubInstall from './GitHubInstall';
@@ -130,7 +130,7 @@ type Verification = {
   dns_name?: string;
 };
 type Breakdown = { label: string; count: number };
-type GeographyRow = { key: string; label: string; country_code: string | null; region_code: string | null; visitors: number; sessions: number; pageviews: number; conversions: number | null; verified_revenue: number | null; share: number };
+type GeographyRow = { key: string; label: string; country_code: string | null; region_code: string | null; latitude: number | null; longitude: number | null; visitors: number; sessions: number; pageviews: number; conversions: number | null; verified_revenue: number | null; share: number };
 type GeographyResponse = { rows: GeographyRow[]; total_rows: number; total_visitors: number; conversion_configured: boolean; verified_revenue_available: boolean; page: number; page_size: number };
 type SeriesPoint = { date: string; events: number; pageviews: number; visitors: number; sessions: number };
 type Metrics = { events: number; pageviews: number; visitors: number; sessions: number };
@@ -203,8 +203,8 @@ function saveWriteKey(projectId: string, key: string) {
 const SESSION_DEFINITION = 'Sessions end after 30 min idle or at UTC midnight';
 const NO_BREAKDOWNS: Breakdown[] = [];
 const COUNTRY_MAP_COLORS = {
-  dark: { base: '#1A1A1A', ramp: ['#30302E', '#6B6B6B', '#AAA69D', '#FF5A3A'], hover: '#FF5A3A', line: '#151412' },
-  light: { base: '#F7F6F2', ramp: ['#D9D8D3', '#B9B4AA', '#817D75', '#EB3514'], hover: '#EB3514', line: '#fffefa' },
+  dark: { base: '#1A1A1A', hover: '#FF5A3A', line: '#151412' },
+  light: { base: '#F7F6F2', hover: '#EB3514', line: '#fffefa' },
 } as const;
 
 class ApiError extends Error {
@@ -537,15 +537,49 @@ function countryFeatureCenter(feature: GeoJSON.Feature<GeoJSON.Geometry, { ISO_A
   ];
 }
 
-function FocusCountryOnOpen({ feature }: { feature: GeoJSON.Feature<GeoJSON.Geometry, { ISO_A3?: string }> | null }) {
+function FocusCountryOnOpen({ feature, zoom = 1.55 }: { feature: GeoJSON.Feature<GeoJSON.Geometry, { ISO_A3?: string }> | null; zoom?: number }) {
   const { map, isLoaded } = useMap();
   const center = useMemo(() => feature ? countryFeatureCenter(feature) : null, [feature]);
   useEffect(() => {
     if (!map || !isLoaded || !center) return;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    map.flyTo({ center, zoom: 1.55, duration: reduceMotion ? 0 : 550 });
-  }, [center, isLoaded, map]);
+    map.flyTo({ center, zoom, duration: reduceMotion ? 0 : 550 });
+  }, [center, isLoaded, map, zoom]);
   return null;
+}
+
+function CityLocationMap({ theme, countries, countryFeature, rows }: {
+  theme: 'dark' | 'light';
+  countries: GeoJSON.FeatureCollection<GeoJSON.Geometry, { NAME_LONG: string; ISO_A3?: string; visitors: number }> | null;
+  countryFeature: GeoJSON.Feature<GeoJSON.Geometry, { ISO_A3?: string }> | null;
+  rows: GeographyRow[];
+}) {
+  const colors = COUNTRY_MAP_COLORS[theme];
+  const fillPaint = useMemo(() => ({
+    'fill-color': ['case', ['>', ['coalesce', ['get', 'visitors'], 0], 0], colors.hover, colors.base],
+    'fill-opacity': .94,
+  }), [colors]);
+  const mappedRows = rows.filter((row) => row.latitude !== null && row.longitude !== null);
+
+  return (
+    <div className={`${s.demographicMap} ${s.cityGeoMap}`} role="region" aria-label="Map of cities in the selected country">
+      <InteractiveMap blank theme={theme} center={[78, 22]} zoom={2.4} minZoom={1} maxZoom={6} scrollZoom={false} dragRotate={false} pitchWithRotate={false}>
+        <FocusCountryOnOpen feature={countryFeature} zoom={2.8} />
+        {countries && <MapGeoJSON
+          data={countries}
+          promoteId="NAME_LONG"
+          fillPaint={fillPaint as never}
+          linePaint={{ 'line-color': colors.line, 'line-width': .7 }}
+        />}
+        {mappedRows.map((row) => <MapMarker key={row.key} longitude={row.longitude!} latitude={row.latitude!} anchor="bottom">
+          <MarkerContent><span className={s.cityMapMarker} aria-hidden="true" /></MarkerContent>
+          <MarkerTooltip><strong>{row.label}</strong><span>{row.visitors.toLocaleString()} {row.visitors === 1 ? 'visitor' : 'visitors'}</span></MarkerTooltip>
+        </MapMarker>)}
+        <MapControls position="top-right" showZoom />
+      </InteractiveMap>
+      <span className={s.countryMapNote}>{mappedRows.length ? 'City dots show approximate locations' : 'No city coordinates available yet'}</span>
+    </div>
+  );
 }
 
 function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Breakdown[]; loading: boolean; projectId: string; range: Range | null }) {
@@ -561,38 +595,29 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
   const [geoPage, setGeoPage] = useState(1);
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoError, setGeoError] = useState('');
-  const { byAlpha3, maxCount, total } = useMemo(() => {
+  const { byAlpha3, total } = useMemo(() => {
     const countryCounts = new Map<string, number>();
-    let max = 0;
     for (const row of rows) {
       const label = row.label.trim().toUpperCase();
       const code = /^[A-Z]{2}$/.test(label) ? alpha2ToAlpha3(label) : undefined;
       if (!code) continue;
       countryCounts.set(code, row.count);
-      max = Math.max(max, row.count);
     }
-    return { byAlpha3: countryCounts, maxCount: max, total: rows.reduce((sum, row) => sum + row.count, 0) };
+    return { byAlpha3: countryCounts, total: rows.reduce((sum, row) => sum + row.count, 0) };
   }, [rows]);
   const visible = rows.slice(0, 6);
   const unknown = rows.find((row) => row.label.trim().toLowerCase() === 'unknown');
   const colors = COUNTRY_MAP_COLORS[theme];
-  const maxStop = Math.max(1, maxCount);
   const fillPaint = useMemo(() => ({
     'fill-color': [
       'case',
       ['all', ['boolean', ['feature-state', 'hover'], false], ['>', ['coalesce', ['get', 'visitors'], 0], 0]],
       colors.hover,
-      [
-        'interpolate', ['linear'], ['coalesce', ['get', 'visitors'], 0],
-        0, colors.base,
-        maxStop * .25, colors.ramp[0],
-        maxStop * .5, colors.ramp[1],
-        maxStop * .75, colors.ramp[2],
-        maxStop, colors.ramp[3],
-      ],
+      ['>', ['coalesce', ['get', 'visitors'], 0], 0], colors.hover,
+      colors.base,
     ],
     'fill-opacity': .94,
-  }), [colors, maxStop]);
+  }), [colors]);
   const countries = useMemo(() => {
     if (!world) return null;
     return {
@@ -619,6 +644,11 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
       .find((code) => code && world.features.some((feature) => feature.properties.ISO_A3 === code));
     return leadingCode ? world.features.find((feature) => feature.properties.ISO_A3 === leadingCode) ?? null : null;
   }, [rows, world]);
+  const selectedCountryFeature = useMemo(() => {
+    if (!world || !selectedCountry) return null;
+    const alpha3 = alpha2ToAlpha3(selectedCountry.toUpperCase());
+    return alpha3 ? world.features.find((feature) => feature.properties.ISO_A3 === alpha3) ?? null : null;
+  }, [selectedCountry, world]);
 
   const activeGeoLevel = view === 'city' ? 'city' : view === 'region' ? 'region' : 'country';
   const activeGeoCountry = view === 'city' || view === 'region' ? selectedCountry : null;
@@ -757,10 +787,16 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
             </ul>
           </TabsContent>
           <TabsContent value="region" className={s.countryTabPanel}>
-            {!selectedCountry ? <div className={s.geoLevelEmpty}><strong>Select a country to view regions</strong><span>Choose a country from the map or Country tab.</span><button type="button" className={s.geoBackButton} onClick={() => setView('country')}>Browse countries</button></div> : <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('country'); setSelectedCountry(null); setSelectedRegion(null); }} backLabel={getName(selectedCountry, 'en') ?? selectedCountry} onChoose={(row) => chooseRegion(row.region_code)} />}
+            {!selectedCountry ? <div className={s.geoLevelEmpty}><strong>Select a country to view regions</strong><span>Choose a country from the map or Country tab.</span><button type="button" className={s.geoBackButton} onClick={() => setView('country')}>Browse countries</button></div> : <>
+              {geoRows.some((row) => !row.region_code) && <p className={s.countryDataNote}>Some visits have country data only, so their region and city are unknown. Enable the Cloudflare geo-ingest Worker for new visits; existing events cannot be backfilled.</p>}
+              <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('country'); setSelectedCountry(null); setSelectedRegion(null); }} backLabel={getName(selectedCountry, 'en') ?? selectedCountry} onChoose={(row) => chooseRegion(row.region_code)} />
+            </>}
           </TabsContent>
           <TabsContent value="city" className={s.countryTabPanel}>
-            {!selectedCountry || !selectedRegion ? <div className={s.geoLevelEmpty}><strong>Select a region to view cities</strong><span>Drill down from a country to a region.</span><button type="button" className={s.geoBackButton} onClick={() => setView(selectedCountry ? 'region' : 'country')}>Back to {selectedCountry ? 'regions' : 'countries'}</button></div> : <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('region'); setSelectedRegion(null); setGeoRows([]); setGeoPage(1); }} backLabel={selectedRegion} />}
+            {!selectedCountry || !selectedRegion ? <div className={s.geoLevelEmpty}><strong>Select a region to view cities</strong><span>{selectedCountry ? 'Choose a region with location data from the Region tab. Country-only visits cannot be divided into cities.' : 'Drill down from a country to a region.'}</span><button type="button" className={s.geoBackButton} onClick={() => setView(selectedCountry ? 'region' : 'country')}>Back to {selectedCountry ? 'regions' : 'countries'}</button></div> : <>
+              <CityLocationMap theme={theme} countries={countries} countryFeature={selectedCountryFeature} rows={geoRows} />
+              <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('region'); setSelectedRegion(null); setGeoRows([]); setGeoPage(1); }} backLabel={selectedRegion} />
+            </>}
           </TabsContent>
           </>
         ) : (

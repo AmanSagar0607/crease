@@ -121,7 +121,11 @@ export default {
       if (value) forwarded.set(name, value);
     }
     try {
-      const response = await fetch(target, { method: 'POST', headers: forwarded, body: bytes, redirect: 'error', signal: AbortSignal.timeout(10000) });
+      const response = await fetch(target, { method: 'POST', headers: forwarded, body: bytes, redirect: 'manual', signal: AbortSignal.timeout(10000) });
+      // Never forward the signed envelope or write key to a redirected host.
+      if ([301, 302, 303, 307, 308].includes(response.status)) {
+        return new Response(null, { status: 502, headers });
+      }
       const responseHeaders = new Headers(headers);
       responseHeaders.set('Content-Type', response.headers.get('content-type') || 'application/json');
       const retryAfter = response.headers.get('retry-after');

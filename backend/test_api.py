@@ -143,6 +143,7 @@ class ApiTest(unittest.TestCase):
         city = self.client.get(f"/api/projects/{project['id']}/geography?level=city&country=IN&region_code=KA&start={today}&end={today}")
         self.assertEqual([row['label'] for row in city.json()['rows']], ['Bengaluru'])
         self.assertEqual(city.json()['rows'][0]['visitors'], 1)
+        self.assertEqual((city.json()['rows'][0]['latitude'], city.json()['rows'][0]['longitude']), (12.97, 77.59))
         unicode_city = self.client.get(f"/api/projects/{project['id']}/geography?level=city&country=IN&region_code=MH&start={today}&end={today}")
         self.assertEqual([row['label'] for row in unicode_city.json()['rows']], ['मुंबई'])
         self.assertEqual(self.client.get(f"/api/projects/{other['id']}/geography?level=city&country=IN&region_code=KA&start={today}&end={today}").json()['total_visitors'], 1)
