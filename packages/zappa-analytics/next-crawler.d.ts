@@ -8,13 +8,7 @@ export type NextCrawlerEvent = {
   waitUntil(promise: Promise<unknown>): void;
 };
 
-export type NextCrawlerOptions = {
-  projectId: string;
-  crawlerKey: string;
-  endpoint?: string;
-  fetchImpl?: (input: URL, init: Record<string, unknown>) => Promise<unknown>;
-  timeoutMs?: number;
-};
+export type NextCrawlerOptions = import('./web-crawler.js').WebCrawlerCollectorOptions;
 
 /** Create an Edge-safe collector for Next.js Proxy or Middleware request events. */
 export function createNextCrawlerProxy(

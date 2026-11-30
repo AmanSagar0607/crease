@@ -34,9 +34,28 @@ The SDK defaults to Zappa's hosted collector at `https://www.zappa.in/api/events
 
 Only initialize analytics when your consent policy permits it. Pass `enabled={false}` to the Next.js component until consent is granted, then render it with `enabled` set to `true`. `init` fails closed without a valid write key. The package tracks initial navigation, History API push/replace, query-only changes and browser back/forward, suppressing duplicate pageviews. It shares a persistent first-party visitor and session hint across tabs; the collector assigns the authoritative session after 30 minutes of inactivity or at a UTC day boundary. Use `analytics.reset()` to start a fresh anonymous identity and `analytics.optOut()` to stop collection and clear identifiers. Events are sent in batches of up to 20 and retried on transient network failures.
 
-## AI crawler observations on Next.js/Vercel
+## AI crawler observations on any platform
 
-Browser analytics cannot see crawlers that do not execute JavaScript. For Next.js, add the collector to the site's existing `proxy.ts` (Next.js 16+) or `middleware.ts` (older Next.js). Do not replace existing auth, redirects, or rewrites; call the collector and keep the site's existing response logic:
+Browser analytics cannot see crawlers that do not execute JavaScript. Crawler observation is free and hosting-neutral, but it must run in a server/edge request hook because browsers do not receive these requests. The package provides a Web Request API for any runtime that supports `Request`, `fetch`, and a background-task callback, plus an Express/Node adapter below. It does not require a specific analytics hosting platform.
+
+```js
+import { createWebCrawlerCollector } from '@aman-sagar06077/zappa-analytics/web-crawler';
+
+const collectCrawler = createWebCrawlerCollector({
+  projectId: process.env.ZAPPA_PROJECT_ID,
+  crawlerKey: process.env.ZAPPA_CRAWLER_KEY,
+  onDiagnostic: (diagnostic) => console.error('[Zappa crawler]', diagnostic.code, diagnostic.statusCode ?? ''),
+});
+
+// In your server/edge request hook, before returning the normal response:
+collectCrawler(request, (task) => executionContext.waitUntil(task));
+```
+
+The callback is runtime-specific (`ctx.waitUntil` on Cloudflare, or `event.waitUntil` in Next.js); the collector itself is not. Keep your existing routing and response logic. Diagnostics identify missing credentials, transport errors, HTTP errors, and scheduling errors without logging the key, IP address, request body, or query string.
+
+### Next.js adapter
+
+For Next.js, add the adapter to the site's existing `proxy.ts` (Next.js 16+) or `middleware.ts` (older Next.js). Do not replace existing auth, redirects, or rewrites; call the collector and keep the site's existing response logic:
 
 ```ts
 import { createNextCrawlerProxy } from '@aman-sagar06077/zappa-analytics/next-crawler';
@@ -44,13 +63,14 @@ import { createNextCrawlerProxy } from '@aman-sagar06077/zappa-analytics/next-cr
 const collectZappaCrawlerRequest = createNextCrawlerProxy({
   projectId: process.env.ZAPPA_PROJECT_ID ?? '',
   crawlerKey: process.env.ZAPPA_CRAWLER_KEY ?? '',
+  onDiagnostic: ({ code, statusCode }) => console.error('[Zappa crawler]', code, statusCode ?? ''),
 });
 
 // Inside your existing proxy/middleware function, before returning its response:
 collectZappaCrawlerRequest(request, event);
 ```
 
-The Next.js `event` argument keeps the small telemetry request alive after the site response is returned. The collector only reports recognized crawler-like GET/HEAD page requests, removes query strings, sends no IP address, and records status as `0` (unknown) because Proxy runs before the route. It recognizes known search crawlers and user-triggered fetchers, including Perplexity-User and Claude-Agent. Unknown user agents that identify themselves with bot, crawler, spider, agent, assistant, or fetcher terms are also reported under generic unverified labels, so new providers do not require a package release just to appear. Extend your existing matcher to include public page routes while excluding static assets and API routes. In the Vercel project, set `ZAPPA_PROJECT_ID` and `ZAPPA_CRAWLER_KEY` as server-only environment variables, then redeploy. The key is private: never add a `NEXT_PUBLIC_` prefix or commit it.
+The Next.js `event` argument keeps the small telemetry request alive after the site response is returned. The collector only reports recognized crawler-like GET/HEAD page requests, removes query strings, sends no IP address, and records status as `0` (unknown) because Proxy runs before the route. It recognizes known search crawlers and user-triggered fetchers, including Perplexity-User and Claude-Agent. Unknown user agents that identify themselves with bot, crawler, spider, agent, assistant, or fetcher terms are also reported under generic unverified labels, so new providers do not require a package release just to appear. Extend your existing matcher to include public page routes while excluding static assets and API routes. Set `ZAPPA_PROJECT_ID` and `ZAPPA_CRAWLER_KEY` as server-only environment variables for the site runtime, then redeploy. The key is private: never add a `NEXT_PUBLIC_` prefix or commit it.
 
 ## AI crawler observations on Node/Express
 
