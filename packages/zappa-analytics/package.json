@@ -1,6 +1,6 @@
 {
   "name": "@aman-sagar06077/zappa-analytics",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Privacy-aware website analytics for Zappa projects.",
   "license": "MIT",
   "type": "module",

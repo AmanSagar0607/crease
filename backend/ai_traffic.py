@@ -54,6 +54,10 @@ _GENERIC_BOT = re.compile(
     r'pingdom|uptime|statuscake|gtmetrix|facebookexternalhit|slackbot|discordbot)',
     re.IGNORECASE,
 )
+_GENERIC_AI_AGENT = re.compile(
+    r'\b(?!user-agent\b)[a-z][a-z0-9._-]*(?:agent|assistant|fetcher)\b',
+    re.IGNORECASE,
+)
 
 
 def _matches_host(hostname: str, domain: str) -> bool:
@@ -86,6 +90,14 @@ def classify_crawler(user_agent: str | None) -> dict[str, str] | None:
                 'detection_method': 'known_user_agent_match',
                 'verification_status': 'unverified',
             }
+    if _GENERIC_AI_AGENT.search(value):
+        return {
+            'crawler_name': 'Unknown AI agent',
+            'organization': 'Unknown',
+            'category': 'ai_assistant_fetcher',
+            'detection_method': 'generic_ai_agent_match',
+            'verification_status': 'unverified',
+        }
     if _GENERIC_BOT.search(value):
         return {
             'crawler_name': 'Unknown bot',

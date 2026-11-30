@@ -21,6 +21,7 @@ const REGISTRY = [
   [/\bCCBot\b/i, 'CCBot', 'Common Crawl', 'unknown_bot'],
 ];
 const GENERIC_BOT = /(?:\bbot\b|crawler|spider|crawl|slurp|scrapy|archiver|headlesschrome|phantomjs|puppeteer|playwright|selenium|lighthouse|pagespeed|pingdom|uptime|statuscake|gtmetrix|facebookexternalhit|slackbot|discordbot)/i;
+const GENERIC_AI_AGENT = /\b(?!user-agent\b)[a-z][a-z0-9._-]*(?:agent|assistant|fetcher)\b/i;
 const HOST_LABELS = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
 /** Return a known UA match, explicitly unverified, or null for an ordinary UA. */
@@ -31,6 +32,9 @@ export function classifyCrawler(userAgent) {
     if (pattern.test(value)) {
       return { crawler, organization, category, detectionMethod: 'known_user_agent_match', verificationStatus: 'unverified' };
     }
+  }
+  if (GENERIC_AI_AGENT.test(value)) {
+    return { crawler: 'Unknown AI agent', organization: 'Unknown', category: 'ai_assistant_fetcher', detectionMethod: 'generic_ai_agent_match', verificationStatus: 'unverified' };
   }
   if (GENERIC_BOT.test(value)) {
     return { crawler: 'Unknown bot', organization: 'Unknown', category: 'unknown_bot', detectionMethod: 'generic_user_agent_match', verificationStatus: 'unverified' };

@@ -12,6 +12,11 @@ test('classifies known AI and general search crawlers without claiming verificat
   });
   assert.equal(classifyCrawler('Mozilla/5.0 (compatible; Perplexity-User/1.0)').crawler, 'Perplexity-User');
   assert.equal(classifyCrawler('Mozilla/5.0 Chrome/154; compatible; Claude-Agent/1.0').category, 'ai_assistant_fetcher');
+  assert.deepEqual(classifyCrawler('FutureSearchAgent/1.0'), {
+    crawler: 'Unknown AI agent', organization: 'Unknown', category: 'ai_assistant_fetcher',
+    detectionMethod: 'generic_ai_agent_match', verificationStatus: 'unverified',
+  });
+  assert.equal(classifyCrawler('User-Agent: Mozilla/5.0'), null);
   assert.equal(classifyCrawler('Mozilla/5.0 (compatible; Googlebot/2.1)').category, 'general_search_crawler');
   assert.equal(classifyCrawler('Mozilla/5.0 (compatible; UnknownCrawler/1.0)').category, 'unknown_bot');
   assert.equal(classifyCrawler('Mozilla/5.0 Chrome/126 Safari/537.36'), null);

@@ -9,7 +9,7 @@ export type CrawlerMatch = {
   crawler: string;
   organization: string;
   category: CrawlerCategory;
-  detectionMethod: 'known_user_agent_match' | 'generic_user_agent_match';
+  detectionMethod: 'known_user_agent_match' | 'generic_user_agent_match' | 'generic_ai_agent_match';
   verificationStatus: 'unverified';
 };
 
