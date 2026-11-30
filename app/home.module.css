@@ -349,7 +349,14 @@
 .compatibility svg { width: 16px; height: 16px; }
 
 .site .navigation { position: sticky; top: 0; background: var(--canvas); }
-.site .navigation nav { min-height: 64px; }
+.site .navigation nav { height: 72px; min-height: 72px; padding-block: 0; }
+@media (min-width: 981px) {
+  .site .navigation nav a { font-size: 16px; }
+  .site .navigation nav button { font-size: 16px; }
+}
+@media (max-width: 760px) {
+  .site .navigation nav { height: 56px; min-height: 56px; }
+}
 .site .home .hero { padding-top: clamp(48px, 6vw, 96px); padding-bottom: clamp(160px, 20vw, 280px); }
 @media (prefers-reduced-motion: reduce) {
   .hero > .heroGraphic { animation: none; }

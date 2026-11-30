@@ -26,5 +26,6 @@ Use Zappa's coral, Geist typography, and existing product data in a calm editori
 
 - Components A–M are present in `app/page.tsx`; E and G retain live client interactions.
 - Desktop, tablet, and narrow mobile screenshots have been inspected. The hero graphic, navigation, and preview frame stay inside the page width.
+- The five requested viewport overrides (375, 768, 1024, 1280, and 1536px) were measured in the browser. The browser's zoom made the effective CSS widths 417, 853, 1138, 1422, and 1707px; no page overflow appeared. A true 100% zoom pass is still needed for exact breakpoint evidence.
 - Production build and TypeScript checks pass after the latest layout changes.
-- Remaining completion checks: dedicated browser passes at 375, 768, 1024, 1280, and 1536 CSS pixels; keyboard, contrast, reduced-motion, light/dark/system, and reference comparison at each relevant state. The full-page Lighthouse desktop target is also unverified.
+- Remaining completion checks: exact CSS-pixel browser passes at 375, 768, 1024, 1280, and 1536px; keyboard, contrast, reduced-motion, theme, and reference comparison at each relevant state. The full-page Lighthouse desktop target is also unverified.
