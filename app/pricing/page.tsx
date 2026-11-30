@@ -3,6 +3,7 @@ import Link from 'next/link';
 import ThemeToggle from '../theme-toggle';
 import p from './pricing.module.css';
 import s from '../landing.module.css';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export const metadata: Metadata = {
   title: 'Pricing — Zappa',
@@ -222,26 +223,26 @@ export default function Pricing() {
             how much access you want.
           </p>
           <div className={p.tableWrap}>
-            <table className={p.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Included</th>
-                  <th scope="col">Free</th>
-                  <th scope="col">Open source</th>
-                  <th scope="col">Early access</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className={p.table}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Included</TableHead>
+                  <TableHead scope="col">Free</TableHead>
+                  <TableHead scope="col">Open source</TableHead>
+                  <TableHead scope="col">Early access</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {comparison.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row">{row.label}</th>
-                    <td data-label="Free">{row.free}</td>
-                    <td data-label="Open source">{row.open}</td>
-                    <td data-label="Early access">{row.early}</td>
-                  </tr>
+                  <TableRow key={row.label}>
+                    <TableHead scope="row">{row.label}</TableHead>
+                    <TableCell data-label="Free">{row.free}</TableCell>
+                    <TableCell data-label="Open source">{row.open}</TableCell>
+                    <TableCell data-label="Early access">{row.early}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </section>
 

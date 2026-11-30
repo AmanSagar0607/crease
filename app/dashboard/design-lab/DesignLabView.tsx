@@ -18,6 +18,7 @@ import { Activity, ArrowLeft, ArrowRight, ChevronDown, CircleHelp, RefreshCw, Se
 import type { Report } from '../reporting';
 import type { Project, Summary } from '../DashboardView';
 import s from './design-lab.module.css';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type Props = {
   project: Project | null;
@@ -335,24 +336,24 @@ function JourneyCard() {
         </div>
       </div>
       <div className={s.tableScroll}>
-        <table className={s.journeyTable}>
-          <thead>
-            <tr>
-              <th>Visitor</th>
-              <th>Source</th>
-              <th>Amount</th>
-              <th>Time to complete</th>
-              <th>Completed at</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colSpan={5}>
+        <Table className={s.journeyTable}>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">Visitor</TableHead>
+              <TableHead scope="col">Source</TableHead>
+              <TableHead scope="col">Amount</TableHead>
+              <TableHead scope="col">Time to complete</TableHead>
+              <TableHead scope="col">Completed at</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell colSpan={5}>
                 <EmptyState>No journey records available</EmptyState>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
       </div>
     </section>
   );

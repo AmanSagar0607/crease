@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { csvRows } from './csv';
 import { display, type CampaignRow, type Range, type Report } from './reporting';
 import s from './sections.module.css';
-import { Table } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type SortKey = 'campaign' | 'source' | 'visitors' | 'conversions' | 'conversion_rate';
 type SortDir = 'asc' | 'desc';
@@ -131,10 +131,10 @@ export default function CampaignsSection({ range, report, loading, error, onRetr
       ) : (
         <div className={s.scroll}>
           <Table className={s.table}>
-            <thead>
-              <tr>
+            <TableHeader>
+              <TableRow>
                 {columns.map((column) => (
-                  <th
+                  <TableHead scope="col"
                     key={column.key}
                     className={column.numeric ? s.num : undefined}
                     aria-sort={sort.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
@@ -143,29 +143,29 @@ export default function CampaignsSection({ range, report, loading, error, onRetr
                       {column.label}
                       {sort.key === column.key ? (sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}
                     </button>
-                  </th>
+                  </TableHead>
                 ))}
-                <th>
+                <TableHead scope="col">
                   <span className="sr-only">Inspect</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filtered.map((row, index) => (
-                <tr key={`${row.campaign}-${row.source}-${index}`}>
-                  <td title={row.campaign}>{row.campaign}</td>
-                  <td>{row.source || 'Unknown'}</td>
-                  <td className={s.num}>{display(row.visitors)}</td>
-                  <td className={s.num}>{display(row.conversions)}</td>
-                  <td className={s.num}>{display(row.conversion_rate, true)}</td>
-                  <td>
+                <TableRow key={`${row.campaign}-${row.source}-${index}`}>
+                  <TableCell title={row.campaign}>{row.campaign}</TableCell>
+                  <TableCell>{row.source || 'Unknown'}</TableCell>
+                  <TableCell className={s.num}>{display(row.visitors)}</TableCell>
+                  <TableCell className={s.num}>{display(row.conversions)}</TableCell>
+                  <TableCell className={s.num}>{display(row.conversion_rate, true)}</TableCell>
+                  <TableCell>
                     <button className={s.linkButton} type="button" onClick={() => onInspect(row.campaign)}>
                       Inspect
                     </button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
+            </TableBody>
           </Table>
         </div>
       )}

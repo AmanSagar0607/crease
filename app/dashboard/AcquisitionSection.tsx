@@ -5,7 +5,7 @@ import { csvRows } from './csv';
 import { compareLabel, display, type AcquisitionRow, type AttributionModel, type Range, type Report } from './reporting';
 import useOverviewReport from './useOverviewReport';
 import s from './sections.module.css';
-import { Table } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type SortKey = 'source' | 'medium' | 'campaign' | 'visitors' | 'sessions' | 'conversions' | 'conversion_rate';
 type SortDir = 'asc' | 'desc';
@@ -228,36 +228,36 @@ export default function AcquisitionSection({
         <>
           <div className={s.scroll}>
             <Table className={s.table}>
-              <thead>
-                <tr>
+              <TableHeader>
+                <TableRow>
                   {columns.map((column) => (
-                    <th key={column.key} className={column.numeric ? s.num : undefined} aria-sort={sort.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}>
+                    <TableHead scope="col" key={column.key} className={column.numeric ? s.num : undefined} aria-sort={sort.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}>
                       <button type="button" onClick={() => toggleSort(column.key)}>
                         {column.label}
                         {sort.key === column.key ? (sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}
                       </button>
-                    </th>
+                    </TableHead>
                   ))}
                   {compare && (
-                    <th className={s.num}>vs previous</th>
+                    <TableHead scope="col" className={s.num}>vs previous</TableHead>
                   )}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {visible.map((row, index) => {
                   const previous = previousRows.get(`${row.source}|${row.medium}|${row.campaign}`);
                   const tag = deltaTag(row.visitors, previous?.visitors ?? null);
                   return (
-                    <tr key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
-                      <td title={row.source}>{row.source}</td>
-                      <td>{cell(row.medium)}</td>
-                      <td>{cell(row.campaign)}</td>
-                      <td className={s.num}>{display(row.visitors)}</td>
-                      <td className={s.num}>{display(row.sessions)}</td>
-                      <td className={s.num}>{display(row.conversions)}</td>
-                      <td className={s.num}>{display(row.conversion_rate, true)}</td>
+                    <TableRow key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
+                      <TableCell title={row.source}>{row.source}</TableCell>
+                      <TableCell>{cell(row.medium)}</TableCell>
+                      <TableCell>{cell(row.campaign)}</TableCell>
+                      <TableCell className={s.num}>{display(row.visitors)}</TableCell>
+                      <TableCell className={s.num}>{display(row.sessions)}</TableCell>
+                      <TableCell className={s.num}>{display(row.conversions)}</TableCell>
+                      <TableCell className={s.num}>{display(row.conversion_rate, true)}</TableCell>
                       {compare && (
-                        <td className={s.num}>
+                        <TableCell className={s.num}>
                           {previousReport.loading ? (
                             <span className={s.muted}>…</span>
                           ) : (
@@ -265,12 +265,12 @@ export default function AcquisitionSection({
                               {tag ?? '—'}
                             </span>
                           )}
-                        </td>
+                        </TableCell>
                       )}
-                    </tr>
+                    </TableRow>
                   );
                 })}
-              </tbody>
+              </TableBody>
             </Table>
           </div>
           <div className={s.footerRow}>

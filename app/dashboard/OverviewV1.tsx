@@ -6,6 +6,7 @@ import type { AnalyticsSection } from './navigation';
 import { compareLabel, display, displayPagePath, eventLabel, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
 import TrafficChart from './TrafficChart';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type Props = {
   projectId?: string;
@@ -378,26 +379,26 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 </p>
                 {acquisition.length ? (
                   <div className={s.scroll}>
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Source</th>
-                          <th>Campaign</th>
-                          <th>Visitors</th>
-                          <th>Sessions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead scope="col">Source</TableHead>
+                          <TableHead scope="col">Campaign</TableHead>
+                          <TableHead scope="col">Visitors</TableHead>
+                          <TableHead scope="col">Sessions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {acquisition.slice(0, 8).map((row, index) => (
-                          <tr key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
-                            <td>{row.source}</td>
-                            <td>{row.campaign || '—'}</td>
-                            <td>{display(row.visitors)}</td>
-                            <td>{display(row.sessions)}</td>
-                          </tr>
+                          <TableRow key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
+                            <TableCell>{row.source}</TableCell>
+                            <TableCell>{row.campaign || '—'}</TableCell>
+                            <TableCell>{display(row.visitors)}</TableCell>
+                            <TableCell>{display(row.sessions)}</TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 ) : (
                   <div className={s.empty}>
@@ -425,24 +426,24 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 </div>
                 {report.campaigns.length ? (
                   <div className={s.scroll}>
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Campaign</th>
-                          <th>Source</th>
-                          <th>Visitors</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead scope="col">Campaign</TableHead>
+                          <TableHead scope="col">Source</TableHead>
+                          <TableHead scope="col">Visitors</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {report.campaigns.slice(0, 8).map((row, index) => (
-                          <tr key={`${row.campaign}-${row.source}-${index}`}>
-                            <td>{row.campaign}</td>
-                            <td>{row.source || 'Unknown'}</td>
-                            <td>{display(row.visitors)}</td>
-                          </tr>
+                          <TableRow key={`${row.campaign}-${row.source}-${index}`}>
+                            <TableCell>{row.campaign}</TableCell>
+                            <TableCell>{row.source || 'Unknown'}</TableCell>
+                            <TableCell>{display(row.visitors)}</TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 ) : null}
               </section>}
@@ -468,28 +469,28 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 </div>
                 {report.landing_pages.length ? (
                   <div className={s.scroll}>
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Page</th>
-                          <th>Visitors</th>
-                          <th>Sessions</th>
-                          <th>Conversions</th>
-                          <th>Rate</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead scope="col">Page</TableHead>
+                          <TableHead scope="col">Visitors</TableHead>
+                          <TableHead scope="col">Sessions</TableHead>
+                          <TableHead scope="col">Conversions</TableHead>
+                          <TableHead scope="col">Rate</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {report.landing_pages.slice(0, 8).map((row) => (
-                          <tr key={row.path}>
-                            <td>{row.path}</td>
-                            <td>{display(row.visitors)}</td>
-                            <td>{display(row.sessions)}</td>
-                            <td>{display(row.conversions)}</td>
-                            <td>{display(row.conversion_rate, true)}</td>
-                          </tr>
+                          <TableRow key={row.path}>
+                            <TableCell>{row.path}</TableCell>
+                            <TableCell>{display(row.visitors)}</TableCell>
+                            <TableCell>{display(row.sessions)}</TableCell>
+                            <TableCell>{display(row.conversions)}</TableCell>
+                            <TableCell>{display(row.conversion_rate, true)}</TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 ) : (
                   <div className={s.empty}>Landing pages appear after page views arrive.</div>

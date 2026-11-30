@@ -5,7 +5,7 @@ import AnalyticsCharts from './AnalyticsCharts';
 import { csvRows } from './csv';
 import { display, type LandingRow, type Range, type Report } from './reporting';
 import s from './sections.module.css';
-import { Table } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type BreakdownRow = { label: string; count: number };
 type SeriesPoint = { date: string; events: number; pageviews: number; visitors: number; sessions: number };
@@ -135,22 +135,22 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
               {filteredPages.length ? (
                 <div className={s.scroll}>
                   <Table className={s.table}>
-                    <thead>
-                      <tr>
-                        <th>Page</th>
-                        <th className={s.num}>Page views</th>
-                        <th className={s.num}>Share</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead scope="col">Page</TableHead>
+                        <TableHead scope="col" className={s.num}>Page views</TableHead>
+                        <TableHead scope="col" className={s.num}>Share</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {filteredPages.map((row, index) => (
-                        <tr key={`${row.label}-${index}`}>
-                          <td title={row.label}>{row.label || 'Unknown'}</td>
-                          <td className={s.num}>{row.count.toLocaleString()}</td>
-                          <td className={s.num}>{totalPageviews ? `${((row.count / totalPageviews) * 100).toFixed(1)}%` : '—'}</td>
-                        </tr>
+                        <TableRow key={`${row.label}-${index}`}>
+                          <TableCell title={row.label}>{row.label || 'Unknown'}</TableCell>
+                          <TableCell className={s.num}>{row.count.toLocaleString()}</TableCell>
+                          <TableCell className={s.num}>{totalPageviews ? `${((row.count / totalPageviews) * 100).toFixed(1)}%` : '—'}</TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
+                    </TableBody>
                   </Table>
                 </div>
               ) : (
@@ -195,10 +195,10 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
               ) : (
                 <div className={s.scroll}>
                   <Table className={s.table}>
-                    <thead>
-                      <tr>
+                    <TableHeader>
+                      <TableRow>
                         {landingColumns.map((column) => (
-                          <th
+                          <TableHead scope="col"
                             key={column.key}
                             className={column.numeric ? s.num : undefined}
                             aria-sort={sort.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
@@ -207,21 +207,21 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
                               {column.label}
                               {sort.key === column.key ? (sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}
                             </button>
-                          </th>
+                          </TableHead>
                         ))}
-                      </tr>
-                    </thead>
-                    <tbody>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {filteredLanding.map((row) => (
-                        <tr key={row.path}>
-                          <td title={row.path}>{row.path}</td>
-                          <td className={s.num}>{display(row.visitors)}</td>
-                          <td className={s.num}>{display(row.sessions)}</td>
-                          <td className={s.num}>{display(row.conversions)}</td>
-                          <td className={s.num}>{display(row.conversion_rate, true)}</td>
-                        </tr>
+                        <TableRow key={row.path}>
+                          <TableCell title={row.path}>{row.path}</TableCell>
+                          <TableCell className={s.num}>{display(row.visitors)}</TableCell>
+                          <TableCell className={s.num}>{display(row.sessions)}</TableCell>
+                          <TableCell className={s.num}>{display(row.conversions)}</TableCell>
+                          <TableCell className={s.num}>{display(row.conversion_rate, true)}</TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
+                    </TableBody>
                   </Table>
                 </div>
               )}

@@ -4,7 +4,7 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import type { Range } from './reporting';
 import s from './sections.module.css';
-import { Table } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type Goal = {
   id: string;
@@ -151,15 +151,38 @@ export default function GoalsSection({ projectId, range }: Props) {
           <div className={s.panelHead}><h3>Progress</h3><span>{range.start} – {range.end} UTC</span></div>
           <div className={s.scroll}>
             <Table className={s.table}>
-              <thead><tr><th scope="col">Goal</th><th scope="col">Event</th><th scope="col" className={s.num}>Current</th><th scope="col" className={s.num}>Target</th><th scope="col">Progress</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-              <tbody>{goals.map((goal) => <tr key={goal.id}>
-                <th scope="row">{goal.name}</th>
-                <td>{goal.event_name}</td>
-                <td className={s.num}>{goal.current_count.toLocaleString()}</td>
-                <td className={s.num}>{goal.target_count.toLocaleString()}</td>
-                <td><progress aria-label={`${goal.name} progress`} value={goal.progress} max={1}>{Math.round(goal.progress * 100)}%</progress> {Math.round(goal.progress * 100)}%</td>
-                <td><div className={s.pager}><button className={s.applyButton} type="button" onClick={() => editGoal(goal)}>Edit</button><button className={s.applyButton} type="button" onClick={() => void removeGoal(goal)} aria-label={`Delete ${goal.name}`}>Delete</button></div></td>
-              </tr>)}</tbody>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Goal</TableHead>
+                  <TableHead scope="col">Event</TableHead>
+                  <TableHead scope="col" className={s.num}>Current</TableHead>
+                  <TableHead scope="col" className={s.num}>Target</TableHead>
+                  <TableHead scope="col">Progress</TableHead>
+                  <TableHead scope="col"><span className="sr-only">Actions</span></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {goals.map((goal) => (
+                  <TableRow key={goal.id}>
+                    <TableHead scope="row">{goal.name}</TableHead>
+                    <TableCell>{goal.event_name}</TableCell>
+                    <TableCell className={s.num}>{goal.current_count.toLocaleString()}</TableCell>
+                    <TableCell className={s.num}>{goal.target_count.toLocaleString()}</TableCell>
+                    <TableCell>
+                      <progress aria-label={`${goal.name} progress`} value={goal.progress} max={1}>
+                        {Math.round(goal.progress * 100)}%
+                      </progress>{' '}
+                      {Math.round(goal.progress * 100)}%
+                    </TableCell>
+                    <TableCell>
+                      <div className={s.pager}>
+                        <button className={s.applyButton} type="button" onClick={() => editGoal(goal)}>Edit</button>
+                        <button className={s.applyButton} type="button" onClick={() => void removeGoal(goal)} aria-label={`Delete ${goal.name}`}>Delete</button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
             </Table>
           </div>
         </div>
