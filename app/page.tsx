@@ -7,6 +7,7 @@ import LandingProductPreview from './v0-preview/LandingProductPreview';
 import s from './landing.module.css';
 import h from './home.module.css';
 import TrafficScene from './traffic-scene';
+import ThemeToggle from './theme-toggle';
 import { clerkConfigured } from '@/lib/clerk-config';
 
 const repo = 'https://github.com/AmanSagar0607/Zappa';
@@ -75,15 +76,26 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="preview" className={h.band}>
+        <ul className={h.trust} aria-label="Zappa project facts">
+          {['Apache-2.0', 'Cookie-free', 'Self-hostable', 'Postgres', '1–90 day retention'].map(fact => <li key={fact}>{fact}</li>)}
+        </ul>
+        <section className={h.band} aria-label="Tracker demonstration">
           <div className={h.showcase}>
             <div>
               <p className={h.label}>Interactive preview</p>
               <h2>Follow the traffic.</h2>
               <p>Switch metrics or pick a day to explore a week of sample traffic.</p>
+              <InstallSnippet />
             </div>
             <TrafficScene />
           </div>
+        </section>
+        <figure className={h.quote}>
+          <blockquote>“Built in the open, without a growth team.”</blockquote>
+          <figcaption>Aman, independent developer</figcaption>
+        </figure>
+        <section id="preview" className={h.band}>
+          <h2>Explore the sample dashboard</h2>
           <LandingProductPreview />
         </section>
 
@@ -115,7 +127,7 @@ export default function Home() {
         </section>
 
         <section id="faq" className={h.band}>
-          <h2>Frequently asked questions</h2>
+          <div><h2>Frequently asked questions</h2><a href={repo + '/issues'}>Ask on GitHub</a></div>
           <div className={h.faq}>{faqs.map(({ q, a }) => <details key={q}><summary>{q}<span aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
         </section>
 
@@ -173,7 +185,7 @@ export default function Home() {
         </div>
         <div className={s.footerBottom}>
           <span>© 2026 Zappa</span>
-          <span>Made for the things you make.</span>
+          <ThemeToggle />
         </div>
       </footer>
     </div>
