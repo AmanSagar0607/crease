@@ -2,7 +2,7 @@ import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 import { clerkConfigured } from './lib/clerk-config';
 
-const publicApiPaths = new Set(['/api/events', '/api/waitlist', '/api/clerk-webhook']);
+const publicApiPaths = new Set(['/api/events', '/api/ai-crawlers', '/api/waitlist', '/api/clerk-webhook']);
 
 function isPublicApiPath(pathname: string) {
   return publicApiPaths.has(pathname) || pathname.startsWith('/api/payment-webhooks/');
