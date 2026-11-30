@@ -63,8 +63,7 @@ export default function LandingProductPreview() {
       <div
         className={s.viewport}
         role="region"
-        aria-label="Scrollable sample analytics dashboard. Use the mouse wheel or arrow keys to explore the chart and report."
-        tabIndex={0}
+        aria-label="Sample analytics dashboard"
       >
         <div className={s.report}>
           <OverviewV1

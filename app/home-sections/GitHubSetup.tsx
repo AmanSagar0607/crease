@@ -4,7 +4,7 @@ import h from '../home.module.css';
 
 export default function GitHubSetup() {
   return (
-    <section id="how" className={h.band}>
+    <section id="how" className={`${h.band} ${h.setupSection}`}>
       <p className={h.label}>GitHub setup</p>
       <h2>From your first push to your first visit.</h2>
       <div className={h.setupGrid}>

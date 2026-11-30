@@ -35,7 +35,7 @@ const faqs = [
 
 export default function Faq() {
   return (
-    <section id="faq" className={h.band}>
+    <section id="faq" className={`${h.band} ${h.faqSection}`}>
       <div><h2>Frequently asked questions</h2><a href={repo + '/issues'}>Ask on GitHub</a></div>
       <div className={h.faq}>{faqs.map(({ q, a }) => <details key={q}><summary>{q}<span aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
     </section>

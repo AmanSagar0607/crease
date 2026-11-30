@@ -390,7 +390,7 @@
   .revenueActions { align-items: flex-start; flex-direction: column; gap: 4px; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .kpi, .secondaryStats, .chart, .panel, .revenue { background: #1e1c1a; }
+  .kpi, .secondaryStats, .chart, .panel, .revenue { background: var(--paper); }
 }
 @media (prefers-contrast: more) {
   .kpi, .secondaryStats, .chart, .panel, .revenue, .unconfigured button { border-color: #a29d91; }
