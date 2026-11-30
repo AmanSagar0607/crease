@@ -2281,7 +2281,7 @@
   --sidebarBg: #F7F6F2;
   --container: 1120px;
   color: var(--ink);
-  font-family: 'Geist', 'Segoe UI', sans-serif;
+  font-family: var(--font-geist-sans), 'Segoe UI', sans-serif;
 }
 
 :global([data-theme='dark']) .landing {

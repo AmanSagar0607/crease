@@ -93,7 +93,18 @@
 }
 .announcement:hover { text-decoration: underline; }
 .navigation { position: relative; z-index: 5; }
-.site .navigation > div { position: relative; inset: auto; }
+.site .navigation > div {
+  position: relative;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding-top: 0;
+  border-bottom: 1px solid var(--divider);
+  background: var(--canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .site .navigation nav { background: var(--bg); border: 0; box-shadow: none; }
 .site .navigation nav a[href='/sign-up'] { background: #c43215; color: white; }
 .home {
@@ -187,7 +198,8 @@
   --bg: var(--canvas);
   background: var(--canvas);
   color: var(--heading);
-  font: 400 14px / 20px GeistSans, "GeistSans Fallback", Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 400 14px / 20px var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 :global([data-theme='dark']) .site {
   --canvas: var(--dark-surface);
@@ -272,6 +284,10 @@
   .site .showcase { padding-inline: var(--space-5); }
   .site .chart { gap: 4px; padding-inline: 0; }
 }
+@media (max-width: 480px) {
+  .site .home .hero .actions { gap: 8px; }
+  .site .home .hero .actions a { padding-inline: 12px; font-size: 14px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .site :is(.terminal, .bar, .sceneControls button, .home .actions a) { transition: none; }
 }
@@ -304,6 +320,11 @@
   background: var(--dark-surface);
   color: var(--on-brand);
   font-weight: 600;
+}
+:global([data-theme='dark']) .site .home .heroBadge {
+  border: 1px solid var(--dark-divider);
+  background: var(--surface);
+  color: var(--heading);
 }
 .heroBadge:hover { text-decoration: underline; }
 .site .home .hero h1 { max-width: 1200px; font-size: clamp(2.5rem, 5.4vw, 4.75rem); }
@@ -342,7 +363,9 @@
 .site .home .hero > div > p { max-width: 58ch; font-size: clamp(1rem, 1.5vw, 1.125rem); }
 .trust, .quote { margin: 0 auto; width: min(100%, var(--container)); text-align: center; border-block-start: 1px solid var(--divider); }
 .site .announcement {
+  height: 36px;
   min-height: 36px;
+  padding: 0 var(--layout-1);
   background: color-mix(in srgb, var(--brand) 8%, var(--canvas));
   color: var(--accent-text) !important;
 }

@@ -1,10 +1,14 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import Script from 'next/script';
 import type { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import ThemeProvider from './theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { clerkConfigured } from '@/lib/clerk-config';
+
+const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
 
 export const metadata: Metadata = {
   title: 'Zappa — Calm analytics for independent developers',
@@ -38,7 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const app = <ThemeProvider>{children}<Toaster /></ThemeProvider>;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <Script id="Zappa-theme-init" strategy="beforeInteractive">
           {`(function(){var key='Zappa-theme',theme='light';try{var stored=localStorage.getItem(key);if(stored==='system'||stored==='light'||stored==='dark')theme=stored;}catch(e){}var resolved=theme==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);root.setAttribute('data-theme',resolved);root.style.colorScheme=resolved;})();`}
