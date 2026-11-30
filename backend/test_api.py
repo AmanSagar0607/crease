@@ -88,6 +88,9 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(key_response.status_code, 201, key_response.text)
         key = key_response.json()['crawler_key']
         self.assertTrue(key.startswith('ZappaCrawler_'))
+        self.assertEqual(main.ai_traffic.classify_crawler('Perplexity-User/1.0')['category'], 'ai_assistant_fetcher')
+        self.assertEqual(main.ai_traffic.classify_crawler('Claude-Agent/1.0')['category'], 'ai_assistant_fetcher')
+        self.assertEqual(main.ai_traffic.classify_crawler('FutureSearchAgent/1.0')['crawler_name'], 'Unknown AI agent')
         record = {'requestId':'test-request-001','timestamp':main.stamp(main.now()),'hostname':'example.com','path':'/docs','method':'GET','statusCode':200,'userAgent':'GPTBot/1.0'}
         payload = {'projectId':project['id'],'requests':[record]}
         response = self.client.post('/api/ai-crawlers', json=payload, headers={'x-zappa-crawler-key':key})

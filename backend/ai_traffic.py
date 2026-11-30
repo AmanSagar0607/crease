@@ -28,7 +28,9 @@ CRAWLER_REGISTRY = (
     (r'\bGPTBot\b', 'GPTBot', 'OpenAI', 'ai_training_crawler'),
     (r'\bClaude-SearchBot\b', 'Claude-SearchBot', 'Anthropic', 'ai_search_crawler'),
     (r'\bClaude-User\b', 'Claude-User', 'Anthropic', 'ai_assistant_fetcher'),
+    (r'\bClaude-Agent\b', 'Claude-Agent', 'Anthropic', 'ai_assistant_fetcher'),
     (r'\bClaudeBot\b', 'ClaudeBot', 'Anthropic', 'ai_training_crawler'),
+    (r'\bPerplexity-User\b', 'Perplexity-User', 'Perplexity', 'ai_assistant_fetcher'),
     (r'\bPerplexityBot\b', 'PerplexityBot', 'Perplexity', 'ai_search_crawler'),
     (r'\bDuckAssistBot\b', 'DuckAssistBot', 'DuckDuckGo', 'ai_search_crawler'),
     (r'\bGoogle-Extended\b', 'Google-Extended', 'Google', 'ai_training_crawler'),
@@ -50,6 +52,10 @@ _GENERIC_BOT = re.compile(
     r'(?:\bbot\b|crawler|spider|crawl|slurp|scrapy|archiver|'
     r'headlesschrome|phantomjs|puppeteer|playwright|selenium|lighthouse|pagespeed|'
     r'pingdom|uptime|statuscake|gtmetrix|facebookexternalhit|slackbot|discordbot)',
+    re.IGNORECASE,
+)
+_GENERIC_AI_AGENT = re.compile(
+    r'\b(?!user-agent\b)[a-z][a-z0-9._-]*(?:agent|assistant|fetcher)\b',
     re.IGNORECASE,
 )
 
@@ -84,6 +90,14 @@ def classify_crawler(user_agent: str | None) -> dict[str, str] | None:
                 'detection_method': 'known_user_agent_match',
                 'verification_status': 'unverified',
             }
+    if _GENERIC_AI_AGENT.search(value):
+        return {
+            'crawler_name': 'Unknown AI agent',
+            'organization': 'Unknown',
+            'category': 'ai_assistant_fetcher',
+            'detection_method': 'generic_ai_agent_match',
+            'verification_status': 'unverified',
+        }
     if _GENERIC_BOT.search(value):
         return {
             'crawler_name': 'Unknown bot',
