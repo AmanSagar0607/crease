@@ -1295,7 +1295,8 @@ async def geography(
             conversions = 'NULL'
             configured = False
         rows = db.execute(text(f'''
-            SELECT {label} AS label,{key} AS key,MAX(country) AS country_code,MAX(region_code) AS region_code,COUNT(DISTINCT visitor_id) AS visitors,
+            SELECT {label} AS label,{key} AS key,MAX(country) AS country_code,MAX(region_code) AS region_code,
+                   AVG(latitude) AS latitude,AVG(longitude) AS longitude,COUNT(DISTINCT visitor_id) AS visitors,
                    COUNT(DISTINCT session_id) AS sessions,
                    SUM(CASE WHEN name='pageview' THEN 1 ELSE 0 END) AS pageviews,
                    {conversions} AS conversions
@@ -1314,6 +1315,8 @@ async def geography(
         results.append({
             'key': row['key'], 'label': row['label'],
             'country_code': row.get('country_code'), 'region_code': row.get('region_code'),
+            'latitude': float(row['latitude']) if row.get('latitude') is not None else None,
+            'longitude': float(row['longitude']) if row.get('longitude') is not None else None,
             'visitors': int(row['visitors'] or 0), 'sessions': int(row['sessions'] or 0),
             'pageviews': int(row['pageviews'] or 0),
             'conversions': int(row['conversions']) if row['conversions'] is not None else None,
