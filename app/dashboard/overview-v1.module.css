@@ -477,7 +477,7 @@
   width: 100%;
   max-width: 1440px;
   margin: 0 auto 36px;
-  padding: 0 clamp(0px, 1.2vw, 18px) 28px;
+  padding-bottom: 28px;
 }
 
 .header {

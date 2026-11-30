@@ -4529,7 +4529,7 @@
   width: min(1120px, calc(100% - 48px));
   max-width: 1120px;
   margin: 0 auto;
-  padding: 28px 0 64px;
+  padding: 28px clamp(16px, 2vw, 24px) 64px;
   border-inline: 1px solid var(--border);
   flex: 1;
 }
@@ -4577,7 +4577,10 @@
   .projectTopNavLinks a,
   .projectTopNavTools a { min-height: 40px; padding-inline: 10px; font-size: 12px; }
   .projectTopNavTools { padding: 0; border: 0; }
-  .analyticsDashboard .main { width: min(100% - 28px, 680px); padding-top: 20px; }
+  .analyticsDashboard .main {
+    width: min(100% - 28px, 680px);
+    padding: 20px 14px 34px;
+  }
   .analyticsDashboard .footer { width: calc(100% - 28px); }
 }
 
@@ -4605,6 +4608,7 @@
   max-width: none;
   margin: 0;
   padding: 0;
+  border: 0;
   background: #1f1f1f;
 }
 
@@ -4614,7 +4618,7 @@
 
 /* Keep analytics content in a calm reading column centered in the workspace. */
 @media (min-width: 1024px) {
-  .analyticsDashboard .main,
+  .analyticsDashboard .main:not(.designLabMain),
   .analyticsDashboard .footer {
     width: min(1040px, calc(100% - 48px));
     max-width: 1040px;
@@ -4634,7 +4638,7 @@
   }
   .analyticsDashboard.dashboard:has(.utilityNavWrap) .analyticsHeader { grid-column: 1; grid-row: 1; }
   .analyticsDashboard.dashboard:has(.utilityNavWrap) .utilityNavWrap { grid-column: 1; grid-row: 2; }
-  .analyticsDashboard.dashboard:has(.utilityNavWrap) .main {
+  .analyticsDashboard.dashboard:has(.utilityNavWrap) .main:not(.designLabMain) {
     grid-column: 1;
     grid-row: 3;
     width: min(1040px, calc(100% - 48px));
