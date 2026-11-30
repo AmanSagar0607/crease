@@ -94,34 +94,31 @@ export default function Home() {
 
       <main id="main">
         <section className={s.hero}>
-          <p className={s.heroEyebrow}><span aria-hidden="true" />Independent analytics · Open source</p>
-          <h1>
-            Analytics for the
-            <br />
-            things you make.
-          </h1>
-          <p className={s.heroLead}>
-            A quiet analytics workspace for independent developers. Create an account,
-            connect a site, and see what people actually do — nothing more.
-          </p>
-          <div className={s.heroActions}>
-            <Link className={`${s.btn} ${s.btnPrimary}`} href="/sign-up">
-              Start free <span aria-hidden="true">↗</span>
-            </Link>
-            <Link className={s.heroTextLink} href="/v0-preview">Preview dashboard</Link>
+          <div className={s.heroMasthead}>
+            <span>Independent analytics / Open source</span>
+            <span>For the people who make the internet</span>
+            <span>Issue 01&nbsp; · &nbsp;Est. in the open</span>
           </div>
-          <InstallSnippet />
-          <div className={s.trustRow} aria-label="Product attributes">
-            <span>Free to start</span><span>Self-hostable</span><span>No cookies by default</span>
+          <div className={s.heroComposition}>
+            <div className={s.heroIndex} aria-hidden="true"><span>01</span><i />A clearer picture<br />of what you shipped</div>
+            <h1>Make things.<br /><em>Know what</em><br />happened.</h1>
+            <div className={s.heroAside}>
+              <p>A quiet analytics workspace for independent developers. See what people actually do — nothing more.</p>
+              <div className={s.heroActions}>
+                <Link className={`${s.btn} ${s.btnPrimary}`} href="/sign-up">Start free <span aria-hidden="true">↗</span></Link>
+                <Link className={s.heroTextLink} href="/v0-preview">Explore the dashboard</Link>
+              </div>
+            </div>
+            <span className={s.heroFolio} aria-hidden="true">A field guide to the things you make&nbsp; ↘</span>
           </div>
-          <div className={s.logoRow}>
-            <span>Works with</span>
-            <div className={s.logos} role="img" aria-label="Next.js, React, HTML, GitHub, and Vercel">
-              {platforms.map((platform) => (
-                <span className={s.logoChip} key={platform.label} aria-hidden="true">
-                  <PlatformLogo id={platform.id} />
-                </span>
-              ))}
+          <div className={s.heroBottom}>
+            <div className={s.heroInstall}><span>Get started</span><InstallSnippet /></div>
+            <div className={s.heroFacts}><span>Free while it’s early</span><span>Self-hostable · Apache-2.0</span><span>No cookies by default</span></div>
+            <div className={s.logoRow}>
+              <span>Fits your stack</span>
+              <div className={s.logos} role="img" aria-label="Next.js, React, HTML, GitHub, and Vercel">
+                {platforms.map((platform) => <span className={s.logoChip} key={platform.label} aria-hidden="true"><PlatformLogo id={platform.id} /></span>)}
+              </div>
             </div>
           </div>
         </section>
@@ -129,6 +126,7 @@ export default function Home() {
         <LandingProductPreview />
 
         <section className={`${s.section} ${s.shell}`} id="problem">
+          <div className={s.sectionMast}><span>02 / The question</span><span>After the launch</span></div>
           <div className={s.problemGrid}>
             <div className={s.problemCopy}>
               <Ghost className={s.ghostProblem} />
@@ -179,11 +177,8 @@ export default function Home() {
         </section>
 
         <section className={`${s.section} ${s.shell} ${s.center}`} id="compare">
-          <h2 className={s.h2}>
-            Two ways to spend
-            <br />
-            the same morning.
-          </h2>
+          <div className={s.sectionMast}><span>03 / A better morning</span><span>Less tab switching, more knowing</span></div>
+          <h2 className={s.h2}>Two ways to spend<br />the same morning.</h2>
           <div className={s.compareGrid}>
             <div className={s.compareCol}>
               <p >Guessing by hand</p>
@@ -227,12 +222,11 @@ export default function Home() {
         </section>
 
         <section className={`${s.section} ${s.shell}`} id="how">
-          <div className={s.center}>
-            <h2 className={s.h2}>
-              From a push to a
-              <br />
-              real answer.
-            </h2>
+          <div className={s.sectionMast}><span>04 / The workflow</span><span>Four steps · Nothing merged for you</span></div>
+          <div className={s.storyHeading}>
+            <span className={s.storyIndex}>From code to clarity</span>
+            <h2 className={s.h2}>From a push to a<br />real answer.</h2>
+            <span className={s.storyAside}>A small change you can inspect.<br />A useful signal when it lands.</span>
           </div>
           <div className={s.stepsGrid}>
             <div>
@@ -328,6 +322,7 @@ export default function Home() {
         </section>
 
         <section className={`${s.section} ${s.shell} ${s.center}`} id="pricing">
+          <div className={s.sectionMast}><span>05 / Early access</span><span>Open to independent makers</span></div>
           <Ghost className={s.ghostPricing} />
           <h2 className={s.h2}>
             Free while it’s early.
@@ -361,6 +356,7 @@ export default function Home() {
         </section>
 
         <section className={`${s.section} ${s.shell}`} id="notes">
+          <div className={s.sectionMast}><span>06 / In the open</span><span>Source, storage, consent</span></div>
           <div className={s.testimonialGrid}>
             <div className={s.testimonialIntro}>
               <Ghost className={s.ghostTestimonial} />
@@ -400,6 +396,7 @@ export default function Home() {
         </section>
 
         <section className={`${s.section} ${s.shellNarrow}`} id="faq">
+          <div className={s.sectionMast}><span>07 / Field notes</span><span>Good questions, straight answers</span></div>
           <h2 className={`${s.h2} ${s.center}`}>FAQ</h2>
           <div className={s.faqList}>
             {faqs.map((item) => (
@@ -417,6 +414,7 @@ export default function Home() {
         </section>
 
         <section className={s.cta}>
+          <span className={s.ctaKicker}>A quieter way to pay attention</span>
           <Ghost className={s.ghostCta} />
           <div className={s.ctaInner}>
             <p className={s.founderNote}>
