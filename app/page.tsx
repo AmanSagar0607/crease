@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PlatformLogo, { platforms } from './platform-logos';
 import ZappaWordmark from './zappa-wordmark';
 import LandingNav from './landing-nav';
 import InstallSnippet from './install-snippet';
@@ -45,31 +46,44 @@ const faqs = [
 
 export default function Home() {
   return (
-    <div className={s.landing}>
+    <div className={`${s.landing} ${h.site}`}>
       <a className={s.skip} href="#main">
         Skip to content
       </a>
 
-      <LandingNav authEnabled={clerkConfigured} />
+      <Link className={h.announcement} href="/pricing">Zappa is free during early access <span aria-hidden="true">→</span></Link>
+      <div className={h.navigation}><LandingNav authEnabled={clerkConfigured} /></div>
 
-      <main id="main" className={h.home}>
+      <main id="main" className={h.home} tabIndex={-1}>
         <section className={h.hero}>
           <div>
-            <p className={h.label}>Open source web analytics</p>
+            <a className={h.heroBadge} href="#preview">Open source web analytics <span aria-hidden="true">↘</span></a>
             <h1>See what happens after you ship.</h1>
             <p>Find out who visits, where they come from, and what they do on your site. Built for independent developers.</p>
             <div className={h.actions}>
               <Link className={h.primary} href="/sign-up">Start free ↗</Link>
-              <a href="#preview">Explore the demo ↓</a>
+              <a className={h.secondary} href="#preview">Explore the demo ↓</a>
+            </div>
+            <div className={h.compatibility}>
+              <span>Works with</span>
+              <ul aria-label="Supported platforms">
+                {platforms.map(({ id, label }) => (
+                  <li key={id} title={label}><span className={s.srOnly}>{label}</span><PlatformLogo id={id} /></li>
+                ))}
+              </ul>
             </div>
           </div>
-          <TrafficScene />
         </section>
 
         <section id="preview" className={h.band}>
-          <p className={h.label}>Product preview</p>
-          <h2>Follow the traffic.</h2>
-          <p>Explore pages, referrers, and visitor activity in a sample Zappa workspace.</p>
+          <div className={h.showcase}>
+            <div>
+              <p className={h.label}>Interactive preview</p>
+              <h2>Follow the traffic.</h2>
+              <p>Switch metrics or pick a day to explore a week of sample traffic.</p>
+            </div>
+            <TrafficScene />
+          </div>
           <LandingProductPreview />
         </section>
 
@@ -82,7 +96,7 @@ export default function Home() {
             <li><strong>Review and merge</strong><p>Inspect the diff and merge it when you’re ready.</p></li>
             <li><strong>Verify tracking</strong><p>Deploy and visit the site to verify your tracker.</p></li>
           </ol>
-          <InstallSnippet />
+          <div className={h.install}><InstallSnippet /></div>
           <Link href="/docs">Read the installation docs ↗</Link>
         </section>
 
@@ -102,7 +116,7 @@ export default function Home() {
 
         <section id="faq" className={h.band}>
           <h2>Frequently asked questions</h2>
-          <div className={h.faq}>{faqs.map(({ q, a }) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          <div className={h.faq}>{faqs.map(({ q, a }) => <details key={q}><summary>{q}<span aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
         </section>
 
         <section className={`${h.band} ${h.close}`}>
@@ -111,7 +125,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className={s.footer}>
+      <footer className={`${s.footer} ${h.footer}`}>
         <div className={s.footerInner}>
           <div>
             <Link className={s.footerBrand} href="/" aria-label="Zappa home">
