@@ -459,7 +459,7 @@ function BreakdownCard({
                         : <Monitor aria-hidden="true" />;
                 return <li className={s.deviceBreakdownRow} key={`${row.label}-${index}`}>
                   <div className={s.deviceBarRow}>
-                    <span className={s.deviceBarFill} data-unknown={label === 'unknown'} style={{ width: `${Math.max(2, (row.count / max) * 68)}%` }} aria-hidden="true" />
+                    <span className={s.deviceBarFill} data-unknown={label === 'unknown'} style={{ width: `${Math.max(2, (row.count / max) * 100)}%` }} aria-hidden="true" />
                     <span className={s.deviceBarLabel}>{icon}<span>{row.label || 'Unknown'}</span></span>
                     <span className={s.deviceBarValue}>{compact(row.count)}</span>
                   </div>
@@ -827,9 +827,26 @@ function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, o
 
 /* ---------- Main component ---------- */
 
-type DashboardViewProps = { projectId?: string; mode?: 'standard' | 'design-lab' };
+type DashboardContentProps = { projectId?: string; mode?: 'standard' | 'design-lab' };
+type DashboardViewProps = DashboardContentProps & { clerkEnabled: boolean };
 
-export default function DashboardView({ projectId, mode = 'standard' }: DashboardViewProps) {
+export default function DashboardView({ clerkEnabled, ...props }: DashboardViewProps) {
+  if (!clerkEnabled) {
+    return (
+      <main className={s.main}>
+        <div className={s.statePanel} data-tone="error" role="alert">
+          <div className={s.statePanelBody}>
+            <strong>Dashboard authentication is not configured</strong>
+            <p>Configure Clerk’s publishable and secret keys for this deployment, then rebuild the app.</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
+  return <AuthenticatedDashboardView {...props} />;
+}
+
+function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardContentProps) {
   const isDesignLab = mode === 'design-lab';
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -896,7 +913,12 @@ export default function DashboardView({ projectId, mode = 'standard' }: Dashboar
   const [funnelError, setFunnelError] = useState('');
   const [tab, setTab] = useState<Tab>('analytics');
   const [activeSection, setActiveSection] = useState<AnalyticsSection>('overview');
-  const project = showProjects ? undefined : projects.find((item) => item.id === selected);
+  const project = projectId
+    ? projects.find((item) => item.id === projectId)
+    : showProjects
+      ? undefined
+      : projects.find((item) => item.id === selected);
+  const isProjectDashboard = Boolean(projectId || project);
   const projectRef = useRef<Project | undefined>(undefined);
   const loadVersion = useRef(0);
   projectRef.current = project;
@@ -1439,17 +1461,17 @@ export default function DashboardView({ projectId, mode = 'standard' }: Dashboar
 
   return (
     <TooltipProvider>
-    <div className={`${s.dashboard} ${project || isDesignLab ? s.analyticsDashboard : ''}`}>
+    <div className={`${s.dashboard} ${isProjectDashboard || isDesignLab ? s.analyticsDashboard : ''}`}>
       <a className={s.skip} href="#main">
         Skip to content
       </a>
 
       {!isDesignLab && (
-      <header className={`${s.header} ${project ? s.analyticsHeader : ''}`}>
+      <header className={`${s.header} ${isProjectDashboard ? s.analyticsHeader : ''}`}>
         <div className={s.headerInner}>
           <div className={s.headerIdentity}>
             <Link className={s.brand} href="/" aria-label="Zappa home"><ZappaWordmark /></Link>
-            {project && !isDesignLab && (
+            {isProjectDashboard && !isDesignLab && project && (
               <div className={s.headerProjectControls}>
                 <label className={s.headerProjectSelect}>
                   <span className={s.srOnly}>Switch website</span>
@@ -1481,6 +1503,12 @@ export default function DashboardView({ projectId, mode = 'standard' }: Dashboar
                 </ButtonGroup>
               </div>
             )}
+            {isProjectDashboard && !isDesignLab && !project && (
+              <div className={s.headerProjectControlsSkeleton} aria-hidden="true">
+                <span />
+                <span />
+              </div>
+            )}
           </div>
           <div className={s.account}>
             <DropdownMenu>
@@ -1510,7 +1538,7 @@ export default function DashboardView({ projectId, mode = 'standard' }: Dashboar
       </header>
       )}
 
-      {!isDesignLab && !project && (
+      {!isDesignLab && !isProjectDashboard && (
         <div className={s.utilityNavWrap}>
           <div className={s.utilityNav}>
             <Breadcrumb className={s.dashboardBreadcrumb}>
@@ -1528,9 +1556,9 @@ export default function DashboardView({ projectId, mode = 'standard' }: Dashboar
         </div>
       )}
 
-      {project && !isDesignLab && (
+      {isProjectDashboard && !isDesignLab && (
         <div className={s.projectTopNavWrap}>
-          <div className={s.projectTopNav}>
+          {project ? <div className={s.projectTopNav}>
             <nav className={s.projectTopNavLinks} aria-label="Project analytics">
               {NAV_GROUPS.flatMap((group) => group.items).map((item) => (
                 <a
@@ -1561,7 +1589,7 @@ export default function DashboardView({ projectId, mode = 'standard' }: Dashboar
                 );
               })}
             </nav>
-          </div>
+          </div> : <div className={s.projectTopNavSkeleton} aria-hidden="true"><span /><span /></div>}
         </div>
       )}
 
@@ -1746,6 +1774,7 @@ export default function DashboardView({ projectId, mode = 'standard' }: Dashboar
                         <>
                           <OverviewV1
                             key={selected}
+                            projectId={selected}
                             report={overviewReport.report}
                             loading={overviewReport.loading}
                             error={overviewReport.error}
