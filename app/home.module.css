@@ -380,7 +380,13 @@
   .site .home .faqSection { grid-template-columns: 1fr; }
   .faqSection > div:first-child { position: static; }
 }
-.trust { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--layout-1) var(--layout-3); padding: var(--layout-2); list-style: none; color: var(--body-text); }
+.trust { padding: var(--layout-3) var(--layout-2); color: var(--body-text); }
+.trust p { margin: 0 0 var(--layout-2); font-size: 13px; letter-spacing: .04em; }
+.trust ul, .closingFacts { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--layout-1) var(--layout-3); margin: 0; padding: 0; list-style: none; }
+.trust li, .closingFacts li { white-space: nowrap; }
+.trust a { text-decoration: underline; text-decoration-color: var(--divider); text-underline-offset: 4px; }
+.closingFacts { margin-top: var(--layout-2); color: var(--body-text); font-size: 13px; }
+.closingFacts li + li::before { content: '·'; margin-right: var(--layout-3); color: var(--accent-text); }
 .quote { padding: var(--layout-5) var(--layout-2); }
 .quote blockquote { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; }
 .quote figcaption { margin-top: var(--layout-1); color: var(--body-text); }
