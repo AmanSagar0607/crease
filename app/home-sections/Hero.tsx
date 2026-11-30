@@ -2,6 +2,7 @@ import Link from 'next/link';
 import PlatformLogo, { platforms } from '../platform-logos';
 import s from '../landing.module.css';
 import h from '../home.module.css';
+import HeroGraphic from './HeroGraphic';
 
 export default function Hero() {
   return (
@@ -23,6 +24,7 @@ export default function Hero() {
           </ul>
         </div>
       </div>
+      <HeroGraphic />
     </section>
   );
 }

@@ -122,14 +122,19 @@
   overflow: hidden;
   text-align: center;
 }
-.hero::after {
+.hero > .heroGraphic {
   position: absolute;
-  inset: auto 0 0;
-  height: clamp(90px, 16vw, 216px);
-  background: radial-gradient(ellipse at 65% 140%, #ac2e17 0%, #ed5326 35%, #f8a65c 62%, transparent 78%);
-  clip-path: polygon(0 81%, 13% 81%, 13% 62%, 28% 62%, 28% 39%, 44% 39%, 44% 18%, 65% 18%, 65% 43%, 80% 43%, 80% 65%, 93% 65%, 93% 84%, 100% 84%, 100% 100%, 0 100%);
-  content: '';
+  inset: auto -40px -40px;
+  z-index: 0;
+  height: clamp(220px, 28vw, 390px);
   pointer-events: none;
+  transform-origin: center bottom;
+  animation: heroRise 1100ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.heroGraphic svg { display: block; width: 100%; height: 100%; }
+@keyframes heroRise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
 .home h1 { max-width: 900px; margin-inline: auto; font-size: clamp(2.8rem, 6vw, 5.5rem); }
 .home h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
@@ -342,22 +347,12 @@
   border-radius: var(--radius-pill);
 }
 .compatibility svg { width: 16px; height: 16px; }
-.site .home .hero::after {
-  height: clamp(120px, 17vw, 240px);
-  background: linear-gradient(0deg, var(--brand), #f58137 38%, #ffd7a5 78%, transparent);
-  filter: blur(9px);
-  opacity: .88;
-}
 
 .site .navigation { position: sticky; top: 0; background: var(--canvas); }
 .site .navigation nav { min-height: 64px; }
 .site .home .hero { padding-top: clamp(48px, 6vw, 96px); padding-bottom: clamp(160px, 20vw, 280px); }
-.site .home .hero::after {
-  height: clamp(120px, 17vw, 240px);
-  clip-path: polygon(0 88%, 12% 88%, 12% 68%, 24% 68%, 24% 43%, 38% 43%, 38% 22%, 60% 22%, 60% 45%, 74% 45%, 74% 68%, 87% 68%, 87% 87%, 100% 87%, 100% 100%, 0 100%);
-  background: linear-gradient(0deg, var(--brand), #f58137 38%, #ffd7a5 78%, transparent);
-  filter: blur(12px);
-  opacity: .8;
+@media (prefers-reduced-motion: reduce) {
+  .hero > .heroGraphic { animation: none; }
 }
 .site .home .hero h1 { letter-spacing: -.04em; line-height: 1.05; font-weight: 600; }
 .site .home .hero > div > p { max-width: 58ch; font-size: clamp(1rem, 1.5vw, 1.125rem); }
