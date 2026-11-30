@@ -20,18 +20,18 @@ export const viewport: Viewport = { themeColor: '#F0EFEB' };
 
 const clerkAppearance = {
   variables: {
-    colorPrimary: '#d8c5a7',
-    colorBackground: '#141412',
-    colorInputBackground: '#1d1d1a',
-    colorInputText: '#f1eee8',
-    colorText: '#f1eee8',
-    colorTextSecondary: '#a9a69e',
-    colorNeutral: '#d4d0c6',
+    colorPrimary: '#c12c10',
+    colorBackground: '#ffffff',
+    colorInputBackground: '#ffffff',
+    colorInputText: '#2d2d2d',
+    colorText: '#2d2d2d',
+    colorTextSecondary: '#6b6b6b',
+    colorNeutral: '#2d2d2d',
     borderRadius: '0.75rem',
   },
   elements: {
     cardBox: 'shadow-none',
-    card: 'shadow-none border border-white/10',
+    card: 'shadow-none border border-[#d9d8d3]',
     formButtonPrimary: 'font-semibold shadow-none hover:opacity-90',
     footerActionLink: 'underline-offset-4 hover:underline',
     formFieldInput: 'focus:ring-2 focus:ring-offset-0',

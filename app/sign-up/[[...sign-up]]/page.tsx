@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SignUp } from '@clerk/nextjs';
 import { clerkConfigured } from '@/lib/clerk-config';
+import { authAppearance } from '@/app/auth-appearance';
 
 export const metadata: Metadata = {
   title: 'Create an account — Zappa',
@@ -10,15 +11,17 @@ export const metadata: Metadata = {
 
 export default function SignUpPage() {
   return (
-    <main className="auth-page">
+    <main className="auth-page auth-entry">
+      <div className="auth-ramp" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} />)}</div>
       <Link className="auth-wordmark" href="/" aria-label="Zappa home">
-        Zappa<span aria-hidden="true">.</span>
+        <span>z</span>appa
       </Link>
-      <p className="auth-eyebrow">START WITH YOUR OWN DATA</p>
-      <h1>Make the next move clearer.</h1>
-      <p className="auth-intro">Create an account to set up your first analytics workspace.</p>
+      <section className="auth-entry-card" aria-labelledby="signup-title">
+      <h1 id="signup-title">Create an account</h1>
+      <p className="auth-intro">Your analytics workspace starts here.</p>
       {clerkConfigured ? (
         <SignUp
+          appearance={authAppearance}
           path="/sign-up"
           routing="path"
           signInUrl="/sign-in"
@@ -29,7 +32,8 @@ export default function SignUpPage() {
           Account creation is unavailable because Clerk authentication is not configured for this environment.
         </p>
       )}
-      <p className="auth-footnote">Email verification and account recovery are handled securely by Clerk.</p>
+      </section>
+      <p className="auth-footnote">Create an account to measure your site with Zappa.</p>
     </main>
   );
 }

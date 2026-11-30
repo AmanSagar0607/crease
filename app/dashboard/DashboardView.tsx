@@ -2426,22 +2426,22 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                     })}
                   </div>
                 ) : (
-                  <div className={s.emptyProjects}>
-                    <span className={s.emptyIcon} aria-hidden="true">
-                      <ZapIcon />
-                    </span>
-                    <strong>No projects yet</strong>
-                    <p>Create your first project below, then install the tracker to start collecting analytics.</p>
-                  </div>
+                  <section className={s.setupWelcome} aria-labelledby="setup-title">
+                    <span className={s.setupMark} aria-hidden="true">z</span>
+                    <p className={s.eyebrow}>WELCOME TO ZAPPA</p>
+                    <h2 id="setup-title">Let’s get your site set up.</h2>
+                    <p>Four quick steps from a new project to your first visitor insight.</p>
+                  </section>
                 )}
 
-                <section className={s.createPanel}>
+                <section className={`${s.createPanel} ${!projects.length ? s.setupCreatePanel : ''}`}>
                   <div>
                     <p className={s.eyebrow}>GET STARTED</p>
-                    <h2>Create a project.</h2>
+                    <h2>{projects.length ? 'Create a project.' : '1. Add your domain'}</h2>
                     <p>
-                      Add a domain, install the tracker, and events show up here. You can keep every site in one
-                      workspace.
+                      {projects.length
+                        ? 'Add a domain, install the tracker, and events show up here. You can keep every site in one workspace.'
+                        : 'Name your project and enter the site you want to measure.'}
                     </p>
                   </div>
                   <form className={s.createForm} id="add-website" onSubmit={createProject}>
@@ -2466,6 +2466,13 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                     </button>
                   </form>
                 </section>
+                {!projects.length && (
+                  <ol className={s.setupSteps} start={2} aria-label="What happens next">
+                    <li><span>2</span><div><strong>Connect your repo</strong><p>Zappa prepares a pull request to add the tracker.</p></div></li>
+                    <li><span>3</span><div><strong>Review and merge</strong><p>Inspect the diff and merge it when you’re ready.</p></div></li>
+                    <li><span>4</span><div><strong>Verify tracking</strong><p>Deploy and visit your site to confirm events are arriving.</p></div></li>
+                  </ol>
+                )}
               </>
             )}
           </>

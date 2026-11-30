@@ -158,6 +158,24 @@ html[data-theme='dark'] {
 /* Zappa Clerk authentication surfaces */
 .auth-page{--auth-bg:#111110;--auth-panel:#171715;--auth-line:#302e2a;--auth-ink:#f2f1ec;--auth-muted:#aaa69d;min-height:100vh;padding:48px 24px 64px;background:var(--auth-bg);color:var(--auth-ink);display:flex;align-items:center;flex-direction:column;text-align:center}.auth-wordmark{align-self:flex-start;width:min(100%,520px);margin:0 auto 64px;text-align:left;font-size:21px;font-weight:650;letter-spacing:-.055em}.auth-wordmark span{color:#d8c5a7}.auth-eyebrow{margin:0 0 14px;color:var(--auth-muted);font-size:10px;font-weight:650;letter-spacing:.17em}.auth-page h1{max-width:520px;margin:0;font-size:clamp(32px,5vw,44px);font-weight:550;letter-spacing:-.055em;line-height:1.08;text-wrap:balance}.auth-intro{max-width:430px;margin:14px 0 28px;color:var(--auth-muted);font-size:14px;line-height:1.6;text-wrap:pretty}.auth-footnote{max-width:360px;margin:22px 0 0;color:#89867f;font-size:11px;line-height:1.6}.account-page{padding-top:38px}.account-page .auth-wordmark{margin-bottom:40px}.account-page .auth-intro{margin-bottom:26px}.auth-page :focus-visible{outline:2px solid #d8c5a7;outline-offset:3px}@media(max-width:560px){.auth-page{padding:30px 18px 46px}.auth-wordmark{margin-bottom:44px}.account-page .auth-wordmark{margin-bottom:34px}.auth-page h1{font-size:32px}.auth-intro{font-size:13px}}@media(prefers-reduced-motion:reduce){.auth-page *{scroll-behavior:auto!important;transition:none!important}}
 
+.auth-entry{--auth-bg:#f0efeb;--auth-ink:#2d2d2d;--auth-muted:#6b6b6b;position:relative;isolation:isolate;justify-content:space-between;gap:36px;overflow:hidden;padding:48px 24px 32px;font-family:var(--font-geist-sans),Arial,sans-serif}
+.account-page{--auth-bg:#f0efeb;--auth-panel:#fff;--auth-line:#d9d8d3;--auth-ink:#2d2d2d;--auth-muted:#6b6b6b}
+.account-page .auth-wordmark span{color:#c12c10}
+.auth-entry .auth-wordmark{position:relative;z-index:2;align-self:center;width:auto;margin:0;color:#2d2d2d;text-align:center;font-size:30px;font-weight:750;letter-spacing:-.065em}
+.auth-entry .auth-wordmark span{color:#c12c10;font-size:38px;line-height:0}
+.auth-entry-card{position:relative;z-index:2;width:min(100%,520px);padding:36px 40px 30px;border:1px solid #d9d8d3;border-radius:28px;background:#fff;box-shadow:0 12px 50px #2d2d2d0a;text-align:center}
+.auth-entry-card h1{max-width:none;font-size:clamp(28px,4vw,36px);font-weight:650}
+.auth-entry-card .auth-intro{margin:10px auto 22px}
+.auth-entry-card .cl-rootBox,.auth-entry-card .cl-cardBox{width:100%}
+.auth-entry-card .cl-card{padding:0}
+.auth-entry-card .cl-main{gap:16px}
+.auth-entry .auth-footnote{position:relative;z-index:2;max-width:none;margin:0;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 4px #7b1d08}
+.auth-entry :focus-visible{outline:2px solid #c12c10;outline-offset:3px}
+.auth-ramp{position:absolute;z-index:0;right:0;bottom:0;left:0;display:flex;align-items:flex-end;height:min(45vh,420px);overflow:hidden;filter:blur(8px);opacity:.95;pointer-events:none}
+.auth-ramp i{flex:1;height:var(--bar-height);background:linear-gradient(to top,#7c2109 0%,#df3512 25%,#fa741d 58%,#ffad60 76%,transparent 100%)}
+.auth-ramp i:nth-child(1),.auth-ramp i:nth-child(12){--bar-height:34%}.auth-ramp i:nth-child(2),.auth-ramp i:nth-child(11){--bar-height:47%}.auth-ramp i:nth-child(3),.auth-ramp i:nth-child(10){--bar-height:60%}.auth-ramp i:nth-child(4),.auth-ramp i:nth-child(9){--bar-height:72%}.auth-ramp i:nth-child(5),.auth-ramp i:nth-child(8){--bar-height:84%}.auth-ramp i:nth-child(6),.auth-ramp i:nth-child(7){--bar-height:94%}
+@media(max-width:560px){.auth-entry{min-height:100svh;gap:28px;padding:28px 18px 24px}.auth-entry .auth-wordmark{margin:0;font-size:27px}.auth-entry-card{padding:28px 20px 24px;border-radius:20px}.auth-entry-card .auth-intro{margin-bottom:16px}.auth-ramp{height:38vh}.auth-entry .auth-footnote{font-size:11px}}
+
 /* Zappa v0 semantic theme tokens: warm chalk light surfaces, ink-dark mode, and a single vermilion action/chart accent. */
 :root,
 html[data-theme='light'] {

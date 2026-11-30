@@ -1,25 +1,25 @@
 /* Dashboard — warm, quiet product UI. Scoped as a CSS module. */
 
 .dashboard {
-  --ink: #111111;
+  --ink: #2d2d2d;
   --ink2: #4a4a4a;
-  --muted: #6f6d68;
-  --line: #e9e7e2;
-  --lineStrong: #d8d4cb;
+  --muted: #6b6b6b;
+  --line: #d9d8d3;
+  --lineStrong: #c9c7c1;
   --paper: #ffffff;
-  --soft: #f7f6f3;
-  --soft2: #f1f0ec;
-  --page: #fbfaf8;
+  --soft: #f6f5f2;
+  --soft2: #f0efeb;
+  --page: #f0efeb;
   --positive: #17603e;
   --positiveBg: #f1faf4;
   --negative: #9b211c;
   --negativeBg: #fff5f4;
   --warning: #704e14;
   --warningBg: #fffaf0;
-  --border: #e9e7e2;
-  --focus: #111111;
+  --border: #d9d8d3;
+  --focus: #c12c10;
   --blue: #286bdb;
-  --headerBg: rgba(251, 250, 248, 0.92);
+  --headerBg: rgba(240, 239, 235, 0.94);
   --markBg: #111111;
   --markInk: #ffffff;
   --btnQuietHover: #eae8e2;
@@ -33,7 +33,7 @@
   --chartFourth: #d0a46b;
   --chartEmptyBg: rgba(255, 255, 255, 0.86);
   --dangerBg: #fffdfd;
-  --font: Geist, "Inter Tight", "Instrument Sans", Arial, sans-serif;
+  --font: var(--font-geist-sans), "Inter Tight", Arial, sans-serif;
   min-height: 100vh;
   background: var(--page);
   color: var(--ink);
@@ -4854,3 +4854,29 @@
 @media (prefers-reduced-motion: reduce) {
   .headerProjectControlsSkeleton *, .projectTopNavSkeleton * { animation: none !important; }
 }
+
+/* First project onboarding uses the same warm canvas and red accent as the homepage. */
+.setupWelcome {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 52px 24px 40px;
+  border: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  background: var(--soft2);
+  text-align: center;
+}
+.setupMark { color: #c12c10; font-size: 40px; font-weight: 850; letter-spacing: -.12em; line-height: 1; }
+.setupWelcome .eyebrow { margin: 4px 0 0; color: #c12c10; }
+.setupWelcome h2 { max-width: 620px; margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 650; letter-spacing: -.05em; line-height: 1.1; }
+.setupWelcome > p:last-child { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.setupCreatePanel { margin-top: 0; border-top: 0; border-radius: 0; }
+.setupCreatePanel h2 { font-size: 21px; font-weight: 600; }
+.setupCreatePanel .createForm input { height: 46px; font-size: 14px; }
+.setupSteps { display: grid; gap: 0; margin: 0; padding: 0; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 22px 22px; background: var(--paper); list-style: none; overflow: hidden; }
+.setupSteps li { display: flex; align-items: flex-start; gap: 18px; padding: 20px 24px; }
+.setupSteps li + li { border-top: 1px solid var(--line); }
+.setupSteps li > span { display: grid; flex: 0 0 34px; place-items: center; height: 34px; border: 1px solid var(--lineStrong); border-radius: 9px; color: var(--ink2); font-size: 14px; }
+.setupSteps strong { display: block; margin: 2px 0 4px; font-size: 15px; font-weight: 600; }
+.setupSteps p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+@media (max-width: 767px) { .setupWelcome { padding: 38px 18px 30px; } .setupCreatePanel { padding: 20px; } .setupCreatePanel .createForm { grid-template-columns: 1fr; } .setupSteps li { padding: 18px; } }
