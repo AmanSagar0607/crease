@@ -145,8 +145,8 @@
 .previewFoot a:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 4px; }
 
 @media (max-width: 700px) {
-  .preview { width: calc(100% - 32px); margin-top: 42px; border-radius: 14px; }
-  .viewport { padding: 20px 16px 0; }
+  .preview { width: 100%; margin-top: 42px; border-radius: 14px; }
+  .viewport { padding: 20px 12px 0; }
   .chrome { grid-template-columns: auto 1fr auto; gap: 10px; padding-inline: 12px; }
   .address { justify-self: center; font-size: 11px; }
   .sampleBadge { font-size: 10px; }
