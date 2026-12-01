@@ -699,14 +699,46 @@ async def disconnect_project_git(project_id: str, user=Depends(session_user)):
 async def projects(user=Depends(session_user)):
     since = stamp(now() - timedelta(days=7))
     with engine.connect() as db:
-        rows = db.execute(text('''SELECT p.id, p.name, p.domain, p.retention_days,
+        rows = db.execute(text('''SELECT p.id, p.name, p.domain, p.retention_days, p.favicon_data, p.favicon_checked_at,
             (p.write_key_hash IS NOT NULL) AS has_write_key,
             (p.verified_at IS NOT NULL) AS verified,
             (SELECT COUNT(DISTINCT e.visitor_id) FROM events e WHERE e.project_id=p.id AND e.occurred_at>=:since) AS visitors_7d,
             (SELECT COUNT(*) FROM events e WHERE e.project_id=p.id AND e.occurred_at>=:since) AS events_7d,
             (SELECT MAX(e.occurred_at) FROM events e WHERE e.project_id=p.id) AS last_event_at
             FROM projects p WHERE p.user_id=:user ORDER BY p.name'''), {'user':user['id'], 'since':since}).mappings()
-        return [dict(r) for r in rows]
+        result = [dict(r) for r in rows]
+    stale = [row for row in result if row['favicon_checked_at'] is None or row['favicon_checked_at'] < now() - timedelta(days=7)]
+    semaphore = asyncio.Semaphore(4)
+    async def refresh_icon(row):
+        async with semaphore:
+            icon = await fetch_project_favicon(row['domain'])
+            with engine.begin() as db:
+                db.execute(text('UPDATE projects SET favicon_data=COALESCE(:icon,favicon_data), favicon_checked_at=:checked WHERE id=:id AND user_id=:user'), {'icon':icon, 'checked':now(), 'id':row['id'], 'user':user['id']})
+            if icon:
+                row['favicon_data'] = icon
+    await asyncio.gather(*(refresh_icon(row) for row in stale))
+    for row in result:
+        row.pop('favicon_checked_at', None)
+    return result
+
+
+async def fetch_project_favicon(domain):
+    """Use a fixed public endpoint so project domains cannot target internal services."""
+    try:
+        async with httpx.AsyncClient(timeout=3, follow_redirects=False) as client:
+            async with client.stream('GET', 'https://t2.gstatic.com/faviconV2', params={'client':'SOCIAL', 'type':'FAVICON', 'fallback_opts':'TYPE,SIZE,URL', 'size':64, 'url':'https://' + domain}) as response:
+                if response.status_code != 200:
+                    return None
+                content = bytearray()
+                async for chunk in response.aiter_bytes():
+                    content.extend(chunk)
+                    if len(content) > 65536:
+                        return None
+                if not content.startswith(b'\x89PNG\r\n\x1a\n'):
+                    return None
+                return 'data:image/png;base64,' + base64.b64encode(content).decode('ascii')
+    except httpx.HTTPError:
+        return None
 
 @app.post('/api/projects', status_code=201)
 async def create_project(data: ProjectInput, user=Depends(session_user)):
