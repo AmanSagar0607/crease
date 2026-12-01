@@ -829,3 +829,27 @@
   .overview .panel, .overview .chart, .overview .kpi { padding: 16px; }
   .overview .activity li { flex-wrap: wrap; }
 }
+
+.overview .kpis {
+  gap: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.overview .kpis .kpi {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 208px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+.overview .kpi strong { font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.overview .kpi .audienceNote { margin-top: auto; padding-top: 10px; color: var(--muted); font-size: 12px; }
+@media (max-width: 600px) {
+  .overview > .kpis, .overview > .kpisWithConversion { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .overview .kpis .kpi:nth-child(n) { padding: 16px; min-height: 176px; }
+}

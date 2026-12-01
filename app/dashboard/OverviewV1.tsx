@@ -5,9 +5,10 @@ import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { AnalyticsSection } from './navigation';
-import { compareLabel, display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
+import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
 import TrafficChart from './TrafficChart';
+import MetricTrend from './MetricTrend';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type Props = {
@@ -233,9 +234,15 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       <strong>{previewMotion
                         ? <AnimatedMetric value={report.metrics[metric.key]} rate={metric.rate} active={previewMotion} delay={560 + index * 100} />
                         : display(report.metrics[metric.key], metric.rate)}</strong>
-                      <small>{metric.key === 'visitors'
-                        ? `${display(report.metrics.new_visitors)} new · ${display(report.metrics.returning_visitors)} returning`
-                        : compareLabel(report.metrics[metric.key], report.previous[metric.key])}</small>
+                      <MetricTrend
+                        label={metric.label}
+                        current={report.metrics[metric.key]}
+                        previous={report.previous[metric.key]}
+                        values={metric.key === 'visitors' || metric.key === 'sessions'
+                          ? report.series.map((point) => point[metric.key as 'visitors' | 'sessions'])
+                          : undefined}
+                      />
+                      {metric.key === 'visitors' && <small className={s.audienceNote}>{`${display(report.metrics.new_visitors)} new � ${display(report.metrics.returning_visitors)} returning`}</small>}
                     </>
                   )}
                 </div>
