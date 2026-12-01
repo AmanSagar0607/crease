@@ -412,3 +412,4 @@
 
 :global([data-theme='dark']) .page { --setup-card: var(--card); }
 :global([data-theme='dark']) .page::before { display: none; }
+.actions button[data-verification="verified"] { color: light-dark(#166534, #86efac); opacity: 1; }

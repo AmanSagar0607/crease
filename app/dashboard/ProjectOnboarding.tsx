@@ -1,4 +1,5 @@
 'use client';
+import { Check, Radio } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useEffect, useRef, useState } from 'react';
@@ -75,7 +76,7 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
             <p className={styles.note}>DNS updates can take a little while. Existing records at the domain root also work.</p>
             {copyError && <p className={styles.message} role="status">{copyError}</p>}
             {props.notice && <p className={styles.message} role="status">{props.notice}</p>}
-            <div className={styles.actions}><button className={styles.secondary} type="button" onClick={props.onVerify} disabled={props.checking || props.verified}>{props.checking ? 'Checking…' : props.verified ? 'Domain verified' : 'Check verification'}</button><button className={styles.primary} type="button" onClick={() => setStep('install')}>Next</button></div>
+            <div className={styles.actions}><button className={styles.secondary} type="button" onClick={props.onVerify} disabled={props.checking || props.verified} aria-busy={props.checking} data-verification={props.verified ? "verified" : undefined}>{props.verified ? <Check size={16} aria-hidden="true" /> : props.checking ? <Spinner aria-hidden="true" /> : <Radio size={16} aria-hidden="true" />}{props.checking ? 'Checking DNS…' : props.verified ? 'Domain verified' : 'Check verification'}</button><button className={styles.primary} type="button" onClick={() => setStep('install')}>Next</button></div>
           </>}
           {step === 'install' && <>
             <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 03 / INSTALLATION</span><h2>Add the tracker</h2><p>Choose how your site is built, then add the Zappa script after any required visitor consent.</p></div></div>
