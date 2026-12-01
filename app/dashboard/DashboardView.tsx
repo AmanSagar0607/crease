@@ -5,7 +5,7 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyDescription } from '@/components/u
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, useClerk } from '@clerk/nextjs';
-import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '@/app/theme-provider';
 import { alpha2ToAlpha3, alpha3ToAlpha2, alpha2ToNumeric, getName, registerLocale } from 'i18n-iso-countries';
 import englishLocale from 'i18n-iso-countries/langs/en.json';
@@ -550,6 +550,15 @@ function FocusCountryOnOpen({ feature, zoom = 1.55 }: { feature: GeoJSON.Feature
   return null;
 }
 
+class CityMapBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <div className={s.geoLevelEmpty} role="status"><strong>Map unavailable</strong><span>You can still explore city totals below.</span><button type="button" className={s.geoBackButton} onClick={() => this.setState({ failed: false })}>Retry map</button></div>;
+    return this.props.children;
+  }
+}
+
 function CityLocationMap({ theme, countries, countryFeature, rows }: {
   theme: 'dark' | 'light';
   countries: GeoJSON.FeatureCollection<GeoJSON.Geometry, { NAME_LONG: string; ISO_A3?: string; visitors: number }> | null;
@@ -565,7 +574,11 @@ function CityLocationMap({ theme, countries, countryFeature, rows }: {
     'fill-color': colors.hover,
     'fill-opacity': .94,
   }), [colors]);
-  const mappedRows = rows.filter((row) => row.latitude !== null && row.longitude !== null);
+  const mappedRows = rows.filter((row) =>
+    typeof row.latitude === 'number' && Number.isFinite(row.latitude) && Math.abs(row.latitude) <= 90 &&
+    typeof row.longitude === 'number' && Number.isFinite(row.longitude) && Math.abs(row.longitude) <= 180,
+  );
+  if (!mappedRows.length) return <Empty className={s.emptyBlock}><EmptyHeader><EmptyMedia variant="icon"><Globe aria-hidden="true" /></EmptyMedia><EmptyDescription>No city coordinates available for these visits. Location totals are listed below.</EmptyDescription></EmptyHeader></Empty>;
 
   return (
     <div className={`${s.demographicMap} ${s.cityGeoMap}`} role="region" aria-label="Map of cities in the selected country">
@@ -699,11 +712,22 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
     setGeoPage(1);
   }, [range?.start, range?.end]);
 
+  function changeGeoView(nextView: string) {
+    setGeoRows([]);
+    setGeoTotalRows(0);
+    setGeoError('');
+    setGeoLoading(nextView === 'region' ? Boolean(selectedCountry) : nextView === 'city' && Boolean(selectedCountry && selectedRegion));
+    setGeoPage(1);
+    setView(nextView);
+  }
+
   function chooseCountry(code: string | null) {
     setSelectedCountry(code);
     setSelectedRegion(null);
     setGeoRows([]);
     setGeoPage(1);
+    setGeoTotalRows(0);
+    setGeoLoading(Boolean(code));
     setView('region');
   }
 
@@ -711,6 +735,8 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
     setSelectedRegion(code);
     setGeoRows([]);
     setGeoPage(1);
+    setGeoTotalRows(0);
+    setGeoLoading(Boolean(code));
     setView('city');
   }
 
@@ -720,7 +746,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
         <h3 id="country-demographic-title"><GlobeIcon />Customers by country</h3>
         <span className={s.cardCount}>{rows.length ? `${compact(total)} VISITORS` : 'NO DATA'}</span>
       </div>
-      <Tabs value={view} onValueChange={setView} className={s.countryTabs}>
+      <Tabs value={view} onValueChange={changeGeoView} className={s.countryTabs}>
         <TabsList className={s.countryTabsList} aria-label="Visitor geography view">
           <TabsTrigger className={s.countryTab} value="map">Map</TabsTrigger>
           <TabsTrigger className={s.countryTab} value="country">Country</TabsTrigger>
@@ -808,13 +834,13 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
           </TabsContent>
           <TabsContent value="region" className={s.countryTabPanel}>
             {!selectedCountry ? <div className={s.geoLevelEmpty}><strong>Select a country to view regions</strong><span>Choose a country from the map or Country tab.</span><button type="button" className={s.geoBackButton} onClick={() => setView('country')}>Browse countries</button></div> : <>
-              {geoRows.some((row) => !row.region_code) && <p className={s.countryDataNote}>Some visits have country data only, so their region and city are unknown. Enable the Cloudflare geo-ingest Worker for new visits; existing events cannot be backfilled.</p>}
+              {geoRows.some((row) => !row.region_code) && <p className={s.countryDataNote}>Some visits include only a country. Their region and city are unavailable for this period.</p>}
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('country'); setSelectedCountry(null); setSelectedRegion(null); }} backLabel={getName(selectedCountry, 'en') ?? selectedCountry} onChoose={(row) => chooseRegion(row.region_code)} />
             </>}
           </TabsContent>
           <TabsContent value="city" className={s.countryTabPanel}>
             {!selectedCountry || !selectedRegion ? <div className={s.geoLevelEmpty}><strong>Select a region to view cities</strong><span>{selectedCountry ? 'Choose a region with location data from the Region tab. Country-only visits cannot be divided into cities.' : 'Drill down from a country to a region.'}</span><button type="button" className={s.geoBackButton} onClick={() => setView(selectedCountry ? 'region' : 'country')}>Back to {selectedCountry ? 'regions' : 'countries'}</button></div> : <>
-              <CityLocationMap theme={theme} countries={countries} countryFeature={selectedCountryFeature} rows={geoRows} />
+              {!geoLoading && !geoError && <CityMapBoundary key={`${selectedCountry}-${selectedRegion}`}><CityLocationMap theme={theme} countries={countries} countryFeature={selectedCountryFeature} rows={geoRows} /></CityMapBoundary>}
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('region'); setSelectedRegion(null); setGeoRows([]); setGeoPage(1); }} backLabel={selectedRegion} />
             </>}
           </TabsContent>
