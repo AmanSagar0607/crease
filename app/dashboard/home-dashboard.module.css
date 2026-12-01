@@ -114,3 +114,10 @@
   .isCollapsed .account { justify-content: center; padding-inline: 0; }
 }
 @media (max-width: 1023px) { .topbar .sidebarToggle { display: inline-flex; } }
+
+/* Analytics destinations sit beneath their expandable navigation item. */
+.nav > button:disabled { color: var(--muted); cursor: not-allowed; opacity: .7; }
+.nav > button:disabled:hover { background: transparent; }
+.analyticsNav { padding: 2px 0 4px 24px; }
+.analyticsNav > a { min-height: 32px; }
+@media (min-width: 1024px) { .isCollapsed .analyticsNav { display: none; } }

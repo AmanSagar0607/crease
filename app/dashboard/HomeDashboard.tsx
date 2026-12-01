@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, ChevronDown, ChevronRight, FolderOpen, Home, MoreHorizontal, PanelLeft, Plus } from 'lucide-react';
+import { BarChart3, BookOpen, ChevronDown, ChevronRight, FolderOpen, Home, MoreHorizontal, PanelLeft, Plus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
     return () => window.removeEventListener('hashchange', syncSection);
   }, []);
   const [expanded, setExpanded] = useState(true);
+  const [analyticsExpanded, setAnalyticsExpanded] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [sidebarProjectId, setSidebarProjectId] = useState('');
@@ -95,7 +96,8 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
           <button type="button" onClick={() => { if (collapsed && !mobile) { setCollapsed(false); setExpanded(true); } else setExpanded(!expanded); }} aria-label="Projects" title="Projects" aria-expanded={expanded && (!collapsed || mobile)}><FolderOpen aria-hidden="true" /><span>Projects</span> <ChevronDown className={h.chevron} /></button>
           {expanded && <div className={h.projectNav}>{projects.map((item) => <a key={item.id} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { event.preventDefault(); openProject(item); }}>{item.name}</a>)}<button type="button" onClick={openCreate}>+ New project</button></div>}
           {sidebarProject && <p className={h.projectContext}>Project: {sidebarProject.name}</p>}
-          {NAV_GROUPS.map((group) => <div key={group.label} className={h.navGroup}><p>{group.label}</p>{group.items.map(({ id, label, icon: Icon }) => sidebarProject ? <a key={id} href={`#${id}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === id ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a> : <span key={id} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" /><span>{label}</span></span>)}</div>)}
+          <button type="button" className={showDashboard && NAV_GROUPS.some((group) => group.items.some((item) => item.id === activeSection)) ? h.active : undefined} aria-label="Analytics" title={sidebarProject ? 'Analytics' : 'Select a project to view analytics'} aria-expanded={analyticsExpanded && (!collapsed || mobile)} disabled={!sidebarProject} onClick={() => { if (!sidebarProject) return; if (collapsed && !mobile) { setCollapsed(false); setAnalyticsExpanded(true); } else { setAnalyticsExpanded((value) => !value); } if (!showDashboard || !NAV_GROUPS.some((group) => group.items.some((item) => item.id === activeSection))) openProject(sidebarProject); }}><BarChart3 aria-hidden="true" /><span>Analytics</span><ChevronDown className={h.chevron} /></button>
+          {analyticsExpanded && sidebarProject && <div className={`${h.navGroup} ${h.analyticsNav}`} aria-label="Analytics sections">{NAV_GROUPS.flatMap((group) => group.items).map(({ id, label, icon: Icon }) => <a key={id} href={`#${id}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === id ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a>)}</div>}
           <div className={h.navGroup}><p>Project</p>{PROJECT_NAV.map((section) => { const Icon = PROJECT_ICONS[section]; const label = section[0].toUpperCase() + section.slice(1); return sidebarProject ? <a key={section} href={`#${section}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === section ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a> : <span key={section} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" /><span>{label}</span></span>; })}</div>
           <p>Resources</p><Link href="/docs" aria-label="Docs" title="Docs"><BookOpen aria-hidden="true" /><span>Docs</span></Link>
         </nav>
