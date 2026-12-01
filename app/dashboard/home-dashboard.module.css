@@ -162,25 +162,26 @@
 
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-/* Project home keeps a consistent two-column card grid, including a single project. */
-.columns.withProjects .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.card { height: 100%; padding: 20px; background: var(--paper); }
-.cardHead { gap: 12px; padding-bottom: 16px; }
-.cardMark { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft2); }
+/* Keep project summaries compact even when the workspace is wide. */
+.columns.withProjects .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 360px)); gap: 16px; }
+.card { height: 100%; padding: 14px; background: var(--paper); }
+.cardHead { gap: 10px; padding-bottom: 10px; }
+.cardMark { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft2); }
+.cardMark img { width: 24px; height: 24px; object-fit: contain; }
 .cardName strong { font-size: 15px; line-height: 1.35; }
 .cardName small { margin-top: 4px; font-size: 12px; }
 .cardMenu { top: 14px; right: 12px; }
-.trafficChart { margin-top: 16px; }
+.trafficChart { margin-top: 10px; }
 .trafficHead { align-items: baseline; }
 .trafficHead > span:first-child { font-size: 13px; }
 .dotChart { height: 100px; fill: #d64b27; }
-.chartTotal { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-.cardFoot { align-items: center; margin-top: 16px; }
+.chartTotal { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.cardFoot { align-items: center; margin-top: 8px; }
 .statusPill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft2); color: var(--ink); font-size: 11px; line-height: 1.3; }
 .statusPill::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--muted); }
 .statusPill[data-status='active']::before { background: #ce4b2d; }
 .statusPill[data-status='attention']::before { background: #bc7a22; }
-@media (max-width: 700px) { .columns.withProjects .cards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .columns.withProjects .cards { grid-template-columns: minmax(0, 360px); } }
 
 @media (max-width: 767px) {
   .topbar {
@@ -206,15 +207,15 @@
 
 .projectArea {
   position: relative;
-  height: 150px;
-  margin: 12px 0 0;
+  height: 96px;
+  margin: 8px 0 0;
   overflow: hidden;
   background: linear-gradient(90deg, var(--paper), transparent),
     linear-gradient(180deg, color-mix(in srgb, #00b889 9%, var(--paper)), var(--paper));
 }
 .projectMetric { position: absolute; z-index: 1; top: 8px; left: 8px; display: grid; pointer-events: none; }
-.projectMetric strong { font-size: 38px; line-height: 1.05; font-weight: 650; letter-spacing: -.06em; }
-.projectMetric span { margin-top: 6px; color: var(--muted); font-size: 12px; }
+.projectMetric strong { font-size: 30px; line-height: 1.05; font-weight: 650; letter-spacing: -.06em; }
+.projectMetric span { margin-top: 4px; color: var(--muted); font-size: 11px; }
 .projectTooltip { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 5px 18px #00000012; font-size: 12px; }
 .projectTooltip span { color: var(--muted); }
-@media (max-width: 560px) { .projectArea { height: 140px; } }
+@media (max-width: 560px) { .projectArea { height: 96px; } }

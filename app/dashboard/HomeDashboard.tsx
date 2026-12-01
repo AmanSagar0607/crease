@@ -71,7 +71,7 @@ function ProjectTraffic({ projectId }: { projectId: string }) {
   const description = points.map((point) => `${point.date}: ${point.visitors} visitors`).join(', ');
   return <div ref={chartRef} className={h.trafficChart}>
     <span id={`project-traffic-${projectId}`} className={h.visuallyHidden}>{!data ? (error ? 'Traffic unavailable.' : 'Loading traffic.') : `${data.metrics.visitors} visitors and ${data.metrics.events} events in the last 7 IST calendar days. ${description}. ${error ? 'The latest refresh failed.' : 'Updates every minute while visible.'}`}</span>
-    <div className={h.trafficHead}><span>Visitors <small>· last 7 days IST</small></span><span role="status">{error ? 'Update unavailable' : 'Updates every minute while visible'}</span></div>
+    <div className={h.trafficHead}><span>Visitors <small>· last 7 days IST</small></span><span role="status">{error ? 'Update unavailable' : ''}</span></div>
     {!data && !error ? <div className={h.chartMessage} role="status">Loading traffic…</div> : !data ? <div className={h.chartMessage} role="status">Traffic unavailable</div> : points.length === 0 || max === 0 ? <div className={h.chartMessage}>No visitors in this period</div> : <>
       <div className={h.projectArea} role="img" aria-label={`Daily visitors, IST. ${description}`}>
         <div className={h.projectMetric}><strong>{data.metrics.visitors.toLocaleString()}</strong><span>visitors this week</span></div>
@@ -83,7 +83,7 @@ function ProjectTraffic({ projectId }: { projectId: string }) {
                 <stop offset="100%" stopColor="#00b889" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <Tooltip cursor={false} position={{ y: 65 }} content={({ active, payload }) => {
+            <Tooltip cursor={false} position={{ y: 24 }} content={({ active, payload }) => {
               const point = payload?.[0]?.payload as TrafficPoint | undefined;
               return active && point ? <div className={h.projectTooltip}><strong>{point.visitors.toLocaleString()} visitors</strong><span>{point.date} · IST</span></div> : null;
             }} />
