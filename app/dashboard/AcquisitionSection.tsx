@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 
@@ -206,7 +207,7 @@ export default function AcquisitionSection({
 
       {loading ? (
         <div className={s.skeleton} aria-busy="true" role="status">
-          <span className="sr-only">Loading acquisition report…</span>
+          <Spinner aria-hidden="true" /><span className="sr-only">Loading acquisition report…</span>
           {[0, 1, 2, 3, 4].map((item) => (
             <i key={item} />
           ))}

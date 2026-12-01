@@ -1,7 +1,8 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Check, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -53,7 +54,7 @@ export default function WaitlistForm() {
           <div className={s.inputRow}>
             <Input className={s.emailInput} id="waitlist-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} disabled={state === 'submitting'} />
             <Button className={s.submit} type="submit" disabled={state === 'submitting'}>
-              {state === 'submitting' ? <LoaderCircle className={s.spinner} aria-hidden="true" /> : <>Join waitlist <ArrowRight data-icon="inline-end" aria-hidden="true" /></>}
+              {state === 'submitting' ? <Spinner className={s.spinner} aria-hidden="true" /> : <>Join waitlist <ArrowRight data-icon="inline-end" aria-hidden="true" /></>}
             </Button>
           </div>
         </Field>

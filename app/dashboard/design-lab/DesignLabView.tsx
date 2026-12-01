@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 
 import {
   Area,
@@ -141,7 +142,7 @@ function ChartPanel({ summary, loading }: { summary: Summary | null; loading: bo
         </div>
       </div>
       {loading && !summary ? (
-        <div className={s.chartEmpty} role="status">Loading report</div>
+        <div className={s.chartEmpty} role="status"><Spinner aria-hidden="true" /> Loading report</div>
       ) : !hasEvents ? (
         <div className={s.chartEmpty} role="status">No analytics data for this period</div>
       ) : (
@@ -211,7 +212,7 @@ function ChartPanel({ summary, loading }: { summary: Summary | null; loading: bo
 }
 
 function EmptyState({ children, loading = false }: { children?: string; loading?: boolean }) {
-  return <div className={s.emptyState} role="status">{loading ? 'Loading data' : children ?? 'No data available'}</div>;
+  return <div className={s.emptyState} role="status">{loading ? <><Spinner aria-hidden="true" />Loading data</> : children ?? 'No data available'}</div>;
 }
 
 function RankedCard({
@@ -309,7 +310,7 @@ function CountryMap({ countries, loading }: { countries: RankedRow[]; loading: b
             })}
           </Geographies>
         </ComposableMap>
-        {loading && <span className={s.mapNotice}>Loading countries</span>}
+        {loading && <span className={s.mapNotice}><Spinner aria-hidden="true" /> Loading countries</span>}
         {!loading && byNumericCode.size === 0 && (
           <span className={s.mapNotice}>
             {unknownCount > 0 ? `Unknown locations · ${compact(unknownCount)}` : 'No country data'}

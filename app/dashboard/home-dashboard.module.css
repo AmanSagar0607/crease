@@ -79,6 +79,25 @@
 .stats small, .cardFoot { color: var(--muted); font-size: 12px; }
 .cardFoot { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
 .error, .loading { padding: 24px; }
+.workspaceLoading { position: relative; padding: 32px; min-height: calc(100svh - 104px); }
+.workspaceSpinner { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: var(--muted); pointer-events: none; }
+.largeSpinner { width: 28px; height: 28px; }
+.skeletonGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 360px)); gap: 16px; opacity: .45; }
+.skeletonCard { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.skeletonHead { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+.skeletonIcon { width: 32px; height: 32px; }
+.skeletonName { width: 55%; height: 20px; }
+.skeletonChart { width: 100%; height: 96px; }
+.skeletonFooter { width: 70%; height: 20px; margin-top: 16px; }
+.trafficLoading { position: relative; display: grid; place-items: center; min-height: 112px; }
+.trafficLoading > svg { position: absolute; z-index: 1; }
+.projectCount { margin-left: auto; min-width: 20px; padding: 1px 5px; border-radius: 5px; background: var(--soft2); color: var(--muted); font-size: 11px; text-align: center; }
+.addWebsiteCard { display: flex; min-height: 230px; width: 100%; align-items: center; justify-content: center; flex-direction: column; gap: 10px; padding: 20px; border: 1px dashed var(--lineStrong); border-radius: 14px; background: transparent; color: var(--ink); cursor: pointer; }
+.addWebsiteCard:hover { border-color: var(--muted); background: var(--soft2); }
+.addWebsiteCard > span:last-child { color: var(--muted); font-size: 12px; }
+.addWebsiteIcon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px dashed var(--lineStrong); border-radius: 50%; }
+.addWebsiteIcon svg { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) { .skeletonGrid *, .trafficLoading * { animation: none; } }
 .error { color: var(--negative); }
 .error button { margin-top: 8px; }
 .backdrop { display: none; }

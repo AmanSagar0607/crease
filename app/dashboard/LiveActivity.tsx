@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 
 
@@ -168,7 +169,7 @@ export default function LiveActivity({ projectId, range }: { projectId: string; 
       </div>
 
       {loading ? (
-        <div className={s.skeleton} aria-busy="true" role="status"><span className="sr-only">Loading live activity…</span>{[0, 1, 2, 3].map((item) => <i key={item} />)}</div>
+        <div className={s.skeleton} aria-busy="true" role="status"><Spinner aria-hidden="true" /><span className="sr-only">Loading live activity…</span>{[0, 1, 2, 3].map((item) => <i key={item} />)}</div>
       ) : historyError ? (
         <div className={s.error} role="alert"><strong>History unavailable</strong><p>{historyError}</p></div>
       ) : !filteredEvents.length ? (

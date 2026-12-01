@@ -1,5 +1,6 @@
 'use client';
 
+import { Spinner } from '@/components/ui/spinner';
 import { useRef } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,7 @@ export function ProjectDeleteDialog({ name, busy, error, onCancel, onConfirm }: 
         <DialogFooter className={styles.footer}>
           <Button ref={cancelRef} className={styles.cancel} variant="outline" onClick={onCancel} disabled={busy}>Cancel</Button>
           <Button className={styles.delete} variant="destructive" onClick={onConfirm} disabled={busy} aria-busy={busy}>
-            {busy ? 'Deleting…' : 'Delete'}
+            {busy ? <><Spinner aria-hidden="true" />Deleting…</> : "Delete"}
           </Button>
         </DialogFooter>
       </DialogContent>

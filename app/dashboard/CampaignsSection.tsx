@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 
@@ -111,7 +112,7 @@ export default function CampaignsSection({ range, report, loading, error, onRetr
 
       {loading ? (
         <div className={s.skeleton} aria-busy="true" role="status">
-          <span className="sr-only">Loading campaigns…</span>
+          <Spinner aria-hidden="true" /><span className="sr-only">Loading campaigns…</span>
           {[0, 1, 2, 3].map((item) => (
             <i key={item} />
           ))}

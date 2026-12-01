@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -197,7 +198,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
     <section ref={overviewRef} className={`${s.overview}${previewMotion ? ` ${s.previewMotion}` : ''}`} id="overview" tabIndex={-1} aria-label="Business overview">
       {loading ? (
         <div className={s.skeletonGrid} aria-busy="true" role="status">
-          <span>Loading overview…</span>
+          <span><Spinner aria-hidden="true" /> Loading overview…</span>
           {[0, 1, 2, 3].map((key) => (
             <i key={key} />
           ))}

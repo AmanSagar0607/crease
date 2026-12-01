@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 
 import { useMemo, useState } from 'react';
 import AnalyticsCharts from './AnalyticsCharts';
@@ -100,7 +101,7 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
 
       {loading ? (
         <div className={s.skeleton} aria-busy="true" role="status">
-          <span className="sr-only">Loading pages…</span>
+          <Spinner aria-hidden="true" /><span className="sr-only">Loading pages…</span>
           {[0, 1, 2, 3].map((item) => (
             <i key={item} />
           ))}

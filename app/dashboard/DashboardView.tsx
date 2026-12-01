@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 import { Empty, EmptyHeader, EmptyMedia, EmptyDescription } from '@/components/ui/empty';
 
 import Link from 'next/link';
@@ -726,7 +727,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
           <TabsTrigger className={s.countryTab} value="city">City</TabsTrigger>
         </TabsList>
         {loading && !rows.length ? (
-          <div className={s.countryMapEmpty} role="status">Loading location data</div>
+          <div className={s.countryMapEmpty} role="status"><Spinner aria-hidden="true" /> Loading location data</div>
         ) : rows.length ? (
           <>
           <TabsContent value="map" className={s.countryTabPanel}>
@@ -828,7 +829,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
 function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, onChoose }: { rows: GeographyRow[]; loading: boolean; error: string; totalRows: number; onPage: () => void; onBack: () => void; backLabel: string; onChoose?: (row: GeographyRow) => void }) {
   return <div className={s.geoListWrap}>
     <div className={s.geoListHeader}><button type="button" className={s.geoBackButton} onClick={onBack}>← {backLabel}</button><span>{rows.length} of {totalRows}</span></div>
-    {error ? <div className={s.geoLevelEmpty} role="alert"><strong>Couldn’t load geography</strong><span>{error}</span></div> : loading && !rows.length ? <div className={s.countryMapEmpty} role="status">Loading location data</div> : !rows.length ? <div className={s.geoLevelEmpty}><strong>No detailed locations yet</strong><span>New events will appear here when Cloudflare provides region and city data.</span></div> : <ul className={s.countryFullList} aria-label="Visitor locations">
+    {error ? <div className={s.geoLevelEmpty} role="alert"><strong>Couldn’t load geography</strong><span>{error}</span></div> : loading && !rows.length ? <div className={s.countryMapEmpty} role="status"><Spinner aria-hidden="true" /> Loading location data</div> : !rows.length ? <div className={s.geoLevelEmpty}><strong>No detailed locations yet</strong><span>New events will appear here when Cloudflare provides region and city data.</span></div> : <ul className={s.countryFullList} aria-label="Visitor locations">
       {rows.map((row) => <li key={row.key}>
         <div className={s.geoRowHead}>
           {onChoose ? <button type="button" className={s.geoNameButton} disabled={!row.region_code} onClick={() => onChoose(row)}>{row.label}</button> : <span className={s.geoNameButton}>{row.label}</span>}
@@ -838,7 +839,7 @@ function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, o
         <span className={s.countryFullTrack} aria-hidden="true"><i style={{ width: `${Math.max(2, row.share)}%` }} /></span>
       </li>)}
     </ul>}
-    {!error && rows.length < totalRows && <button type="button" className={s.geoBackButton} onClick={onPage} disabled={loading}>{loading ? 'Loading…' : 'Show more locations'}</button>}
+    {!error && rows.length < totalRows && <button type="button" className={s.geoBackButton} onClick={onPage} disabled={loading}>{loading ? <><Spinner aria-hidden="true" />Loading…</> : 'Show more locations'}</button>}
     <p className={s.countryDataNote}>Locations are approximate and may be incomplete.</p>
   </div>;
 }
@@ -1629,7 +1630,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
             error={error || summaryError || overviewReport.error}
           />
         ) : busy ? (
-          <div className={s.loadingPage} role="status" aria-label="Loading your workspace">
+          <div className={s.loadingPage} role="status" aria-label="Loading your workspace"><Spinner className="size-7 mx-auto" aria-hidden="true" />
             <span className={s.loadingBar} style={{ width: '22%' }} />
             <span className={s.loadingBar} style={{ width: '46%', height: 34 }} />
             <div className={s.loadingCards}>

@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
@@ -144,7 +145,7 @@ export default function GoalsSection({ projectId, range }: Props) {
       </form>
 
       {message && <p role="alert" className={s.note}>{message}</p>}
-      {isLoading ? <p className={s.note} role="status">Loading goals…</p> : error ? (
+      {isLoading ? <p className={s.note} role="status"><Spinner aria-hidden="true" /> Loading goals…</p> : error ? (
         <div className={s.panel} role="alert"><p>{error.message}</p><button className={s.applyButton} type="button" onClick={() => void mutate(key)}>Try again</button></div>
       ) : goals?.length ? (
         <div className={s.panel}>

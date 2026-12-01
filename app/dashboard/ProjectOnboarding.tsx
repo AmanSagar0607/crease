@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@/components/ui/spinner';
 
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -69,7 +70,7 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
         <section className={styles.card}>
           {step === 'verify' && <>
             <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 01 / OWNERSHIP</span><h2>Verify your domain</h2><p>Prove you control this site before Zappa accepts events. Add this TXT record at your DNS provider.</p></div><span className={styles.status} data-ready={props.verified}>{props.verified ? 'Verified' : 'Not verified'}</span></div>
-            {props.verification ? <div className={styles.records}><div><span>TYPE</span><strong>TXT</strong></div><div><span>NAME / HOST</span><code>{props.verification.dns_name || `_Zappa-verification.${props.domain}`}</code><button type="button" onClick={() => void copy(props.verification?.dns_name || `_Zappa-verification.${props.domain}`, 'name')}>{copied === 'name' ? 'Copied' : 'Copy'}</button></div><div><span>VALUE / CONTENT</span><code>{props.verification.record}</code><button type="button" onClick={() => void copy(props.verification!.record, 'record')}>{copied === 'record' ? 'Copied' : 'Copy'}</button></div></div> : <p className={styles.note}>Loading your verification record…</p>}
+            {props.verification ? <div className={styles.records}><div><span>TYPE</span><strong>TXT</strong></div><div><span>NAME / HOST</span><code>{props.verification.dns_name || `_Zappa-verification.${props.domain}`}</code><button type="button" onClick={() => void copy(props.verification?.dns_name || `_Zappa-verification.${props.domain}`, 'name')}>{copied === 'name' ? 'Copied' : 'Copy'}</button></div><div><span>VALUE / CONTENT</span><code>{props.verification.record}</code><button type="button" onClick={() => void copy(props.verification!.record, 'record')}>{copied === 'record' ? 'Copied' : 'Copy'}</button></div></div> : <p className={styles.note}><Spinner aria-hidden="true" /> Loading your verification record…</p>}
             <p className={styles.note}>DNS updates can take a little while. Existing records at the domain root also work.</p>
             {copyError && <p className={styles.message} role="status">{copyError}</p>}
             {props.notice && <p className={styles.message} role="status">{props.notice}</p>}
