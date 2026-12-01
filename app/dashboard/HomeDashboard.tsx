@@ -73,7 +73,7 @@ function ProjectTraffic({ projectId }: { projectId: string }) {
                 <stop offset="100%" stopColor="#00b889" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <Tooltip cursor={false} position={{ y: 120 }} content={({ active, payload }) => {
+            <Tooltip cursor={false} position={{ y: 65 }} content={({ active, payload }) => {
               const point = payload?.[0]?.payload as TrafficPoint | undefined;
               return active && point ? <div className={h.projectTooltip}><strong>{point.visitors.toLocaleString()} visitors</strong><span>{point.date} · IST</span></div> : null;
             }} />
