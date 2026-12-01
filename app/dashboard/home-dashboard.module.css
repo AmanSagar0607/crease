@@ -93,3 +93,7 @@
 .navGroup > .disabled { padding-inline-start: 12px; }
 .embedded { min-width: 0; }
 .navGroup a:focus-visible, .navGroup a:hover { color: var(--ink); }
+.columns.withProjects { grid-template-columns: minmax(0, 900px); align-content: start; padding: 32px; }
+.columns.withProjects .projects { position: static; max-height: none; border: 0; padding: 0; }
+.columns.withProjects .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+@media (max-width: 560px) { .columns.withProjects { padding: 20px 16px; } }
