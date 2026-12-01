@@ -663,15 +663,6 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
       }),
     };
   }, [world, byAlpha3]);
-  const focusFeature = useMemo(() => {
-    if (!world) return null;
-    const leadingCode = rows
-      .filter((row) => /^[A-Z]{2}$/i.test(row.label))
-      .sort((a, b) => b.count - a.count)
-      .map((row) => alpha2ToAlpha3(row.label.toUpperCase()))
-      .find((code) => code && world.features.some((feature) => feature.properties.ISO_A3 === code));
-    return leadingCode ? world.features.find((feature) => feature.properties.ISO_A3 === leadingCode) ?? null : null;
-  }, [rows, world]);
   const selectedCountryFeature = useMemo(() => {
     if (!world || !selectedCountry) return null;
     const alpha3 = alpha2ToAlpha3(selectedCountry.toUpperCase());
@@ -743,16 +734,15 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
             <InteractiveMap
               blank
               theme={theme}
-              center={[12, 28]}
-              zoom={1.25}
-              minZoom={1}
+              center={[0, 18]}
+              zoom={0.25}
+              minZoom={0}
               maxZoom={5}
               scrollZoom={false}
               dragRotate={false}
               pitchWithRotate={false}
               loading={!countries}
             >
-              <FocusCountryOnOpen feature={focusFeature} />
               {countries && <MapGeoJSON
                 data={countries as GeoJSON.FeatureCollection<GeoJSON.Geometry, { NAME_LONG: string; ISO_A3?: string; visitors: number }>}
                 promoteId="NAME_LONG"

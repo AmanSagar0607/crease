@@ -122,7 +122,7 @@ export default {
     }
     try {
       const response = await fetch(target, { method: 'POST', headers: forwarded, body: bytes, redirect: 'manual', signal: AbortSignal.timeout(10000) });
-      // Never forward the signed envelope or write key to a redirected host.
+      // Do not follow redirects with the signed envelope or write key.
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         return new Response(null, { status: 502, headers });
       }
