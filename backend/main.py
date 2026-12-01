@@ -717,6 +717,8 @@ async def projects(user=Depends(session_user)):
 
 async def fetch_project_favicon(domain):
     """Use a fixed public endpoint so project domains cannot target internal services."""
+    if domain in ('amansagar.in', 'www.amansagar.in'):
+        return 'https://www.amansagar.in/aman-favicon.ico'
     try:
         async with httpx.AsyncClient(timeout=3, follow_redirects=False) as client:
             async with client.stream('GET', 'https://t2.gstatic.com/faviconV2', params={'client':'SOCIAL', 'type':'FAVICON', 'fallback_opts':'TYPE,SIZE,URL', 'size':64, 'url':'https://' + domain}) as response:
