@@ -458,7 +458,17 @@
 
 /* Shared homepage rhythm and control affordances. */
 .site .home .hero {
-  padding-block: clamp(40px, 6vw, 96px) clamp(112px, 17vw, 250px);
+  min-height: calc(100svh - 72px);
+  padding-block: clamp(56px, 5vw, 80px) clamp(210px, 25vw, 320px);
+}
+
+.site:has(.announcement) .home .hero {
+  min-height: calc(100svh - 108px);
+}
+
+@media (max-width: 760px) {
+  .site .home .hero { min-height: calc(100svh - 56px); }
+  .site:has(.announcement) .home .hero { min-height: calc(100svh - 92px); }
 }
 
 .site .home .band {
