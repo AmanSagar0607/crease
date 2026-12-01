@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Users, Globe2, MousePointer2, Smartphone, FileText, TrendingUp } from "lucide-react";
 
 function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -357,11 +358,12 @@ function ActionArt({ label }: { label: string }) {
 }
 
 function AssetsArt() {
-  const bars = [36, 52, 43, 68, 61, 83, 100];
-  return <div className="absolute inset-0 flex items-end justify-center px-8 pb-5 pt-8">
-    <div className="w-full max-w-[300px] rounded-xl border border-border bg-card p-4 shadow-sm">
-      <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Sample visits</span><span>Last 7 days</span></div>
-      <div className="mt-4 flex h-24 items-end gap-2 border-b border-border">{bars.map((height, i) => <span key={i} data-bf-anim className="min-w-0 flex-1 rounded-t-sm" style={{ height: `${height}%`, background: i === 6 ? "var(--bf-accent)" : "color-mix(in srgb, var(--bf-accent) 35%, var(--card))", animation: `bf-breathe ${3 + i * .15}s ease-in-out infinite` }} />)}</div>
+  const icons = [Users, Globe2, MousePointer2, Smartphone, FileText, TrendingUp];
+  return <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+    <div className="absolute h-40 w-40 rounded-full" style={{ background: mix(10, "transparent") }} />
+    <div className="absolute h-28 w-28 rounded-full border" style={{ borderColor: mix(25, "transparent") }} />
+    <div className="relative grid w-64 grid-cols-3 place-items-center gap-x-8 gap-y-5">
+      {icons.map((Icon, i) => <div key={i} data-bf-anim className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card shadow-sm" style={{ color: "var(--bf-accent)", animation: `bf-float ${4.5 + i * .2}s ease-in-out ${-i * .35}s infinite` }}><Icon size={21} strokeWidth={1.7} /></div>)}
     </div>
   </div>;
 }
@@ -555,7 +557,7 @@ export function BentoFeatures({
       {...props}
     >
       <style>{STYLES}</style>
-      <div className="mx-auto max-w-[1040px] rounded-xl border border-border bg-background px-4 pb-4 pt-10 sm:px-9 sm:pb-9 sm:pt-14">
+      <div className="mx-auto max-w-[1040px] rounded-[2.25rem] border border-border bg-background shadow-[inset_0_1px_0_rgba(255,255,255,.05)] px-4 pb-4 pt-10 sm:px-9 sm:pb-9 sm:pt-14">
         <h2
           {...enter(0)}
           className="mx-auto max-w-2xl text-balance text-center text-[2rem] font-medium leading-[1.08] tracking-[-0.02em] sm:text-[2.75rem]"
@@ -570,7 +572,7 @@ export function BentoFeatures({
               key={card.key}
               {...enter(i + 1)}
               className={cn(
-                "group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground",
+                "group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-border bg-card text-card-foreground",
                 "shadow-[0_1px_2px_rgba(0,0,0,.04),0_12px_28px_-18px_rgba(0,0,0,.18)] hover:shadow-[0_1px_2px_rgba(0,0,0,.05),0_22px_44px_-20px_rgba(0,0,0,.28)]",
                 card.wide ? "md:col-span-3" : "md:col-span-2"
               )}

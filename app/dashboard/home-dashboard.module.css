@@ -121,3 +121,14 @@
 .analyticsNav { padding: 2px 0 4px 24px; }
 .analyticsNav > a { min-height: 32px; }
 @media (min-width: 1024px) { .isCollapsed .analyticsNav { display: none; } }
+
+/* Keep the location visible beside the sidebar toggle without styling crumbs as controls. */
+.topbar > div:first-child { min-width: 0; }
+.breadcrumb { min-width: 0; }
+.breadcrumbList { flex-wrap: nowrap; white-space: nowrap; }
+.topbar .breadcrumb a { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--muted); }
+.topbar .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+.breadcrumbProject { min-width: 0; max-width: clamp(70px, 14vw, 220px); }
+.breadcrumbProject a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.breadcrumbCurrent { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) { .breadcrumbProject { max-width: 76px; } .breadcrumbCurrent { max-width: 90px; } .topbar > div:last-child { flex-shrink: 0; } }
