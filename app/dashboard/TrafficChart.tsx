@@ -87,6 +87,8 @@ export default function TrafficChart({
             />
             <ChartTooltip
               cursor={{ stroke: 'var(--lineStrong)', strokeDasharray: '3 4', strokeWidth: 1 }}
+              position={{ y: 105 }}
+              reverseDirection={{ x: true }}
               content={<ChartTooltipContent labelFormatter={(label) => `${String(label)} UTC`} />}
             />
             <Area
