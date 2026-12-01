@@ -62,7 +62,7 @@ function ProjectActivity({ project, timestamp }: { project: Project; timestamp: 
     id={`project-status-${project.id}`}
     className={h.statusPill}
     data-status={status}
-    title={receiving ? 'Event received in the last 2 minutes. Checked every minute.' : undefined}
+    title={receiving ? 'Event received in the last 2 minutes. Checked every five seconds.' : undefined}
   >
     {receiving && <span className={h.liveDot} aria-hidden="true" />}
     {label}
@@ -83,7 +83,7 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
         const today = now('Asia/Kolkata');
         const end = today.format('YYYY-MM-DD');
         const start = today.clone().subtract(6, 'days').format('YYYY-MM-DD');
-        const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/summary?days=7&start=${start}&end=${end}&timezone=Asia%2FKolkata`, { credentials: 'same-origin', signal: controller.signal });
+        const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/summary?days=7&start=${start}&end=${end}&timezone=Asia%2FKolkata`, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]) });
         if (!response.ok) throw new Error('Summary unavailable');
         const payload: CardTraffic = await response.json();
         if (!Array.isArray(payload.series) || !payload.metrics) throw new Error('Invalid summary');
@@ -94,15 +94,17 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
     const onVisible = () => { if (!document.hidden) void refresh(); };
     const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) void refresh(); else request?.abort(); }, { rootMargin: '100px' }) : null;
     if (observer && chartRef.current) observer.observe(chartRef.current); else void refresh();
-    const interval = window.setInterval(refresh, 60_000);
+    const interval = window.setInterval(refresh, 5_000);
     document.addEventListener('visibilitychange', onVisible);
-    return () => { disposed = true; observer?.disconnect(); request?.abort(); window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); };
+    window.addEventListener('focus', onVisible);
+    window.addEventListener('online', onVisible);
+    return () => { disposed = true; observer?.disconnect(); request?.abort(); window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible); window.removeEventListener('online', onVisible); };
   }, [projectId, onActivity]);
   const points = data?.series ?? [];
   const max = Math.max(0, ...points.map((point) => point.visitors));
   const description = points.map((point) => `${point.date}: ${point.visitors} visitors`).join(', ');
   return <div ref={chartRef} className={h.trafficChart}>
-    <span id={`project-traffic-${projectId}`} className={h.visuallyHidden}>{!data ? (error ? 'Traffic unavailable.' : 'Loading traffic.') : `${data.metrics.visitors} visitors and ${data.metrics.events} events in the last 7 IST calendar days. ${description}. ${error ? 'The latest refresh failed.' : 'Updates every minute while visible.'}`}</span>
+    <span id={`project-traffic-${projectId}`} className={h.visuallyHidden}>{!data ? (error ? 'Traffic unavailable.' : 'Loading traffic.') : `${data.metrics.visitors} visitors and ${data.metrics.events} events in the last 7 IST calendar days. ${description}. ${error ? 'The latest refresh failed.' : 'Updates every five seconds while visible.'}`}</span>
     <div className={h.trafficHead}><span>Visitors <small>· last 7 days IST</small></span><span role="status">{error ? 'Update unavailable' : ''}</span></div>
     {!data && !error ? <div className={h.trafficLoading} role="status"><Spinner aria-hidden="true" /><span className="sr-only">Loading traffic…</span><Skeleton className={h.skeletonChart} aria-hidden="true" /></div> : !data ? <div className={h.chartMessage} role="status">Traffic unavailable</div> : points.length === 0 || max === 0 ? <Empty className={h.emptyTraffic}><EmptyHeader><EmptyMedia variant="icon"><BarChart3 aria-hidden="true" /></EmptyMedia><EmptyTitle>No visitors yet</EmptyTitle><EmptyDescription>Visits will appear here once your tracker receives events.</EmptyDescription></EmptyHeader></Empty> : <>
       <div className={h.projectArea} role="img" aria-label={`Daily visitors, IST. ${description}`}>
