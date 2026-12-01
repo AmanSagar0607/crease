@@ -1,3 +1,4 @@
+import { BentoFeatures } from '@/components/ui/animated-bento-features';
 import { GridSpacer } from '@/components/ui/grid-spacer';
 import AnnouncementBar from './home-sections/AnnouncementBar';
 import Hero from './home-sections/Hero';
@@ -38,6 +39,7 @@ export default function Home() {
         <ProductPreview />
 
         <GridSpacer />
+        <BentoFeatures />
         <DataFeatures />
         <GitHubSetup />
 
