@@ -36,7 +36,7 @@
 .main { min-height: calc(100vh - 58px); }
 .columns { display: grid; grid-template-columns: minmax(0, 766px); justify-content: center; min-height: calc(100vh - 58px); }
 .columns.withProjects { grid-template-columns: minmax(0, 1fr) 360px; }
-.setup { width: 100%; max-width: 766px; margin-inline: auto; border-inline: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 55%, transparent); }
+.setup { width: 100%; max-width: 766px; margin-inline: auto; border: 1px solid var(--line); border-radius: 16px; overflow: clip; background: color-mix(in srgb, var(--paper) 55%, transparent); }
 .welcome { margin-bottom: 20px; padding: 28px 24px; border: 1px dashed color-mix(in srgb, var(--line) 65%, transparent); border-radius: 14px; text-align: center; }
 .createWebsitePanel { min-width: 0; }
 .createWebsitePanel h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
@@ -114,7 +114,7 @@
 .backdrop { display: none; }
 @media (max-width: 1279px) { .columns.withProjects { grid-template-columns: minmax(0, 766px); } .projects { position: static; width: 100%; max-height: none; border: 1px solid var(--line); border-top: 0; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1023px) { .sidebar { transform: translateX(-100%); transition: transform 150ms ease; } .sidebarOpen { transform: translateX(0); } .workspace { width: 100%; margin-left: 0; } .menuButton { display: inline-flex !important; } .backdrop { display: block; position: fixed; z-index: 20; inset: 0; border: 0; background: #0008; } }
-@media (max-width: 560px) { .topbar { padding: 0 12px; } .topbar > div { gap: 6px; } .topbar a, .topbar button { padding-inline: 8px; } .setup { border-inline: 0; } .stepButton, .stepRow { padding-inline: 16px; } .stepBody { padding-inline: 16px; } .form, .installOptions, .cards { grid-template-columns: minmax(0, 1fr); } .projects { border-inline: 0; } }
+@media (max-width: 560px) { .topbar { padding: 0 12px; } .topbar > div { gap: 6px; } .topbar a, .topbar button { padding-inline: 8px; } .stepButton, .stepRow { padding-inline: 16px; } .stepBody { padding-inline: 16px; } .form, .installOptions, .cards { grid-template-columns: minmax(0, 1fr); } .projects { border-inline: 0; } }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
 .navGroup > p, .nav .projectContext { margin: 24px 12px 6px; color: var(--muted); font-size: 12px; }
 .nav .projectContext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
