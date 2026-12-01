@@ -1,4 +1,4 @@
-﻿.page {
+.page {
   --setup-ink: var(--ink, #24231f);
   --setup-muted: var(--muted, #706e68);
   --setup-line: var(--border, #dedbd3);
@@ -164,7 +164,7 @@
   letter-spacing: -.04em;
 }
 .cardHead p { max-width: 55ch; font-size: 13px; }
-.kicker { color: var(--blue, #b85436); }
+.kicker { color: var(--primary); }
 .status {
   flex: none;
   padding: 6px 9px;
@@ -233,7 +233,7 @@
   line-height: 1.65;
 }
 .message { color: #7d291c; font-size: 13px; line-height: 1.5; }
-.actions { display: flex; align-items: center; gap: 10px; margin-top: 28px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 28px; }
 .primary,
 .secondary {
   display: inline-flex;
@@ -247,18 +247,8 @@
   font-weight: 600;
   cursor: pointer;
 }
-.primary {
-  flex: 1;
-  justify-content: space-between;
-  border: 1px solid var(--blue, #b85436);
-  background: var(--blue, #b85436);
-  color: #fff;
-}
-.primary:hover { background: #a9472d; }
-.primary span { font-size: 0; }
-.primary span::after { content: '→'; font-size: 16px; }
-.secondary { border: 1px solid var(--setup-line); background: var(--setup-card); color: var(--setup-ink); }
-.secondary:hover { background: var(--soft, #efede7); }
+.primary, .secondary { border: 1px solid var(--line, var(--setup-line)); background: var(--card); color: var(--foreground); }
+.primary:hover:not(:disabled), .secondary:hover:not(:disabled) { background: var(--accent); }
 .secondary:disabled { opacity: .6; cursor: not-allowed; }
 
 .tabs {
@@ -405,9 +395,6 @@
   .records > div > span { grid-column: 1 / -1; }
   .records > div:first-child { grid-template-columns: 1fr; }
   .records > div:first-child span { grid-column: auto; }
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-  .actions .primary { min-width: 100%; grid-column: 1 / -1; grid-row: 1; }
-  .actions .secondary { min-width: 0; padding-inline: 10px; }
   .tabs button { font-size: 11px; }
   .npmGuide { padding: 14px; }
   .npmGuideHead { align-items: flex-start; flex-direction: column; }

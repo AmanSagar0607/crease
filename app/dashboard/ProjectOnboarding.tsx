@@ -75,7 +75,7 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
             <p className={styles.note}>DNS updates can take a little while. Existing records at the domain root also work.</p>
             {copyError && <p className={styles.message} role="status">{copyError}</p>}
             {props.notice && <p className={styles.message} role="status">{props.notice}</p>}
-            <div className={styles.actions}><button className={styles.secondary} type="button" onClick={props.onVerify} disabled={props.checking || props.verified}>{props.checking ? 'Checking…' : props.verified ? 'Domain verified' : 'Check verification'}</button><button className={styles.primary} type="button" onClick={() => setStep('install')}>Continue to installation <span>?</span></button></div>
+            <div className={styles.actions}><button className={styles.secondary} type="button" onClick={props.onVerify} disabled={props.checking || props.verified}>{props.checking ? 'Checking…' : props.verified ? 'Domain verified' : 'Check verification'}</button><button className={styles.primary} type="button" onClick={() => setStep('install')}>Next</button></div>
           </>}
           {step === 'install' && <>
             <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 03 / INSTALLATION</span><h2>Add the tracker</h2><p>Choose how your site is built, then add the Zappa script after any required visitor consent.</p></div></div>
@@ -115,14 +115,14 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
             <p className={styles.note}>After this code has run, dispatch <code>window.dispatchEvent(new Event('Zappa:consent'))</code> when consent is granted. On every later page load, dispatch it again after this listener is registered if your consent manager confirms consent is still valid. The write key is included in your public site code.</p>
             </>}
             {copyError && <p className={styles.message} role="status">{copyError}</p>}
-            <div className={styles.actions}><button className={styles.secondary} type="button" onClick={() => setStep('verify')}>? Back</button><button className={styles.primary} type="button" onClick={() => { setStep('events'); props.onCheckEvents(); }}>{method === 'npm' ? 'I’ve installed the package' : method === 'agent' ? 'I’ve finished setup' : 'I’ve added the code'} <span>?</span></button></div>
+            <div className={styles.actions}><button className={styles.secondary} type="button" onClick={() => setStep('verify')}>Previous</button><button className={styles.primary} type="button" onClick={() => { setStep('events'); props.onCheckEvents(); }}>{method === 'npm' ? 'I’ve installed the package' : method === 'agent' ? 'I’ve finished setup' : 'I’ve added the code'} </button></div>
           </>}
           {step === 'events' && <>
             <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 04 / FIRST EVENT</span><h2>{props.eventReceived ? 'Your site is connected.' : 'Waiting for your first event'}</h2><p>{props.eventReceived ? 'Zappa has received an event from this project.' : 'Publish your changes, grant any required consent, then visit your website to send a page view.'}</p></div><span className={styles.status} data-ready={props.eventReceived}>{props.eventReceived ? 'Receiving events' : 'Waiting'}</span></div>
             <div className={styles.checklist}><div><span>01</span><p>Confirm <strong>{props.domain}</strong> is verified.</p></div><div><span>02</span><p>Publish the tracker to your live site.</p></div><div><span>03</span><p>Visit your site after granting any required consent.</p></div></div>
             {props.eventNotice && <p className={styles.message} role="status">{props.eventNotice}</p>}
             {!props.eventReceived && <p className={styles.eventHint}>To receive your first event: publish the tracker, open <strong>{props.domain}</strong>, and allow analytics consent if your site asks for it. Then check again here.</p>}
-            <div className={styles.actions}><button className={styles.secondary} type="button" onClick={() => setStep('install')}>Installation</button><button className={styles.secondary} type="button" onClick={checkEvents} disabled={props.eventChecking}>{props.eventChecking ? 'Checking…' : 'Check for events'}</button><button className={styles.primary} type="button" onClick={props.onFinish}>Open dashboard <span>→</span></button></div>
+            <div className={styles.actions}><button className={styles.secondary} type="button" onClick={() => setStep('install')}>Previous</button><button className={styles.secondary} type="button" onClick={checkEvents} disabled={props.eventChecking}>{props.eventChecking ? 'Checking…' : 'Check for events'}</button><button className={styles.primary} type="button" onClick={props.onFinish}>Open dashboard <span>→</span></button></div>
           </>}
         </section></WebsiteSetupStepper>
   );
