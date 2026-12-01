@@ -4,7 +4,7 @@ export default function QuoteStrip() {
   return (
     <figure className={h.quote}>
       <blockquote>“Built in the open, without a growth team.”</blockquote>
-      <figcaption>Aman, independent developer</figcaption>
+      <figcaption><span className={h.quoteAvatar} aria-hidden="true">A</span><span><strong>Aman</strong><br />Independent developer</span></figcaption>
     </figure>
   );
 }

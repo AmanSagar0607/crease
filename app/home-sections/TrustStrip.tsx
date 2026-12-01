@@ -1,13 +1,22 @@
+import { Code2, Cookie, Database, HardDrive, Timer } from 'lucide-react';
 import h from '../home.module.css';
+
+const facts = [
+  { label: 'Apache-2.0', Icon: Code2 },
+  { label: 'Cookie-free', Icon: Cookie },
+  { label: 'Self-hostable', Icon: HardDrive },
+  { label: 'Postgres', Icon: Database },
+  { label: '1–90 day retention', Icon: Timer },
+];
 
 export default function TrustStrip() {
   return (
-    <div className={h.trust}>
+    <section className={h.trust} aria-label="Project facts">
       <p>Built in the open for independent developers</p>
-      <ul aria-label="Zappa project facts">
-        {['Apache-2.0', 'Cookie-free', 'Self-hostable', 'Postgres', '1–90 day retention'].map(fact => <li key={fact}>{fact}</li>)}
+      <ul>
+        {facts.map(({ label, Icon }) => <li key={label}><Icon aria-hidden="true" />{label}</li>)}
         <li><a href="https://github.com/AmanSagar0607/Zappa">GitHub ↗</a></li>
       </ul>
-    </div>
+    </section>
   );
 }

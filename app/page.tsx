@@ -1,3 +1,4 @@
+import { GridSpacer } from '@/components/ui/grid-spacer';
 import AnnouncementBar from './home-sections/AnnouncementBar';
 import Hero from './home-sections/Hero';
 import TrustStrip from './home-sections/TrustStrip';
@@ -29,17 +30,22 @@ export default function Home() {
         <Hero />
 
         <TrustStrip />
+        <GridSpacer />
         <HeroPanel />
+        <GridSpacer />
         <QuoteStrip />
+        <GridSpacer />
         <ProductPreview />
 
-        <GitHubSetup />
-
+        <GridSpacer />
         <DataFeatures />
+        <GitHubSetup />
 
         <PricingTeaser />
 
+        <GridSpacer cols={3} height={170} />
         <Faq />
+        <GridSpacer cols={3} height={170} />
 
         <FinalCTA />
       </main>

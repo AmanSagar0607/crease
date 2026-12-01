@@ -415,3 +415,26 @@ html[data-theme='dark'] .analyticsDashboard.dashboard { color-scheme: dark; }
     @apply text-foreground!;}
   .maplibregl-ctrl-attrib-button {
     @apply bg-transparent! dark:invert;}}
+@theme inline {
+  --color-cream: var(--foundation-cream);
+  --color-cream-muted: var(--foundation-line);
+  --color-charcoal: var(--foundation-ink);
+  --color-charcoal-muted: var(--foundation-muted);
+  --color-coral: #eb3514;
+  --color-coral-text: var(--foundation-accent);
+  --color-coral-solid: #e03313;
+  --color-ink: #131010;
+  --color-ink-border: #3d3838;
+  --color-ink-muted: #b8b2b2;
+  --color-ink-surface: #1b1818;
+  --color-burgundy: #660202;
+}
+:root { --foundation-cream: #f0efeb; --foundation-line: #d9d8d3; --foundation-ink: #2d2d2d; --foundation-muted: #6b6b6b; --foundation-accent: #c12c10; }
+[data-theme="dark"] { --foundation-cream: #131010; --foundation-line: #3d3838; --foundation-ink: #f4f2f2; --foundation-muted: #b8b2b2; --foundation-accent: #ff6a3d; }
+.foundation-reveal { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .foundation-reveal { transition: opacity 500ms ease-out, transform 500ms ease-out; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .foundation-reveal-pending { opacity: 0; transform: translateY(10px); }
+}
