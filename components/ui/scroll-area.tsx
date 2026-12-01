@@ -8,10 +8,14 @@ function ScrollArea({
   className,
   children,
   orientation = "vertical",
+  type = "scroll",
+  scrollHideDelay = 700,
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & { orientation?: "vertical" | "horizontal" }) {
   return (
     <ScrollAreaPrimitive.Root
+      type={type}
+      scrollHideDelay={scrollHideDelay}
       data-slot="scroll-area"
       className={cn("relative overflow-hidden", className)}
       {...props}
