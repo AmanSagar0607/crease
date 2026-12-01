@@ -15,6 +15,12 @@
 .disabled { padding-inline-start: 36px; color: var(--muted); opacity: .65; }
 .projectNav { display: grid; gap: 2px; padding: 2px 0 4px 36px; }
 .projectNav a, .projectNav button { overflow: hidden; padding: 6px 0; border: 0; background: transparent; color: var(--muted); text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+.projectNav a { display: flex; align-items: center; gap: 8px; min-height: 34px; padding-right: 8px; }
+.projectNav a[aria-current='page'] { color: var(--ink); }
+.projectNav .cardMark { width: 16px; height: 16px; flex: 0 0 16px; border: 0; border-radius: 3px; background: transparent; font-size: 12px; }
+.projectNav .cardMark img { width: 16px; height: 16px; object-fit: contain; }
+.navProjectName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.projectNav a > svg { width: 14px; height: 14px; flex: 0 0 14px; }
 .account { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 16px; border-top: 1px solid var(--line); text-align: start; }
 .account > span:nth-child(2) { flex: 1; min-width: 0; }
 .account strong, .account small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
