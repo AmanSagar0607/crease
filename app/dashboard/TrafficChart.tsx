@@ -3,7 +3,7 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/u
 
 
 import { useId } from 'react';
-import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import type { SeriesPoint } from './reporting';
 import styles from './traffic-chart.module.css';
@@ -58,12 +58,15 @@ export default function TrafficChart({
             accessibilityLayer
             data={data}
             margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
-            barCategoryGap="38%"
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-visitors)" stopOpacity={0.18} />
-                <stop offset="100%" stopColor="var(--color-visitors)" stopOpacity={0.015} />
+                <stop offset="0%" stopColor="var(--color-visitors)" stopOpacity={0.65} />
+                <stop offset="100%" stopColor="var(--color-visitors)" stopOpacity={0.06} />
+              </linearGradient>
+              <linearGradient id={`${gradientId}-sessions`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="var(--color-sessions)" stopOpacity={0.5} />
+                <stop offset="95%" stopColor="var(--color-sessions)" stopOpacity={0.05} />
               </linearGradient>
             </defs>
             <CartesianGrid stroke="var(--line)" strokeOpacity={0.72} vertical={false} />
@@ -89,33 +92,20 @@ export default function TrafficChart({
             />
             <ChartTooltip
               cursor={{ stroke: 'var(--lineStrong)', strokeDasharray: '3 4', strokeWidth: 1 }}
-              position={{ y: 105 }}
               reverseDirection={{ x: true }}
-              content={<ChartTooltipContent labelFormatter={(label) => `${String(label)} UTC`} />}
+              content={<ChartTooltipContent indicator="dot" labelFormatter={(label) => String(label)} />}
             />
             <Area
               type="monotone"
-              dataKey="visitors"
-              name="Visitors"
-              fill={`url(#${gradientId})`}
-              stroke="none"
-              activeDot={false}
-              tooltipType="none"
-              isAnimationActive={shouldAnimate}
-              animationBegin={240}
-              animationDuration={900}
-              animationEasing="ease-out"
-            />
-            <Bar
               dataKey="sessions"
               name="Sessions"
-              fill="var(--color-sessions)"
-              fillOpacity={0.8}
-              radius={[4, 4, 0, 0]}
-              maxBarSize={18}
+              fill={`url(#${gradientId}-sessions)`}
+              stroke="var(--color-sessions)"
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--paper)' }}
               isAnimationActive={shouldAnimate}
-              animationBegin={360}
-              animationDuration={760}
+              animationDuration={900}
               animationEasing="ease-out"
             />
             <Line
@@ -146,11 +136,12 @@ export default function TrafficChart({
               animationDuration={820}
               animationEasing="ease-out"
             />
-            <Line
+            <Area
               type="monotone"
               dataKey="visitors"
               name="Visitors"
               stroke="var(--color-visitors)"
+              fill={`url(#${gradientId})`}
               strokeWidth={2.5}
               dot={sparse ? { r: 3.5, strokeWidth: 2, fill: 'var(--paper)' } : false}
               activeDot={{ r: 5, strokeWidth: 2, fill: 'var(--paper)' }}
