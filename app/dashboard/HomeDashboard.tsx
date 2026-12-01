@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import ZappaWordmark from '../zappa-wordmark';
 import VerifiedBadge from './VerifiedBadge';
 import { NAV_GROUPS, PROJECT_ICONS, PROJECT_NAV } from './navigation';
-import type { Project } from './DashboardView';
+import DashboardView, { type Project } from './DashboardView';
 import s from './dashboard.module.css';
 import h from './home-dashboard.module.css';
 
@@ -31,6 +31,8 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
   const sidebarProject = projects.find((item) => item.id === sidebarProjectId) ?? current;
   const needsSetup = Boolean(current && current.verified !== true);
   const createVisible = !projects.length || addOpen;
+  const showDashboard = Boolean(sidebarProject && !addOpen);
+  const openSection = () => { setAddOpen(false); setDrawer(false); };
   const projectUrl = (project: Project) => `/dashboard/projects/${encodeURIComponent(project.id)}`;
   const openCreate = () => { setAddOpen(true); setStep(1); setDrawer(false); window.setTimeout(() => document.getElementById('home-project-name')?.focus(), 0); };
 
@@ -39,14 +41,14 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
       <a className={s.skip} href="#home-main">Skip to content</a>
       {drawer && <button className={h.backdrop} aria-label="Close navigation" onClick={() => setDrawer(false)} />}
       <aside className={`${h.sidebar} ${drawer ? h.sidebarOpen : ''}`}>
-        <div className={h.sidebarHead}><Link href="/" aria-label="Zappa home"><ZappaWordmark /></Link><DropdownMenu><DropdownMenuTrigger asChild><button type="button" className={h.switcher}>Switch <ChevronDown /></button></DropdownMenuTrigger><DropdownMenuContent align="end">{projects.map((item) => <DropdownMenuItem key={item.id} onSelect={() => setSidebarProjectId(item.id)}>{item.name}{sidebarProject?.id === item.id ? ' ✓' : ''}</DropdownMenuItem>)}<DropdownMenuItem onSelect={openCreate}>New project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>
+        <div className={h.sidebarHead}><Link href="/" aria-label="Zappa home"><ZappaWordmark /></Link><DropdownMenu><DropdownMenuTrigger asChild><button type="button" className={h.switcher}>Switch <ChevronDown /></button></DropdownMenuTrigger><DropdownMenuContent align="end">{projects.map((item) => <DropdownMenuItem key={item.id} onSelect={() => { setSidebarProjectId(item.id); setAddOpen(false); window.location.hash = 'overview'; }}>{item.name}{sidebarProject?.id === item.id ? ' ✓' : ''}</DropdownMenuItem>)}<DropdownMenuItem onSelect={openCreate}>New project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>
         <nav className={h.nav} aria-label="Main">
-          <Link href="/dashboard/home" aria-current="page" className={h.active}><Home />Home</Link>
+          <a href="#overview" className={h.active} onClick={openSection}><Home />Home</a>
           <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}><FolderOpen />Projects <ChevronDown className={h.chevron} /></button>
-          {expanded && <div className={h.projectNav}>{projects.map((item) => <Link key={item.id} href={projectUrl(item)}>{item.name}</Link>)}<button type="button" onClick={openCreate}>+ New project</button></div>}
+          {expanded && <div className={h.projectNav}>{projects.map((item) => <a key={item.id} href="#overview" onClick={() => { setSidebarProjectId(item.id); openSection(); }}>{item.name}</a>)}<button type="button" onClick={openCreate}>+ New project</button></div>}
           {sidebarProject && <p className={h.projectContext}>Project: {sidebarProject.name}</p>}
-          {NAV_GROUPS.map((group) => <div key={group.label} className={h.navGroup}><p>{group.label}</p>{group.items.map(({ id, label, icon: Icon }) => sidebarProject ? <Link key={id} href={`${projectUrl(sidebarProject)}#${id}`}><Icon aria-hidden="true" />{label}</Link> : <span key={id} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" />{label}</span>)}</div>)}
-          <div className={h.navGroup}><p>Project</p>{PROJECT_NAV.map((section) => { const Icon = PROJECT_ICONS[section]; const label = section[0].toUpperCase() + section.slice(1); return sidebarProject ? <Link key={section} href={`${projectUrl(sidebarProject)}#${section}`}><Icon aria-hidden="true" />{label}</Link> : <span key={section} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" />{label}</span>; })}</div>
+          {NAV_GROUPS.map((group) => <div key={group.label} className={h.navGroup}><p>{group.label}</p>{group.items.map(({ id, label, icon: Icon }) => sidebarProject ? <a key={id} href={`#${id}`} onClick={openSection}><Icon aria-hidden="true" />{label}</a> : <span key={id} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" />{label}</span>)}</div>)}
+          <div className={h.navGroup}><p>Project</p>{PROJECT_NAV.map((section) => { const Icon = PROJECT_ICONS[section]; const label = section[0].toUpperCase() + section.slice(1); return sidebarProject ? <a key={section} href={`#${section}`} onClick={openSection}><Icon aria-hidden="true" />{label}</a> : <span key={section} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" />{label}</span>; })}</div>
           <p>Resources</p><Link href="/docs"><BookOpen />Docs</Link>
         </nav>
         <DropdownMenu><DropdownMenuTrigger asChild><button className={h.account} type="button" aria-label="Open account menu"><span className={h.avatar}>{user?.login?.slice(0, 1).toUpperCase() || 'A'}</span><span><strong>Personal</strong><small>{user?.login || 'Account'}</small></span><ChevronDown /></button></DropdownMenuTrigger><DropdownMenuContent align="start" side="top"><DropdownMenuItem asChild><Link href="/account">My account</Link></DropdownMenuItem><DropdownMenuItem onSelect={onTheme}>Use {dark ? 'light' : 'dark'} appearance</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onSelect={onSignOut}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
@@ -54,7 +56,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
       <div className={h.workspace}>
         <header className={h.topbar}><div><button className={h.menuButton} type="button" onClick={() => setDrawer(true)} aria-label="Open navigation"><Menu /></button><Home aria-hidden="true" /> <span>Home</span></div><div><Link href="/docs"><BookOpen /> Docs</Link><button type="button" className={h.primary} onClick={openCreate}><Plus /> Website</button></div></header>
         <main id="home-main" className={h.main}>
-          {busy ? <div className={h.loading} role="status">Loading your workspace…</div> : error && !user ? <div className={h.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry</button></div> : <div className={`${h.columns} ${projects.length ? h.withProjects : ''}`}>
+          {busy ? <div className={h.loading} role="status">Loading your workspace…</div> : error && !user ? <div className={h.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry</button></div> : showDashboard && sidebarProject ? <div className={h.embedded}><DashboardView key={sidebarProject.id} clerkEnabled projectId={sidebarProject.id} mode="embedded" /></div> : <div className={`${h.columns} ${projects.length ? h.withProjects : ''}`}>
             <div className={h.setup}>
               <div className={h.welcome}><span className={h.mark} aria-hidden="true">z</span><h1>{projects.length ? 'Welcome back' : 'Welcome, let’s get you set up'}</h1><p>{projects.length ? 'Open a project to read its analytics or finish setup.' : 'A few quick steps and you’re ready to go.'}</p></div>
               {error && <div className={h.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry</button></div>}

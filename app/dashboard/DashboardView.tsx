@@ -846,7 +846,7 @@ function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, o
 
 /* ---------- Main component ---------- */
 
-type DashboardContentProps = { projectId?: string; mode?: 'standard' | 'design-lab' | 'home' };
+type DashboardContentProps = { projectId?: string; mode?: 'standard' | 'design-lab' | 'home' | 'embedded' };
 type DashboardViewProps = DashboardContentProps & { clerkEnabled: boolean };
 
 export default function DashboardView({ clerkEnabled, ...props }: DashboardViewProps) {
@@ -868,6 +868,7 @@ export default function DashboardView({ clerkEnabled, ...props }: DashboardViewP
 function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardContentProps) {
   const isDesignLab = mode === 'design-lab';
   const isHome = mode === 'home';
+  const isEmbedded = mode === 'embedded';
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const { signOut } = useClerk();
@@ -1484,12 +1485,12 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
 
   return (
     <TooltipProvider>
-    <div className={`${s.dashboard} ${isProjectDashboard || isDesignLab ? s.analyticsDashboard : ''}`}>
+    <div className={`${s.dashboard} ${isProjectDashboard || isDesignLab ? s.analyticsDashboard : ''} ${isEmbedded ? s.embeddedDashboard : ''}`}>
       <a className={s.skip} href="#main">
         Skip to content
       </a>
 
-      {!isDesignLab && (
+      {!isDesignLab && !isEmbedded && (
       <header className={`${s.header} ${isProjectDashboard ? s.analyticsHeader : ''}`}>
         <div className={s.headerInner}>
           <div className={s.headerIdentity}>
@@ -1579,7 +1580,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
         </div>
       )}
 
-      {isProjectDashboard && !isDesignLab && (
+      {isProjectDashboard && !isDesignLab && !isEmbedded && (
         <div className={s.projectTopNavWrap}>
           {project ? <div className={s.projectTopNav}>
             <nav className={s.projectTopNavLinks} aria-label="Project analytics">
@@ -2490,7 +2491,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
         </DialogContent>
       </Dialog>
 
-      {!isDesignLab && (
+      {!isDesignLab && !isEmbedded && (
       <footer className={s.footer}>
         <div className={s.footerInner}>
           <span>ZAPPA / YOUR WORK, UNDERSTOOD</span>
@@ -2501,7 +2502,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
         </div>
       </footer>
       )}
-      {project && !isDesignLab && (
+      {project && !isDesignLab && !isEmbedded && (
         <DashboardDock
           tab={tab}
           activeSection={activeSection}

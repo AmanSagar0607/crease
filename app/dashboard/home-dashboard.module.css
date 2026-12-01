@@ -91,3 +91,5 @@
 .navGroup > a, .navGroup > span { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 12px; border-radius: 6px; }
 .navGroup > a:hover { background: var(--soft2); }
 .navGroup > .disabled { padding-inline-start: 12px; }
+.embedded { min-width: 0; }
+.navGroup a:focus-visible, .navGroup a:hover { color: var(--ink); }
