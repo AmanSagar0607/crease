@@ -115,6 +115,7 @@ export type Project = {
   id: string;
   name: string;
   domain: string;
+  favicon_data?: string | null;
   retention_days: number;
   visitors_7d?: number;
   events_7d?: number;
