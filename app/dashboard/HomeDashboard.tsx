@@ -8,8 +8,7 @@ import { now } from 'timezone-date-utils';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { BarChart3, BookOpen, ChevronDown, ChevronRight, FolderOpen, Home, MoreHorizontal, PanelLeft, Plus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { ProjectDeleteDialog } from '@/components/ui/project-delete-dialog';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import ZappaWordmark from '../zappa-wordmark';
 import VerifiedBadge from './VerifiedBadge';
@@ -223,7 +222,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
           </div>}
         </main>
       </div>
-      <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open && !deleting) onDelete(null); }}><DialogContent><DialogHeader><DialogTitle>Delete {deleteTarget?.name}?</DialogTitle><DialogDescription>This permanently removes the project and its analytics data. This action cannot be undone.</DialogDescription></DialogHeader>{error && <p role="alert">{error}</p>}<DialogFooter><Button variant="outline" onClick={() => onDelete(null)} disabled={deleting}>Cancel</Button><Button variant="destructive" onClick={onConfirmDelete} disabled={deleting}>{deleting ? 'Deleting…' : 'Delete project'}</Button></DialogFooter></DialogContent></Dialog>
+      <ProjectDeleteDialog name={deleteTarget?.name ?? null} busy={deleting} error={error} onCancel={() => onDelete(null)} onConfirm={onConfirmDelete} />
     </div>
   );
 }

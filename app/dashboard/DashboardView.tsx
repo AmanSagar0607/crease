@@ -32,7 +32,7 @@ import { ButtonGroup } from '@/components/ui/button-group';
 import { Button } from '@/components/ui/button';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList } from '@/components/ui/breadcrumb';
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from '@/components/ui/code-block';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ProjectDeleteDialog } from '@/components/ui/project-delete-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu';
 import OverviewV1 from './OverviewV1';
 import ReportToolbar from './ReportToolbar';
@@ -2475,21 +2475,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
         )}
       </main>
 
-      <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open && !deletingProjectId) setDeleteTarget(null); }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete {deleteTarget?.name}?</DialogTitle>
-            <DialogDescription>This permanently removes project and its analytics data. This action cannot be undone.</DialogDescription>
-          </DialogHeader>
-          {error && <p className={s.dialogError} role="alert">{error}</p>}
-          <DialogFooter>
-            <Button variant="outline" type="button" onClick={() => setDeleteTarget(null)} disabled={Boolean(deletingProjectId)}>Cancel</Button>
-            <Button variant="destructive" type="button" onClick={() => void confirmDeleteProject()} disabled={Boolean(deletingProjectId)}>
-              {deletingProjectId ? 'Deleting…' : 'Delete project'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ProjectDeleteDialog name={deleteTarget?.name ?? null} busy={Boolean(deletingProjectId)} error={error} onCancel={() => setDeleteTarget(null)} onConfirm={() => void confirmDeleteProject()} />
 
       {!isDesignLab && !isEmbedded && (
       <footer className={s.footer}>
