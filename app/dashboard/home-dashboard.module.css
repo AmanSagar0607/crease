@@ -130,7 +130,8 @@
 .breadcrumbList > li::marker { content: ""; }
 .breadcrumbList > li::before { content: none; }
 .topbar .breadcrumb a { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--muted); }
-.topbar .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+.topbar .breadcrumb a { text-decoration: none; }
+.topbar .breadcrumb a:hover { color: var(--ink); text-decoration: none; }
 .breadcrumbProject { min-width: 0; max-width: clamp(70px, 14vw, 220px); }
 .breadcrumbProject a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .breadcrumbCurrent { overflow: hidden; text-overflow: ellipsis; }
