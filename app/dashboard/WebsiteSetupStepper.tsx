@@ -13,7 +13,7 @@ export default function WebsiteSetupStepper({ value, onChange, children }: {
   children: ReactNode;
 }) {
   return (
-    <Stepper value={value} onValueChange={onChange} orientation="vertical" className={styles.layout}
+    <Stepper value={value} onValueChange={onChange} orientation="horizontal" className={styles.layout}
       indicators={{ completed: <Check size={12} />, inactive: <CircleDashed size={12} /> }}>
       <StepperNav className={styles.nav} aria-label="Website setup progress">
         {steps.map((title, index) => (
