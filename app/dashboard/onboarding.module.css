@@ -413,3 +413,44 @@
 :global([data-theme='dark']) .page { --setup-card: var(--card); }
 :global([data-theme='dark']) .page::before { display: none; }
 .actions button[data-verification="verified"] { color: light-dark(#166534, #86efac); opacity: 1; }
+
+/* Shared setup surfaces and readable installation content. */
+.card {
+  --setup-ink: var(--foreground);
+  --setup-muted: var(--muted-foreground);
+  --setup-line: var(--border);
+  --setup-card: var(--card);
+  padding: clamp(20px, 4vw, 32px);
+  background: var(--card);
+  box-shadow: 0 4px 20px #00000005;
+}
+.cardHead { margin-bottom: 24px; }
+.cardHead p { font-size: 14px; line-height: 1.6; }
+.tabs { margin-bottom: 24px; background: var(--muted); border: 1px solid var(--border); }
+.tabs button { min-height: 40px; font-size: 13px; }
+.card button:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 3px; box-shadow: none; }
+.npmGuide { display: grid; gap: 16px; margin: 0; padding: 0; border: 0; background: transparent; }
+.npmGuideHead h3 { font-size: 17px; margin: 0; }
+.npmGuideHead .kicker { display: none; }
+.npmGuide .instructions, .npmGuide .note, .npmGuide .docsLink { margin: 0; }
+.npmGuide > div:has(> [data-slot='tabs']) { border: 1px solid var(--border); }
+.npmTargets { justify-self: start; margin: 0; background: var(--muted); }
+.envGuide { margin: 0; padding: 0; border: 0; background: transparent; }
+.envGuideHead { margin-bottom: 12px; }
+.envGuide .note { margin-top: 12px; }
+.setupCode { margin: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
+.codeHeader { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--muted); }
+.codeHeader button { min-height: 32px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--foreground); font-size: 12px; cursor: pointer; }
+.codeHeader button:hover:not(:disabled) { background: var(--accent); }
+.card .codeContent { max-height: none; height: auto; margin: 0; padding: 16px; border: 0; border-radius: 0; background: var(--card); color: var(--foreground); font: 13px/1.75 var(--font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; }
+.codeContent code { min-width: 0; white-space: inherit; overflow-wrap: anywhere; }
+.instructions, .note { font-size: 13px; line-height: 1.65; }
+.records { background: var(--card); border-color: var(--border); }
+.actions { padding-top: 20px; border-top: 1px solid var(--border); margin-top: 24px; }
+.actions button { min-height: 40px; }
+@media (max-width: 560px) {
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .codeHeader { padding: 8px 10px; }
+  .card .codeContent { padding: 12px; font-size: 12px; }
+  .envGuideHead { align-items: flex-start; flex-wrap: wrap; }
+}
