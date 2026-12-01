@@ -43,6 +43,7 @@ import UnavailableSection from './UnavailableSection';
 import LiveActivity from './LiveActivity';
 import useOverviewReport from './useOverviewReport';
 import DesignLabView from './design-lab/DesignLabView';
+import HomeDashboard from './HomeDashboard';
 import { appendFunnelStep, buildFunnelRequest, normalizeFunnelSteps, selectFunnelStep } from './funnel-api';
 import {
   LEGACY_HASHES,
@@ -1457,6 +1458,9 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
   const rangeLabel = reportRange ? `${reportRange.start} ? ${reportRange.end} UTC` : 'Last 30 days';
   const isLive = Boolean(project?.last_event_at) && Date.now() - new Date(project?.last_event_at ?? 0).getTime() < 7 * 864e5;
 
+  if (isHome) {
+    return <HomeDashboard user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
+  }
   if (onboarding && project) {
     return <ProjectOnboarding
       name={project.name}
