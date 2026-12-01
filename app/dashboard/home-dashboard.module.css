@@ -73,6 +73,24 @@
 .projectsHead h2 span { margin-left: 6px; padding: 2px 7px; border-radius: 5px; background: var(--soft2); color: var(--muted); }
 .cards { display: grid; gap: 12px; }
 .cardWrap { position: relative; min-width: 0; }
+.cards { align-items: start; }
+.cardWrap { align-self: start; perspective: 1000px; }
+.card { cursor: pointer; }
+.cardReveal { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; color: var(--ink); background: transparent; cursor: pointer; }
+.cardReveal:hover { background: var(--soft2); }
+.cardReveal svg { width: 16px; height: 16px; transition: transform .25s ease; }
+.cardReveal[aria-expanded='true'] svg { transform: rotate(180deg); }
+.revealPanel { overflow: hidden; transform-origin: top; }
+.revealContent { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); cursor: default; }
+.revealContent dl { display: grid; gap: 10px; margin: 0; }
+.revealContent dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; }
+.revealContent dt { color: var(--muted); }
+.revealContent dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.revealActions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+.revealActions button { min-height: 36px; cursor: pointer; }
+.revealActions .primary { display: inline-flex; align-items: center; gap: 8px; }
+.revealActions button:last-child { padding: 4px; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .cardReveal svg { transition: none; } }
 .card { display: block; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .card:hover { border-color: var(--lineStrong); }
 .cardHead { display: flex; align-items: center; gap: 10px; padding-right: 32px; }
