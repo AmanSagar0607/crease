@@ -357,15 +357,102 @@ function ActionArt({ label }: { label: string }) {
   </div>;
 }
 
-function AssetsArt() {
+/* ------------------------------------ 4 · asset box ------------------------------------ */
+
+const COINS: Array<{ x: number; y: number; size: number; color: string; glyph: string; r: number; d: number }> = [
+  { x: -136, y: -86, size: 40, color: "#bb3b1c", glyph: "", r: -12, d: 4.6 },
+  { x: -84, y: -138, size: 34, color: "#d46b49", glyph: "", r: 8, d: 5.4 },
+  { x: -26, y: -124, size: 46, color: "accent", glyph: "", r: -4, d: 5 },
+  { x: 36, y: -154, size: 38, color: "#a52c13", glyph: "", r: 10, d: 4.2 },
+  { x: 88, y: -120, size: 42, color: "#c75936", glyph: "", r: -8, d: 5.8 },
+  { x: 140, y: -96, size: 34, color: "#a84529", glyph: "", r: 14, d: 4.9 },
+];
+
+function AssetsArt({ seen }: { seen: boolean }) {
   const icons = [Users, Globe2, MousePointer2, Smartphone, FileText, TrendingUp];
-  return <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-    <div className="absolute h-40 w-40 rounded-full" style={{ background: mix(10, "transparent") }} />
-    <div className="absolute h-28 w-28 rounded-full border" style={{ borderColor: mix(25, "transparent") }} />
-    <div className="relative grid w-64 grid-cols-3 place-items-center gap-x-8 gap-y-5">
-      {icons.map((Icon, i) => <div key={i} data-bf-anim className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card shadow-sm" style={{ color: "var(--bf-accent)", animation: `bf-float ${4.5 + i * .2}s ease-in-out ${-i * .35}s infinite` }}><Icon size={21} strokeWidth={1.7} /></div>)}
+  const shadeId = React.useId();
+  const fade = "linear-gradient(to bottom, #000 70%, transparent 100%)";
+  return (
+    <div className="absolute inset-0" style={{ maskImage: fade, WebkitMaskImage: fade }}>
+      <div data-bf-anim className="absolute inset-0" style={{ animation: "bf-breathe 6s ease-in-out infinite", transformOrigin: "50% 100%" }}>
+        <span
+          className="absolute bottom-0 left-1/2 h-[420px] w-[420px] -translate-x-1/2 translate-y-1/2 rounded-full"
+          style={{ background: mix(20, "transparent") }}
+        />
+        <span
+          className="absolute bottom-0 left-1/2 h-[330px] w-[330px] -translate-x-1/2 translate-y-1/2 rounded-full"
+          style={{ background: mix(26, "transparent") }}
+        />
+        <span className="absolute bottom-0 left-1/2 h-[236px] w-[236px] -translate-x-1/2 translate-y-1/2 rounded-full bg-card" />
+      </div>
+
+      <div className="absolute bottom-0 left-1/2 z-10">
+        {COINS.map((coin, i) => {
+          const color = coin.color === "accent" ? "var(--bf-accent)" : coin.color;
+          return (
+            <div
+              key={i}
+              data-bf-enter
+              className="absolute"
+              style={{
+                left: coin.x - coin.size / 2,
+                top: coin.y - coin.size / 2,
+                width: coin.size,
+                height: coin.size,
+                opacity: seen ? 1 : 0,
+                transform: seen
+                  ? "translate(0, 0) scale(1)"
+                  : `translate(${-coin.x * 0.8}px, ${-coin.y - 10}px) scale(.25)`,
+                transition: `transform .95s cubic-bezier(.3,1.45,.5,1) ${0.35 + i * 0.09}s, opacity .4s ease ${0.35 + i * 0.09}s`,
+              }}
+            >
+              <div
+                data-bf-anim
+                className="flex h-full w-full items-center justify-center rounded-full font-bold text-white ring-[3px] ring-card"
+                style={{
+                  ["--bf-r" as string]: `${coin.r}deg`,
+
+                  fontSize: coin.size * 0.46,
+                  background: `radial-gradient(circle at 32% 26%, color-mix(in srgb, ${color} 70%, #fff), ${color} 58%, color-mix(in srgb, ${color} 78%, #000))`,
+                  boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.28), 0 8px 16px -6px rgba(0,0,0,.35)",
+                  animation: `bf-float ${coin.d}s ease-in-out ${-i * 0.7}s infinite`,
+                }}
+              >
+                {React.createElement(icons[i], { size: coin.size * 0.5, strokeWidth: 1.8, "aria-hidden": true })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <svg
+        viewBox="0 0 240 132"
+        className="absolute bottom-[-22px] left-1/2 z-20 w-[236px] -translate-x-1/2 text-foreground"
+        stroke="currentColor"
+        strokeOpacity=".14"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <defs>
+          <linearGradient id={shadeId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="currentColor" stopOpacity=".015" />
+            <stop offset="1" stopColor="currentColor" stopOpacity=".1" />
+          </linearGradient>
+        </defs>
+        {/* inside of the box */}
+        <path d="M52 30h136l10 18H42z" className="fill-card" />
+        <path d="M52 30h136l10 18H42z" fill="#000" fillOpacity=".14" />
+        {/* flaps */}
+        <path d="M42 48 16 40l12-20 24 10z" className="fill-card" />
+        <path d="M42 48 16 40l12-20 24 10z" fill="currentColor" fillOpacity=".04" />
+        <path d="M198 48l28-14-14-20-24 16z" className="fill-card" />
+        <path d="M198 48l28-14-14-20-24 16z" fill="currentColor" fillOpacity=".03" />
+        {/* front */}
+        <rect x="42" y="48" width="156" height="86" className="fill-card" />
+        <rect x="42" y="48" width="156" height="86" fill={`url(#${shadeId})`} />
+      </svg>
     </div>
-  </div>;
+  );
 }
 
 /* ------------------------------------ 5 · data flow ------------------------------------ */
@@ -544,7 +631,7 @@ export function BentoFeatures({
     { key: "connect", wide: false, art: <ConnectArt logo={mark} /> },
     { key: "performance", wide: false, art: <GaugeArt value={gauge} liveLabel={liveLabel} /> },
     { key: "action", wide: false, art: <ActionArt label={actionLabel} /> },
-    { key: "assets", wide: true, art: <AssetsArt /> },
+    { key: "assets", wide: true, art: <AssetsArt seen={seen} /> },
     { key: "flow", wide: true, art: <FlowArt labels={flowLabels} logo={mark} /> },
   ];
 
