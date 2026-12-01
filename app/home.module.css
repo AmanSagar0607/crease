@@ -568,3 +568,18 @@
 .footerWordmark { overflow: hidden; color: transparent; font-size: clamp(96px, 21vw, 280px); font-weight: 750; letter-spacing: -.08em; line-height: .85; text-align: center; -webkit-text-stroke: 1px var(--divider); user-select: none; }
 @media (max-width: 800px) { .footerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; } .footerIdentity { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .footerContent { width: calc(100% - 32px); } .footerWordmark { font-size: clamp(80px, 23vw, 120px); } }
+
+/* Adapted from shadcn/ui dashboard-01 metric cards. */
+.site .home .dataSection { text-align: center; }
+.site .home .dataEyebrow { margin: 0 0 12px; color: var(--accent-text); font-size: 13px; font-weight: 650; }
+.site .home .dataIntro { max-width: 55ch; margin: 16px auto 0; color: var(--body-text); line-height: 1.6; }
+.dataCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(32px, 5vw, 48px); text-align: start; }
+.dataCard { display: flex; flex-direction: column; min-width: 0; min-height: 250px; padding: clamp(24px, 3vw, 32px); border: 1px solid var(--divider); border-radius: 16px; background: var(--surface); box-shadow: 0 8px 30px #00000008; }
+.dataCardTop { display: flex; align-items: center; gap: 10px; color: var(--body-text); font-size: 13px; font-weight: 600; }
+.dataCardTop svg { width: 20px; height: 20px; color: var(--accent-text); }
+.site .home .dataCard h3 { margin: 24px 0 12px; color: var(--heading); font-size: clamp(24px, 2.5vw, 32px); line-height: 1.15; letter-spacing: -.035em; }
+.site .home .dataCard p { margin: 0 0 24px; color: var(--body-text); line-height: 1.6; }
+.dataCard a { display: inline-flex; align-items: center; gap: 8px; align-self: start; min-height: 44px; margin-top: auto; font-weight: 600; text-underline-offset: 4px; }
+.dataRange { display: flex; justify-content: space-between; position: relative; margin-top: auto; padding-top: 18px; border-top: 2px solid var(--brand); color: var(--body-text); font-size: 12px; }
+@media (max-width: 800px) { .dataCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dataCard:first-child { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .dataCards { grid-template-columns: minmax(0, 1fr); } .dataCard:first-child { grid-column: auto; } .dataCard { min-height: 0; } }

@@ -1,15 +1,34 @@
+import { Code2, Database, ShieldCheck } from 'lucide-react';
 import h from '../home.module.css';
 
 const repo = 'https://github.com/AmanSagar0607/Zappa';
 
+// Card layout adapted from shadcn/ui dashboard-01 section cards.
 export default function DataFeatures() {
   return (
-    <section id="notes" className={h.band}>
+    <section id="notes" className={`${h.band} ${h.dataSection}`}>
+      <p className={h.dataEyebrow}>Built for ownership</p>
       <h2>Your site. Your data.</h2>
-      <div className={h.values}>
-        <article><h3>Control retention</h3><p>Choose a 1–90 day retention window. Delete a project and its data at any time.</p><div className={h.retentionVisual} aria-label="Retention can be set from 1 to 90 days"><span>1 day</span><span>90 days</span></div></article>
-        <article><h3>Cookie-free tracking</h3><p>The tracker uses no cookies or fingerprinting. It supports a consent event you control.</p></article>
-        <article><h3>Read the source</h3><p>Inspect and self-host the Apache-2.0 core.</p><a href={repo}>View on GitHub ↗</a></article>
+      <p className={h.dataIntro}>Understand your audience while keeping control of what you collect and how long it stays.</p>
+      <div className={h.dataCards}>
+        <article className={h.dataCard}>
+          <div className={h.dataCardTop}><Database aria-hidden="true" /><span>Retention</span></div>
+          <h3>1–90 days</h3>
+          <p>Choose how long to keep your data. Delete a project and its data at any time.</p>
+          <div className={h.dataRange} aria-label="Retention can be set from 1 to 90 days"><span>1 day</span><span>90 days</span></div>
+        </article>
+        <article className={h.dataCard}>
+          <div className={h.dataCardTop}><ShieldCheck aria-hidden="true" /><span>Privacy</span></div>
+          <h3>Cookie-free</h3>
+          <p>The tracker uses no cookies or fingerprinting. It supports a consent event you control.</p>
+          <a href="/docs">Read the documentation <span aria-hidden="true">↗</span></a>
+        </article>
+        <article className={h.dataCard}>
+          <div className={h.dataCardTop}><Code2 aria-hidden="true" /><span>Open source</span></div>
+          <h3>Apache-2.0</h3>
+          <p>Inspect the source and self-host the core on your own infrastructure.</p>
+          <a href={repo}>View on GitHub <span aria-hidden="true">↗</span></a>
+        </article>
       </div>
     </section>
   );

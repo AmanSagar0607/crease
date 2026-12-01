@@ -845,7 +845,7 @@ function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, o
 
 /* ---------- Main component ---------- */
 
-type DashboardContentProps = { projectId?: string; mode?: 'standard' | 'design-lab' };
+type DashboardContentProps = { projectId?: string; mode?: 'standard' | 'design-lab' | 'home' };
 type DashboardViewProps = DashboardContentProps & { clerkEnabled: boolean };
 
 export default function DashboardView({ clerkEnabled, ...props }: DashboardViewProps) {
@@ -866,6 +866,7 @@ export default function DashboardView({ clerkEnabled, ...props }: DashboardViewP
 
 function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardContentProps) {
   const isDesignLab = mode === 'design-lab';
+  const isHome = mode === 'home';
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const { signOut } = useClerk();
@@ -968,7 +969,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
       const list = await api<Project[]>('/api/projects');
       if (version !== loadVersion.current) return;
       setProjects(list);
-      const viewingProjects = !projectId && !isDesignLab && new URLSearchParams(window.location.search).get('view') === 'projects';
+      const viewingProjects = !projectId && !isDesignLab && (isHome || new URLSearchParams(window.location.search).get('view') === 'projects');
       setShowProjects(viewingProjects);
       setSelected(projectId ? (list.some((project) => project.id === projectId) ? projectId : '') : isDesignLab ? (list[0]?.id ?? '') : !viewingProjects && list.length === 1 ? list[0].id : '');
     } catch (e) {
@@ -981,7 +982,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     } finally {
       if (version === loadVersion.current) setBusy(false);
     }
-  }, [projectId, handleUnauthorized, isDesignLab]);
+  }, [projectId, handleUnauthorized, isDesignLab, isHome]);
 
   useEffect(() => {
     void load();
@@ -990,14 +991,14 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
   useEffect(() => {
     const syncWorkspaceView = () => {
       if (projectId) return;
-      const viewingProjects = new URLSearchParams(window.location.search).get('view') === 'projects';
+      const viewingProjects = isHome || new URLSearchParams(window.location.search).get('view') === 'projects';
       setShowProjects(viewingProjects);
       if (viewingProjects) setSelected('');
       else if (projects.length === 1) setSelected(projects[0].id);
     };
     window.addEventListener('popstate', syncWorkspaceView);
     return () => window.removeEventListener('popstate', syncWorkspaceView);
-  }, [projectId, projects]);
+  }, [projectId, projects, isHome]);
 
   const loadSummary = useCallback(async () => {
     if (!selected) {
@@ -2333,7 +2334,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                     <p>Last 7 days at a glance.</p>
                   </div>
                   <div className={s.sectionHeadActions}>
-                    <span className={s.updated}>{projects.length} total</span>
+                    <span className={s.updated}>{projects.length} total projects</span>
                   </div>
                 </div>
 

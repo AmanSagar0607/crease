@@ -25,7 +25,7 @@ export default function SignInPage() {
           path="/sign-in"
           routing="path"
           signUpUrl="/sign-up"
-          forceRedirectUrl="/dashboard"
+          forceRedirectUrl="/dashboard/home"
         />
       ) : (
         <p className="auth-intro" role="status">
