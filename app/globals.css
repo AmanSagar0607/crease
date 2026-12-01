@@ -167,14 +167,14 @@ html[data-theme='dark'] {
 .auth-entry-card h1{max-width:none;font-size:clamp(28px,4vw,36px);font-weight:650}
 .auth-entry-card .auth-intro{margin:10px auto 22px}
 .auth-entry-card .cl-rootBox,.auth-entry-card .cl-cardBox{width:100%}
-.auth-entry-card .cl-card{padding:0}
+.auth-entry-card .cl-card{padding:24px}
 .auth-entry-card .cl-main{gap:16px}
 .auth-entry .auth-footnote{position:relative;z-index:2;max-width:none;margin:0;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 4px #7b1d08}
 .auth-entry :focus-visible{outline:2px solid #c12c10;outline-offset:3px}
 .auth-ramp{position:absolute;z-index:0;right:0;bottom:0;left:0;display:flex;align-items:flex-end;height:min(45vh,420px);overflow:hidden;filter:blur(8px);opacity:.95;pointer-events:none}
 .auth-ramp i{flex:1;height:var(--bar-height);background:linear-gradient(to top,#7c2109 0%,#df3512 25%,#fa741d 58%,#ffad60 76%,transparent 100%)}
 .auth-ramp i:nth-child(1),.auth-ramp i:nth-child(12){--bar-height:34%}.auth-ramp i:nth-child(2),.auth-ramp i:nth-child(11){--bar-height:47%}.auth-ramp i:nth-child(3),.auth-ramp i:nth-child(10){--bar-height:60%}.auth-ramp i:nth-child(4),.auth-ramp i:nth-child(9){--bar-height:72%}.auth-ramp i:nth-child(5),.auth-ramp i:nth-child(8){--bar-height:84%}.auth-ramp i:nth-child(6),.auth-ramp i:nth-child(7){--bar-height:94%}
-@media(max-width:560px){.auth-entry{min-height:100svh;gap:28px;padding:28px 18px 24px}.auth-entry .auth-wordmark{margin:0;font-size:27px}.auth-entry-card{padding:28px 20px 24px;border-radius:20px}.auth-entry-card .auth-intro{margin-bottom:16px}.auth-ramp{height:38vh}.auth-entry .auth-footnote{font-size:11px}}
+@media(max-width:560px){.auth-entry{min-height:100svh;gap:28px;padding:28px 18px 24px}.auth-entry .auth-wordmark{margin:0;font-size:27px}.auth-entry-card{padding:28px 20px 24px;border-radius:20px}.auth-entry-card .auth-intro{margin-bottom:16px}.auth-entry-card .cl-card{padding:16px}.auth-ramp{height:38vh}.auth-entry .auth-footnote{font-size:11px}}
 
 /* Zappa v0 semantic theme tokens: warm chalk light surfaces, ink-dark mode, and a single vermilion action/chart accent. */
 :root,
