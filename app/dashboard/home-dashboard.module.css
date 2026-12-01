@@ -125,8 +125,11 @@
 /* Keep the location visible beside the sidebar toggle without styling crumbs as controls. */
 .topbar > div:first-child { min-width: 0; }
 .breadcrumb { min-width: 0; }
-.breadcrumbList { flex-wrap: nowrap; white-space: nowrap; }
-.topbar .breadcrumb a { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--muted); }
+.breadcrumbList { display: flex; align-items: center; flex-wrap: nowrap; gap: 10px; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.breadcrumbList > li { display: inline-flex; align-items: center; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.breadcrumbList > li::marker { content: ""; }
+.breadcrumbList > li::before { content: none; }
+.topbar .breadcrumb a { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--muted); }
 .topbar .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
 .breadcrumbProject { min-width: 0; max-width: clamp(70px, 14vw, 220px); }
 .breadcrumbProject a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -177,3 +180,40 @@
 .statusPill[data-status='active']::before { background: #ce4b2d; }
 .statusPill[data-status='attention']::before { background: #bc7a22; }
 @media (max-width: 700px) { .columns.withProjects .cards { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 767px) {
+  .topbar {
+    height: 104px;
+    padding-bottom: 46px;
+    flex-shrink: 0;
+  }
+  .breadcrumb {
+    position: absolute;
+    inset: auto 12px 0;
+    display: flex;
+    align-items: center;
+    height: 46px;
+    border-top: 1px solid var(--line);
+  }
+  .breadcrumbList { width: 100%; gap: 8px; overflow: hidden; }
+  .breadcrumbList > li:first-child,
+  .breadcrumbList > li[data-slot='breadcrumb-separator'] { flex-shrink: 0; }
+  .breadcrumbProject { flex: 0 1 auto; max-width: 45%; }
+  .breadcrumbCurrent { flex: 0 1 auto; max-width: none; }
+  .breadcrumbCurrent > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.projectArea {
+  position: relative;
+  height: 250px;
+  margin: 12px -26px 0;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--paper), transparent),
+    linear-gradient(180deg, color-mix(in srgb, #00b889 9%, var(--paper)), var(--paper));
+}
+.projectMetric { position: absolute; z-index: 1; top: 10px; left: 26px; display: grid; pointer-events: none; }
+.projectMetric strong { font-size: clamp(38px, 5vw, 64px); line-height: 1.05; font-weight: 650; letter-spacing: -.06em; }
+.projectMetric span { margin-top: 6px; color: var(--muted); font-size: 12px; }
+.projectTooltip { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 5px 18px #00000012; font-size: 12px; }
+.projectTooltip span { color: var(--muted); }
+@media (max-width: 560px) { .projectArea { height: 220px; } }

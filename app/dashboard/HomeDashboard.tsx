@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { now } from 'timezone-date-utils';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BarChart3, BookOpen, ChevronDown, ChevronRight, FolderOpen, Home, MoreHorizontal, PanelLeft, Plus } from 'lucide-react';
@@ -62,10 +63,24 @@ function ProjectTraffic({ projectId }: { projectId: string }) {
     <span id={`project-traffic-${projectId}`} className={h.visuallyHidden}>{!data ? (error ? 'Traffic unavailable.' : 'Loading traffic.') : `${data.metrics.visitors} visitors and ${data.metrics.events} events in the last 7 IST calendar days. ${description}. ${error ? 'The latest refresh failed.' : 'Updates every minute while visible.'}`}</span>
     <div className={h.trafficHead}><span>Visitors <small>· last 7 days IST</small></span><span role="status">{error ? 'Update unavailable' : 'Updates every minute while visible'}</span></div>
     {!data && !error ? <div className={h.chartMessage} role="status">Loading traffic…</div> : !data ? <div className={h.chartMessage} role="status">Traffic unavailable</div> : points.length === 0 || max === 0 ? <div className={h.chartMessage}>No visitors in this period</div> : <>
-      <svg className={h.dotChart} viewBox="0 0 280 100" preserveAspectRatio="none" role="img" aria-label={`Daily visitors, IST. ${description}`}>
-        {points.map((point, index) => { const count = point.visitors > 0 ? Math.max(1, Math.round((point.visitors / max) * 9)) : 0; const x = points.length > 1 ? 12 + index * 256 / (points.length - 1) : 140; return <g key={point.date}><title>{point.date}: {point.visitors} visitors</title>{Array.from({ length: count }, (_, row) => <circle key={row} cx={x} cy={91 - row * 10} r="2.7" />)}</g>; })}
-      </svg>
-      <div className={h.chartLabels} aria-hidden="true">{points.map((point) => <span key={point.date}>{point.date.slice(5).replace('-', '/')}</span>)}</div>
+      <div className={h.projectArea} role="img" aria-label={`Daily visitors, IST. ${description}`}>
+        <div className={h.projectMetric}><strong>{data.metrics.visitors.toLocaleString()}</strong><span>visitors this week</span></div>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={points} margin={{ top: 30, right: 0, bottom: 0, left: 0 }}>
+            <defs>
+              <linearGradient id={`project-fill-${projectId}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#00b889" stopOpacity={0.28} />
+                <stop offset="100%" stopColor="#00b889" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <Tooltip cursor={false} position={{ y: 120 }} content={({ active, payload }) => {
+              const point = payload?.[0]?.payload as TrafficPoint | undefined;
+              return active && point ? <div className={h.projectTooltip}><strong>{point.visitors.toLocaleString()} visitors</strong><span>{point.date} · IST</span></div> : null;
+            }} />
+            <Area type="monotone" dataKey="visitors" stroke="#00b889" strokeWidth={2} fill={`url(#project-fill-${projectId})`} dot={false} activeDot={{ r: 5, fill: '#00b889', stroke: '#fff', strokeWidth: 3 }} isAnimationActive={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
     </>}
     {data && <div className={h.chartTotal}><strong>{data.metrics.visitors.toLocaleString()}</strong> visitors <span>·</span> <strong>{data.metrics.events.toLocaleString()}</strong> events</div>}
   </div>;
