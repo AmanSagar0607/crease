@@ -16,9 +16,7 @@ export default function SignUpPage() {
       <Link className="auth-wordmark" href="/" aria-label="Zappa home">
         <span>z</span>appa
       </Link>
-      <section className="auth-entry-card" aria-labelledby="signup-title">
-      <h1 id="signup-title">Create an account</h1>
-      <p className="auth-intro">Your analytics workspace starts here.</p>
+      <section className="auth-entry-form" aria-label="Create an account">
       {clerkConfigured ? (
         <SignUp
           appearance={authAppearance}
