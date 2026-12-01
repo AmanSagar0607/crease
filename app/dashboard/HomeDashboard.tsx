@@ -36,17 +36,28 @@ function ProjectIcon({ project }: { project: Project }) {
   </span>;
 }
 
-function LiveActivityDot({ timestamp }: { timestamp: string | null }) {
+function ProjectActivity({ project, timestamp }: { project: Project; timestamp: string | null }) {
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const interval = window.setInterval(() => setClock(Date.now()), 15_000);
     return () => window.clearInterval(interval);
   }, []);
-  const age = timestamp ? clock - new Date(timestamp).getTime() : Infinity;
-  if (age < -5000 || age >= 120_000 || !Number.isFinite(age)) return null;
-  return <span className={h.liveDot} role="img" aria-label="Receiving events. An event arrived in the last two minutes." title="Receiving events · event received in the last 2 minutes" />;
+  const age = timestamp ? Math.max(clock, Date.now()) - new Date(timestamp).getTime() : Infinity;
+  const receiving = Number.isFinite(age) && age >= -5000 && age < 120_000;
+  const lastEvent = project.last_event_at ? new Date(project.last_event_at).getTime() : 0;
+  const recent = lastEvent > 0 && clock - lastEvent < 7 * 864e5;
+  const status = receiving ? 'live' : project.verified === false ? 'attention' : recent ? 'active' : 'quiet';
+  const label = receiving ? 'Receiving events' : project.verified === false ? 'Verification required' : recent ? 'Recent activity' : 'No recent events';
+  return <span
+    id={`project-status-${project.id}`}
+    className={h.statusPill}
+    data-status={status}
+    title={receiving ? 'Event received in the last 2 minutes. Checked every minute.' : undefined}
+  >
+    {receiving && <span className={h.liveDot} aria-hidden="true" />}
+    {label}
+  </span>;
 }
-
 function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivity: (id: string, timestamp: string | null) => void }) {
   const [data, setData] = useState<CardTraffic | null>(null);
   const [error, setError] = useState(false);
@@ -206,7 +217,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
               <section className={h.stepSection}><button className={h.stepButton} type="button" disabled={!current} aria-expanded={Boolean(current && step === 3)} aria-controls="verify-tracking" onClick={() => setStep(step === 3 ? 0 : 3)}><span className={h.stepNumber}>3</span><strong>Verify tracking</strong><ChevronDown /></button><div id="verify-tracking" hidden={!current || step !== 3} className={h.stepBody}><p>{current?.last_event_at ? 'Receiving events' : 'Waiting for the first event…'}</p>{current && <Link href={`${projectUrl(current)}?onboarding=1`}>Open setup guide →</Link>}</div></section>
               <div className={h.setupFooter}><Link href="/dashboard/home">Skip setup</Link><p>Zappa is built in the open. Follow along on <a href="https://github.com/AmanSagar0607/Zappa">GitHub</a>.</p></div>
             </div>}
-            {projects.length > 0 && !addOpen && <aside className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>Projects <span>{projects.length}</span></h2><button type="button" onClick={openCreate}>+ New</button></div><div className={h.cards}>{projects.map((item) => { const live = Boolean(item.last_event_at) && Date.now() - new Date(item.last_event_at!).getTime() < 7 * 864e5; return <div className={h.cardWrap} key={item.id}><a className={h.card} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(item); }} aria-label={`Open ${item.name}`} aria-describedby={`project-traffic-${item.id} project-status-${item.id}`}><div className={h.cardHead}><ProjectIcon project={item} /><span className={h.cardName}><strong>{item.name}</strong><small>{item.domain} {item.verified === true && <VerifiedBadge />}<LiveActivityDot timestamp={activity[item.id] ?? null} /></small></span><ChevronRight /></div><ProjectTraffic projectId={item.id} onActivity={onActivity} /><div className={h.cardFoot}><span id={`project-status-${item.id}`} className={h.statusPill} data-status={item.verified === false ? 'attention' : live ? 'active' : 'quiet'}>{item.verified === false ? 'Verification required' : live ? 'Recent activity' : 'No recent events'}</span><span>{item.retention_days}d retention</span></div></a><DropdownMenu><DropdownMenuTrigger asChild><button className={h.cardMenu} aria-label={`More options for ${item.name}`}><MoreHorizontal /></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => openProject(item)}>Open dashboard</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "settings")}>Project settings</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "events")}>Recent activity</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(item)}>Delete project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>; })}</div></aside>}
+            {projects.length > 0 && !addOpen && <aside className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>Projects <span>{projects.length}</span></h2><button type="button" onClick={openCreate}>+ New</button></div><div className={h.cards}>{projects.map((item) => { return <div className={h.cardWrap} key={item.id}><a className={h.card} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(item); }} aria-label={`Open ${item.name}`} aria-describedby={`project-traffic-${item.id} project-status-${item.id}`}><div className={h.cardHead}><ProjectIcon project={item} /><span className={h.cardName}><strong>{item.name}</strong><small>{item.domain} {item.verified === true && <VerifiedBadge />}</small></span><ChevronRight /></div><ProjectTraffic projectId={item.id} onActivity={onActivity} /><div className={h.cardFoot}><ProjectActivity project={item} timestamp={activity[item.id] ?? null} /><span>{item.retention_days}d retention</span></div></a><DropdownMenu><DropdownMenuTrigger asChild><button className={h.cardMenu} aria-label={`More options for ${item.name}`}><MoreHorizontal /></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => openProject(item)}>Open dashboard</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "settings")}>Project settings</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "events")}>Recent activity</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(item)}>Delete project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>; })}</div></aside>}
           </div>}
         </main>
       </div>

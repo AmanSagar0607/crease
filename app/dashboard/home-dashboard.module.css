@@ -181,6 +181,8 @@
 .statusPill::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--muted); }
 .statusPill[data-status='active']::before { background: #ce4b2d; }
 .statusPill[data-status='attention']::before { background: #bc7a22; }
+.statusPill[data-status='live'] { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+.statusPill[data-status='live']::before { display: none; }
 @media (max-width: 700px) { .columns.withProjects .cards { grid-template-columns: minmax(0, 360px); } }
 
 @media (max-width: 767px) {
