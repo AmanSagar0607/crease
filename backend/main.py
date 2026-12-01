@@ -502,6 +502,10 @@ class ProjectInput(BaseModel):
     name: str = Field(min_length=1,max_length=100)
     domain: str = Field(min_length=1,max_length=2048)
 
+
+class ProjectFavouriteInput(BaseModel):
+    is_favorite: bool
+
 class RetentionInput(BaseModel):
     retention_days: int = Field(ge=1, le=90)
 
@@ -694,7 +698,7 @@ async def disconnect_project_git(project_id: str, user=Depends(session_user)):
 async def projects(user=Depends(session_user)):
     since = stamp(now() - timedelta(days=7))
     with engine.connect() as db:
-        rows = db.execute(text('''SELECT p.id, p.name, p.domain, p.retention_days, p.favicon_data, p.favicon_checked_at,
+        rows = db.execute(text('''SELECT p.id, p.name, p.domain, p.retention_days, p.favicon_data, p.favicon_checked_at, p.is_favorite,
             (p.write_key_hash IS NOT NULL) AS has_write_key,
             (p.verified_at IS NOT NULL) AS verified,
             (SELECT COUNT(DISTINCT e.visitor_id) FROM events e WHERE e.project_id=p.id AND e.occurred_at>=:since) AS visitors_7d,
@@ -729,6 +733,15 @@ async def create_project(data: ProjectInput, user=Depends(session_user)):
     verification_token = new_verification_token()
     with engine.begin() as db: db.execute(text('INSERT INTO projects (id,user_id,name,domain,retention_days,write_key_hash,verification_token) VALUES (:id,:user,:name,:domain,90,:key_hash,:verification_token)'), {**result,'user':user['id'],'key_hash':digest(write_key),'verification_token':verification_token})
     return {**result, 'write_key': write_key, 'verification_token': verification_token, 'verified': False}
+
+
+@app.patch('/api/projects/{project_id}/favourite')
+async def update_project_favourite(project_id: str, data: ProjectFavouriteInput, user=Depends(session_user)):
+    with engine.begin() as db:
+        owned(db, project_id, user['id'])
+        db.execute(text('UPDATE projects SET is_favorite=:favorite WHERE id=:id AND user_id=:user'),
+                   {'favorite':data.is_favorite, 'id':project_id, 'user':user['id']})
+    return {'is_favorite':data.is_favorite}
 
 @app.post('/api/projects/{project_id}/write-key', status_code=201)
 async def rotate_write_key(project_id: str, user=Depends(session_user)):

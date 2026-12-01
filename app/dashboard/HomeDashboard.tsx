@@ -3,12 +3,13 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/
 
 
 import Link from 'next/link';
+import { Toggle } from '@/components/ui/toggle';
 import { Spinner } from '@/components/ui/spinner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { now } from 'timezone-date-utils';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { BarChart3, BookOpen, ChevronDown, ChevronRight, FolderOpen, Home, MoreHorizontal, PanelLeft, Plus } from 'lucide-react';
+import { BarChart3, BookOpen, ChevronDown, ChevronRight, FolderOpen, Home, MoreHorizontal, PanelLeft, Plus, Star } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ProjectDeleteDialog } from '@/components/ui/project-delete-dialog';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
@@ -22,6 +23,7 @@ import h from './home-dashboard.module.css';
 type Props = {
   user: { login: string } | null; projects: Project[]; busy: boolean; error: string; saving: boolean;
   name: string; domain: string; deleting: boolean; deleteTarget: Project | null; dark: boolean;
+  onFavourite: (id: string, favorite: boolean) => Promise<void>;
   setName: (value: string) => void; setDomain: (value: string) => void;
   onCreate: (event: FormEvent<HTMLFormElement>) => void; onRetry: () => void; onSignOut: () => void;
   onTheme: () => void; onDelete: (project: Project | null) => void; onConfirmDelete: () => void;
@@ -121,7 +123,20 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
   </div>;
 }
 
-export default function HomeDashboard({ user, projects, busy, error, saving, name, domain, deleting, deleteTarget, dark, setName, setDomain, onCreate, onRetry, onSignOut, onTheme, onDelete, onConfirmDelete }: Props) {
+export default function HomeDashboard({ user, projects, busy, error, saving, name, domain, deleting, deleteTarget, dark, setName, setDomain, onFavourite, onCreate, onRetry, onSignOut, onTheme, onDelete, onConfirmDelete }: Props) {
+  const [favoriteBusy, setFavoriteBusy] = useState<string | null>(null);
+  const [favoriteError, setFavoriteError] = useState('');
+  async function toggleFavourite(project: Project, favorite: boolean) {
+    setFavoriteBusy(project.id);
+    setFavoriteError('');
+    try {
+      await onFavourite(project.id, favorite);
+    } catch (error) {
+      setFavoriteError(error instanceof Error ? error.message : 'Could not save favourite. Try again.');
+    } finally {
+      setFavoriteBusy(null);
+    }
+  }
   const [activity, setActivity] = useState<Record<string, string | null>>({});
   const onActivity = useCallback((id: string, timestamp: string | null) => {
     setActivity((current) => current[id] === timestamp ? current : { ...current, [id]: timestamp });
@@ -220,7 +235,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
               <section className={h.stepSection}><button className={h.stepButton} type="button" disabled={!current} aria-expanded={Boolean(current && step === 3)} aria-controls="verify-tracking" onClick={() => setStep(step === 3 ? 0 : 3)}><span className={h.stepNumber}>3</span><strong>Verify tracking</strong><ChevronDown /></button><div id="verify-tracking" hidden={!current || step !== 3} className={h.stepBody}><p>{current?.last_event_at ? 'Receiving events' : 'Waiting for the first event…'}</p>{current && <Link href={`${projectUrl(current)}?onboarding=1`}>Open setup guide →</Link>}</div></section>
               <div className={h.setupFooter}><Link href="/dashboard/home">Skip setup</Link><p>Zappa is built in the open. Follow along on <a href="https://github.com/AmanSagar0607/Zappa">GitHub</a>.</p></div>
             </div>}
-            {projects.length > 0 && !addOpen && <aside className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>Projects <span>{projects.length}</span></h2></div><div className={h.cards}>{projects.map((item) => { return <div className={h.cardWrap} key={item.id}><a className={h.card} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(item); }} aria-label={`Open ${item.name}`} aria-describedby={`project-traffic-${item.id} project-status-${item.id}`}><div className={h.cardHead}><ProjectIcon project={item} /><span className={h.cardName}><strong>{item.name}</strong><small>{item.domain} {item.verified === true && <VerifiedBadge />}</small></span><ChevronRight /></div><ProjectTraffic projectId={item.id} onActivity={onActivity} /><div className={h.cardFoot}><ProjectActivity project={item} timestamp={activity[item.id] ?? null} /><span>{item.retention_days}d retention</span></div></a><DropdownMenu><DropdownMenuTrigger asChild><button className={h.cardMenu} aria-label={`More options for ${item.name}`}><MoreHorizontal /></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => openProject(item)}>Open dashboard</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "settings")}>Project settings</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "events")}>Recent activity</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(item)}>Delete project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>; })}<button type="button" className={h.addWebsiteCard} onClick={openCreate}><span className={h.addWebsiteIcon}><Plus aria-hidden="true" /></span><strong>Add website</strong><span>Create a project for another site</span></button></div></aside>}
+            {projects.length > 0 && !addOpen && <aside className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>Projects <span>{projects.length}</span></h2></div>{favoriteError && <p className={h.error} role="alert">{favoriteError}</p>}<div className={h.cards}>{projects.map((item) => { return <div className={h.cardWrap} key={item.id}><a className={h.card} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(item); }} aria-label={`Open ${item.name}`} aria-describedby={`project-traffic-${item.id} project-status-${item.id}`}><div className={h.cardHead}><ProjectIcon project={item} /><span className={h.cardName}><strong>{item.name}{item.is_favorite && <Star className={h.favoriteStar} aria-label="Favourite project" />}</strong><small>{item.domain} {item.verified === true && <VerifiedBadge />}</small></span><ChevronRight /></div><ProjectTraffic projectId={item.id} onActivity={onActivity} /><div className={h.cardFoot}><ProjectActivity project={item} timestamp={activity[item.id] ?? null} /><span>{item.retention_days}d retention</span></div></a><DropdownMenu><DropdownMenuTrigger asChild><button className={h.cardMenu} aria-label={`More options for ${item.name}`}><MoreHorizontal /></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem asChild disabled={favoriteBusy !== null} onSelect={(event) => event.preventDefault()}><Toggle className={h.favoriteToggle} disabled={favoriteBusy !== null} pressed={Boolean(item.is_favorite)} onPressedChange={(pressed) => void toggleFavourite(item, pressed)} aria-label={item.is_favorite ? "Remove from favourites" : "Add to favourite"}>{favoriteBusy === item.id ? <Spinner aria-hidden="true" /> : <Star aria-hidden="true" fill={item.is_favorite ? "currentColor" : "none"} />}{item.is_favorite ? "Remove from favourites" : "Add to favourite"}</Toggle></DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => openProject(item)}>Open dashboard</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "settings")}>Project settings</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "events")}>Recent activity</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(item)}>Delete project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>; })}<button type="button" className={h.addWebsiteCard} onClick={openCreate}><span className={h.addWebsiteIcon}><Plus aria-hidden="true" /></span><strong>Add website</strong><span>Create a project for another site</span></button></div></aside>}
           </div>}
         </main>
       </div>

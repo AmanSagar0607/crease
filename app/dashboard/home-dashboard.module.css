@@ -199,6 +199,8 @@
 .cardMark { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft2); }
 .cardMark img { width: 24px; height: 24px; object-fit: contain; }
 .cardName strong { font-size: 15px; line-height: 1.35; }
+.favoriteStar { display: inline-block; width: 12px; height: 12px; margin-left: 6px; fill: currentColor; color: var(--ink2); vertical-align: middle; }
+.favoriteToggle { width: 100%; justify-content: flex-start; gap: 8px; font-weight: 400; }
 .cardName small { margin-top: 4px; font-size: 12px; }
 .cardMenu { top: 20px; right: 14px; width: 32px; height: 32px; }
 .cardMenu svg { width: 16px; height: 16px; }

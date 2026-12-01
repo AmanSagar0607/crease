@@ -118,6 +118,7 @@ export type Project = {
   name: string;
   domain: string;
   favicon_data?: string | null;
+  is_favorite?: boolean;
   retention_days: number;
   visitors_7d?: number;
   events_7d?: number;
@@ -1461,7 +1462,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
   const isLive = Boolean(project?.last_event_at) && Date.now() - new Date(project?.last_event_at ?? 0).getTime() < 7 * 864e5;
 
   if (isHome) {
-    return <HomeDashboard user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
+    return <HomeDashboard user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
   }
   if (onboarding && project) {
     return <ProjectOnboarding
