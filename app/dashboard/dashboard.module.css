@@ -4883,3 +4883,6 @@
 /* Embedded project view keeps navigation in dashboard home. */
 .embeddedDashboard.dashboard { display: block; min-height: 0; background: transparent; }
 .embeddedDashboard.dashboard .main { width: 100%; max-width: none; min-width: 0; margin: 0; padding: 24px clamp(16px, 3vw, 32px) 48px; }
+.embeddedDashboard.dashboard .main { padding: 24px clamp(16px, 2vw, 24px) 48px; }
+.embeddedDashboard.dashboard .tabPanel { min-width: 0; width: 100%; }
+@media (max-width: 767px) { .embeddedDashboard.dashboard .main { padding: 16px 14px 32px; } }

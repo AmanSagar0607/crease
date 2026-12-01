@@ -97,3 +97,20 @@
 .columns.withProjects .projects { position: static; max-height: none; border: 0; padding: 0; }
 .columns.withProjects .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 @media (max-width: 560px) { .columns.withProjects { padding: 20px 16px; } }
+/* Compact navigation rail and shared workspace gutters. */
+.brandCompact { display: none; }
+.topbar .sidebarToggle { width: 34px; height: 34px; padding: 0; border-color: transparent; background: transparent; }
+.sidebarToggle:hover { background: var(--soft2); }
+.navGroup > a[aria-current="page"] { background: var(--soft2); color: var(--ink); font-weight: 600; }
+@media (min-width: 1024px) {
+  .isCollapsed .sidebar { width: 56px; }
+  .isCollapsed .workspace { width: calc(100% - 56px); margin-left: 56px; }
+  .isCollapsed .sidebarHead { justify-content: center; padding: 0; }
+  .isCollapsed .brandFull, .isCollapsed .switcher, .isCollapsed .nav > button > span, .isCollapsed .nav > a > span, .isCollapsed .navGroup > p, .isCollapsed .navGroup > a > span, .isCollapsed .navGroup > .disabled > span, .isCollapsed .nav > p, .isCollapsed .projectNav, .isCollapsed .chevron, .isCollapsed .account > span:nth-child(2), .isCollapsed .account > svg { display: none; }
+  .isCollapsed .brandCompact { display: block; color: #c12c10; font-size: 26px; font-weight: 800; line-height: 1; }
+  .isCollapsed .nav { padding-inline: 8px; }
+  .isCollapsed .nav > a, .isCollapsed .nav > button, .isCollapsed .navGroup > a, .isCollapsed .navGroup > .disabled { justify-content: center; padding: 8px; }
+  .isCollapsed .navGroup { margin-top: 12px; }
+  .isCollapsed .account { justify-content: center; padding-inline: 0; }
+}
+@media (max-width: 1023px) { .topbar .sidebarToggle { display: inline-flex; } }
