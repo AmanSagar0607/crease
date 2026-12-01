@@ -37,7 +37,12 @@
 .columns { display: grid; grid-template-columns: minmax(0, 766px); justify-content: center; min-height: calc(100vh - 58px); }
 .columns.withProjects { grid-template-columns: minmax(0, 1fr) 360px; }
 .setup { width: 100%; max-width: 766px; margin-inline: auto; border-inline: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 55%, transparent); }
-.welcome { padding: 32px 24px; border-bottom: 1px solid var(--line); text-align: center; }
+.welcome { margin-bottom: 20px; padding: 28px 24px; border: 1px dashed color-mix(in srgb, var(--line) 65%, transparent); border-radius: 14px; text-align: center; }
+.createWebsitePanel { min-width: 0; }
+.createWebsitePanel h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.createWebsitePanel > p { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.setup > [data-slot='stepper'] { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); }
+.setupFooter { border-top: 1px solid var(--line); }
 .mark { display: block; color: #c12c10; font-size: 24px; font-weight: 800; }
 .welcome h1 { margin: 8px 0; font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
 .welcome p, .stepBody p, .stepRow p, .setupFooter p { color: var(--muted); }

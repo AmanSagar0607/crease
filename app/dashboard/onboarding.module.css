@@ -61,7 +61,7 @@
 .exit span { display: none; }
 
 .main {
-  width: min(760px, calc(100% - 40px));
+  width: min(1040px, calc(100% - 40px));
   margin: clamp(36px, 6vh, 64px) auto 64px;
   flex: 1;
 }

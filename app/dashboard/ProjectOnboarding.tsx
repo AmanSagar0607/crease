@@ -4,6 +4,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import styles from './onboarding.module.css';
+import WebsiteSetupStepper from './WebsiteSetupStepper';
 
 type Method = 'script' | 'npm' | 'wordpress' | 'shopify' | 'agent';
 type NpmTarget = 'next' | 'javascript';
@@ -60,16 +61,15 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
     props.onCheckEvents();
     toast.info('Checking for your first event', { description: 'Keep this page open while Zappa checks the latest project activity.' });
   }
-  const steps = [ ['verify', 'Verify domain'], ['install', 'Install tracker'], ['events', 'First event'] ] as const;
   return (
     <div className={styles.page}>
       <header className={styles.header}><span className={styles.brand}><span>?</span> Zappa.</span><button type="button" className={styles.exit} onClick={props.onFinish}>Go to dashboard <span aria-hidden="true">?</span></button></header>
       <main className={styles.main}>
         <div className={styles.intro}><span className={styles.eyebrow}>YOUR SITE, CONNECTED</span><h1>Let’s get {props.name} set up.</h1><p>Connect <strong>{props.domain}</strong> to Zappa in a few simple steps.</p></div>
-        <nav className={styles.steps} aria-label="Setup steps">{steps.map(([id, label], index) => <button key={id} type="button" aria-current={step === id ? 'step' : undefined} onClick={() => setStep(id)}><span className={styles.stepNumber} data-complete={(index === 0 && props.verified) || (index === 2 && props.eventReceived) ? 'true' : undefined}>{(index === 0 && props.verified) || (index === 2 && props.eventReceived) ? '✓' : `0${index + 1}`}</span><span>{label}</span></button>)}</nav>
+        <WebsiteSetupStepper value={step === "verify" ? 2 : step === "install" ? 3 : 4} onChange={(value) => setStep(value === 2 ? "verify" : value === 3 ? "install" : "events")}>
         <section className={styles.card}>
           {step === 'verify' && <>
-            <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 01 / OWNERSHIP</span><h2>Verify your domain</h2><p>Prove you control this site before Zappa accepts events. Add this TXT record at your DNS provider.</p></div><span className={styles.status} data-ready={props.verified}>{props.verified ? 'Verified' : 'Not verified'}</span></div>
+            <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 02 / OWNERSHIP</span><h2>Verify your domain</h2><p>Prove you control this site before Zappa accepts events. Add this TXT record at your DNS provider.</p></div><span className={styles.status} data-ready={props.verified}>{props.verified ? 'Verified' : 'Not verified'}</span></div>
             {props.verification ? <div className={styles.records}><div><span>TYPE</span><strong>TXT</strong></div><div><span>NAME / HOST</span><code>{props.verification.dns_name || `_Zappa-verification.${props.domain}`}</code><button type="button" onClick={() => void copy(props.verification?.dns_name || `_Zappa-verification.${props.domain}`, 'name')}>{copied === 'name' ? 'Copied' : 'Copy'}</button></div><div><span>VALUE / CONTENT</span><code>{props.verification.record}</code><button type="button" onClick={() => void copy(props.verification!.record, 'record')}>{copied === 'record' ? 'Copied' : 'Copy'}</button></div></div> : <p className={styles.note}><Spinner aria-hidden="true" /> Loading your verification record…</p>}
             <p className={styles.note}>DNS updates can take a little while. Existing records at the domain root also work.</p>
             {copyError && <p className={styles.message} role="status">{copyError}</p>}
@@ -77,7 +77,7 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
             <div className={styles.actions}><button className={styles.secondary} type="button" onClick={props.onVerify} disabled={props.checking || props.verified}>{props.checking ? 'Checking…' : props.verified ? 'Domain verified' : 'Check verification'}</button><button className={styles.primary} type="button" onClick={() => setStep('install')}>Continue to installation <span>?</span></button></div>
           </>}
           {step === 'install' && <>
-            <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 02 / INSTALLATION</span><h2>Add the tracker</h2><p>Choose how your site is built, then add the Zappa script after any required visitor consent.</p></div></div>
+            <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 03 / INSTALLATION</span><h2>Add the tracker</h2><p>Choose how your site is built, then add the Zappa script after any required visitor consent.</p></div></div>
             <div className={styles.tabs} role="group" aria-label="Installation method">{([['script','Website'],['npm','npm'],['wordpress','WordPress'],['shopify','Shopify'],['agent','AI agent']] as const).map(([id,label]) => <button key={id} type="button" aria-pressed={method === id} onClick={() => setMethod(id)}>{label}</button>)}</div>
             {method === 'agent' ? <div className={styles.npmGuide}>
               <div className={styles.npmGuideHead}><div><span className={styles.kicker}>LET YOUR CODING AGENT SET IT UP</span><h3>Copy a ready-to-run setup prompt.</h3></div></div>
@@ -123,7 +123,7 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
             {!props.eventReceived && <p className={styles.eventHint}>To receive your first event: publish the tracker, open <strong>{props.domain}</strong>, and allow analytics consent if your site asks for it. Then check again here.</p>}
             <div className={styles.actions}><button className={styles.secondary} type="button" onClick={() => setStep('install')}>Installation</button><button className={styles.secondary} type="button" onClick={checkEvents} disabled={props.eventChecking}>{props.eventChecking ? 'Checking…' : 'Check for events'}</button><button className={styles.primary} type="button" onClick={props.onFinish}>Open dashboard <span>→</span></button></div>
           </>}
-        </section>
+        </section></WebsiteSetupStepper>
         <p className={styles.help}>Need a hand? <a href="/docs">Read the installation guide ?</a></p>
       </main>
       <div className={styles.footer}><span>ZAPPA / SETUP</span><span>MADE FOR THE THINGS YOU MAKE</span></div>
