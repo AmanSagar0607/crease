@@ -937,7 +937,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
   const [activeSection, setActiveSection] = useState<AnalyticsSection>('overview');
   const project = projectId
     ? projects.find((item) => item.id === projectId)
-    : showProjects
+    : showProjects && !(isHome && onboarding)
       ? undefined
       : projects.find((item) => item.id === selected);
   const isProjectDashboard = Boolean(projectId || project);
@@ -1339,7 +1339,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
       setWriteKey(created.write_key ?? '');
       setKeyNotice(created.write_key ? 'Write key created. Copy the installation code now; it is also stored in this browser.' : '');
       setOnboarding(true);
-      router.push(`/dashboard/projects/${encodeURIComponent(created.id)}?onboarding=1`);
+      if (!isHome) router.push(`/dashboard/projects/${encodeURIComponent(created.id)}?onboarding=1`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create the project.');
     } finally {
@@ -1461,11 +1461,9 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
   const rangeLabel = reportRange ? `${reportRange.start} ? ${reportRange.end} UTC` : 'Last 30 days';
   const isLive = Boolean(project?.last_event_at) && Date.now() - new Date(project?.last_event_at ?? 0).getTime() < 7 * 864e5;
 
-  if (isHome) {
-    return <HomeDashboard user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
-  }
-  if (onboarding && project) {
-    return <ProjectOnboarding
+  const setup = onboarding && project ? <ProjectOnboarding
+      key={project.id}
+      embedded={isHome}
       name={project.name}
       domain={project.domain}
       projectId={project.id}
@@ -1481,9 +1479,13 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
       eventNotice={setupNotice}
       onVerify={() => void checkVerification()}
       onCheckEvents={() => void pollSetup()}
-      onFinish={() => { setOnboarding(false); window.history.replaceState(null, '', `/dashboard/projects/${encodeURIComponent(project.id)}`); }}
-    />;
+      onFinish={() => { setOnboarding(false); if (isHome) { setSelected(""); router.push(`/dashboard/projects/${encodeURIComponent(project.id)}`); return; } window.history.replaceState(null, '', `/dashboard/projects/${encodeURIComponent(project.id)}`); }}
+    /> : null;
+
+  if (isHome) {
+    return <HomeDashboard setup={setup} onExitSetup={() => { if (onboarding) { setOnboarding(false); setSelected(""); } }} user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
   }
+  if (setup) return setup;
 
   return (
     <TooltipProvider>
