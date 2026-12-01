@@ -438,3 +438,16 @@ html[data-theme='dark'] .analyticsDashboard.dashboard { color-scheme: dark; }
   html.js .reveal.is-in { animation: zappa-fade-up 500ms ease-out var(--reveal-delay, 0ms) both; }
 }
 @media (prefers-reduced-motion: reduce) { html.js .reveal { opacity: 1; animation: none; } }
+
+.account-plan { width: min(100%, 520px); margin-top: 32px; text-align: start; }
+.account-plan section { scroll-margin-top: 24px; padding: 16px; border-top: 1px solid var(--border); }
+.account-plan h2 { margin: 0 0 4px; font-size: 16px; }
+.account-plan p { margin: 0; color: var(--auth-muted); font-size: 14px; }
+.account-plan a { font-size: 14px; text-decoration: underline; }
+[data-theme='dark'] :is(.auth-entry, .account-page) {
+  --auth-bg: var(--background);
+  --auth-ink: var(--foreground);
+  --auth-muted: var(--muted-foreground);
+}
+[data-theme='dark'] .auth-entry-card { background: var(--popover); border-color: var(--border); }
+[data-theme='dark'] .auth-entry .auth-wordmark { color: var(--foreground); }

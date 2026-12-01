@@ -422,3 +422,6 @@
   .page *::before,
   .page *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+:global([data-theme='dark']) .page { --setup-card: var(--card); }
+:global([data-theme='dark']) .page::before { display: none; }

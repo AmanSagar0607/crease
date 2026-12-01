@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import type { ReactNode } from 'react';
 
 type Theme = 'system' | 'light' | 'dark';
-type ThemeContextValue = { theme: Theme; setTheme: (theme: Theme) => void };
+type ThemeContextValue = { theme: Theme; resolvedTheme: 'light' | 'dark'; setTheme: (theme: Theme) => void };
 
 const STORAGE_KEY = 'Zappa-theme';
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -32,6 +32,7 @@ function applyTheme(theme: Theme) {
 
 export default function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('light');
+  const [systemTheme, setSystemTheme] = useState<'light' | 'dark'>('light');
 
   const setTheme = useCallback((nextTheme: Theme) => {
     setThemeState(nextTheme);
@@ -51,6 +52,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {}
 
     setThemeState(storedTheme);
+    applyTheme(storedTheme);
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY) return;
       const nextTheme = readStoredTheme(event.newValue);
@@ -65,14 +67,16 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleSystemThemeChange = () => {
+      setSystemTheme(getSystemTheme());
       if (theme === 'system') applyTheme('system');
     };
 
+    handleSystemThemeChange();
     mediaQuery.addEventListener('change', handleSystemThemeChange);
     return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
   }, [theme]);
 
-  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ theme, resolvedTheme: theme === 'system' ? systemTheme : theme, setTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

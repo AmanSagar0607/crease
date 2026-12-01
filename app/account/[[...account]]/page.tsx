@@ -17,6 +17,21 @@ export default function AccountPage() {
       <h1>Your account.</h1>
       <p className="auth-intro">Manage your profile, sign-in methods, and security settings.</p>
       <UserProfile path="/account" routing="path" />
+      <div className="account-plan">
+        <section id="credits">
+          <h2>Credits</h2>
+          <p>Zappa’s early access plan does not use credits.</p>
+        </section>
+        <section id="subscription">
+          <h2>Subscription</h2>
+          <p>Hosted analytics is free during early access.</p>
+          <Link href="/pricing">View pricing</Link>
+        </section>
+        <section id="billing">
+          <h2>Billing</h2>
+          <p>There are no charges for the current early access plan.</p>
+        </section>
+      </div>
     </main>
   );
 }
