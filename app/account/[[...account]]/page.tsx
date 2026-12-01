@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function AccountPage() {
   return (
     <main className="auth-page account-page">
-      <Link className="auth-wordmark" href="/dashboard" aria-label="Back to Zappa dashboard">
+      <Link className="auth-wordmark" href="/dashboard/home" aria-label="Back to Zappa dashboard">
         Zappa<span aria-hidden="true">.</span>
       </Link>
       <p className="auth-eyebrow">ACCOUNT</p>

@@ -128,7 +128,7 @@ export default function Pricing() {
           </div>
           <div className={s.navEnd}>
             <ThemeToggle />
-            <Link className={s.navAction} href="/dashboard">
+            <Link className={s.navAction} href="/dashboard/home">
               Open dashboard
             </Link>
           </div>
@@ -149,7 +149,7 @@ export default function Pricing() {
             about it well before anything changes.
           </p>
           <div className={p.heroActions}>
-            <Link className={`${s.btn} ${s.btnPrimary}`} href="/dashboard">
+            <Link className={`${s.btn} ${s.btnPrimary}`} href="/dashboard/home">
               Open dashboard <span aria-hidden="true">↗</span>
             </Link>
             <a className={`${s.btn} ${s.btnSecondary}`} href={repo}>
@@ -273,7 +273,7 @@ export default function Pricing() {
             See your own data before lunch.
           </h2>
           <div className={p.ctaActions}>
-            <Link className={`${s.btn} ${s.btnPrimary}`} href="/dashboard">
+            <Link className={`${s.btn} ${s.btnPrimary}`} href="/dashboard/home">
               Open dashboard <span aria-hidden="true">↗</span>
             </Link>
             <a className={`${s.btn} ${s.btnGhost}`} href={repo}>
@@ -305,7 +305,7 @@ export default function Pricing() {
                 <Link href="/docs">Documentation</Link>
               </li>
               <li>
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href="/dashboard/home">Dashboard</Link>
               </li>
             </ul>
           </div>

@@ -18,7 +18,7 @@ function ClerkAuthLinks({ mobile = false, onNavigate }: AuthLinkProps) {
     return (
       <div className={s.mobileMenuActions}>
         {isSignedIn ? (
-          <Link className={s.mobileMenuStart} href="/dashboard" onClick={onNavigate}>
+          <Link className={s.mobileMenuStart} href="/dashboard/home" onClick={onNavigate}>
             Dashboard <ArrowUpRight aria-hidden="true" />
           </Link>
         ) : (
@@ -34,7 +34,7 @@ function ClerkAuthLinks({ mobile = false, onNavigate }: AuthLinkProps) {
   }
 
   return isSignedIn ? (
-    <Link className={s.navAction} href="/dashboard">Dashboard</Link>
+    <Link className={s.navAction} href="/dashboard/home">Dashboard</Link>
   ) : (
     <>
       <Link className={s.navQuiet} href="/sign-in">Log in</Link>

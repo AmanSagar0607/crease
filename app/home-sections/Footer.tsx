@@ -22,7 +22,7 @@ export default function Footer() {
               <li><a href="/#how">How it works</a></li>
               <li><Link href="/v0-preview">Live preview</Link></li>
               <li><Link href="/pricing">Pricing</Link></li>
-              <li><Link href="/dashboard">Dashboard</Link></li>
+              <li><Link href="/dashboard/home">Dashboard</Link></li>
             </ul>
           </nav>
           <nav aria-label="Developer links" className={h.footerGroup}>

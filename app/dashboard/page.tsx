@@ -1,5 +1,5 @@
-import DashboardView from './DashboardView';
-import { clerkConfigured } from '@/lib/clerk-config';
+import { redirect } from 'next/navigation';
+
 export default function Dashboard() {
-  return <DashboardView clerkEnabled={clerkConfigured} />;
+  redirect('/dashboard/home');
 }
