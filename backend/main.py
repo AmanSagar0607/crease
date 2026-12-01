@@ -1206,10 +1206,24 @@ def report_window(days, start_date, end_date):
 
 
 @app.get('/api/projects/{project_id}/summary')
-async def summary(project_id: str, days: int = 30, start: date | None = None, end: date | None = None, property: str | None = Query(default=None, max_length=64), value: str | None = Query(default=None, max_length=256), user=Depends(session_user)):
+async def summary(project_id: str, days: int = 30, start: date | None = None, end: date | None = None, property: str | None = Query(default=None, max_length=64), value: str | None = Query(default=None, max_length=256), timezone_name: str = Query(default='UTC', alias='timezone'), user=Depends(session_user)):
     if days not in (7,30,90): raise HTTPException(422, 'Unsupported date range')
     if (property is None) != (value is None): raise HTTPException(422, 'property and value must be provided together')
-    start, end, days = report_window(days, start, end)
+    if timezone_name not in ('UTC', 'Asia/Kolkata'):
+        raise HTTPException(422, 'Unsupported reporting timezone')
+    if timezone_name == 'Asia/Kolkata':
+        if start is None or end is None:
+            raise HTTPException(422, 'Provide both start and end dates for Asia/Kolkata')
+        local_zone = ZoneInfo('Asia/Kolkata')
+        if end < start or (end - start).days >= 90 or end > now().astimezone(local_zone).date():
+            raise HTTPException(422, 'Date range must cover 1 to 90 days and end no later than today')
+        first_day, last_day = start, end
+        days = (end - start).days + 1
+        start = datetime.combine(start, datetime.min.time(), local_zone).astimezone(timezone.utc)
+        end = datetime.combine(end + timedelta(days=1), datetime.min.time(), local_zone).astimezone(timezone.utc)
+    else:
+        start, end, days = report_window(days, start, end)
+        first_day, last_day = start.date(), (end - timedelta(microseconds=1)).date()
     previous_start = start - timedelta(days=days)
     params={'id':project_id,'since':stamp(start),'until':stamp(end)}
     previous_params={'id':project_id,'since':stamp(previous_start),'until':stamp(start)}
@@ -1247,11 +1261,12 @@ async def summary(project_id: str, days: int = 30, start: date | None = None, en
             except (TypeError, ValueError):
                 continue
         last_event_at=db.execute(text('SELECT MAX(occurred_at) FROM events WHERE project_id=:id'), {'id':project_id}).scalar()
-        daily=db.execute(text(f"SELECT substr(occurred_at,1,10) AS day, COUNT(*) AS events, SUM(CASE WHEN name='pageview' THEN 1 ELSE 0 END) AS pageviews, COUNT(DISTINCT visitor_id) AS visitors, COUNT(DISTINCT session_id) AS sessions FROM {source} WHERE project_id=:id AND occurred_at>=:since AND occurred_at<:until GROUP BY substr(occurred_at,1,10) ORDER BY day"), params).mappings()
+        day_expression = "to_char(CAST(occurred_at AS timestamptz) AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD')" if timezone_name == 'Asia/Kolkata' else 'substr(occurred_at,1,10)'
+        daily=db.execute(text(f"SELECT {day_expression} AS day, COUNT(*) AS events, SUM(CASE WHEN name='pageview' THEN 1 ELSE 0 END) AS pageviews, COUNT(DISTINCT visitor_id) AS visitors, COUNT(DISTINCT session_id) AS sessions FROM {source} WHERE project_id=:id AND occurred_at>=:since AND occurred_at<:until GROUP BY {day_expression} ORDER BY day"), params).mappings()
         daily_rows={row['day']:row for row in daily}
         series=[]
-        day=start.date()
-        while day<=(end-timedelta(microseconds=1)).date():
+        day=first_day
+        while day<=last_day:
             row=daily_rows.get(day.isoformat())
             series.append({'date':day.isoformat(),'events':int((row or {}).get('events') or 0),'pageviews':int((row or {}).get('pageviews') or 0),'visitors':int((row or {}).get('visitors') or 0),'sessions':int((row or {}).get('sessions') or 0)})
             day += timedelta(days=1)
