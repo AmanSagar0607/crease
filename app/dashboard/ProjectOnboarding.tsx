@@ -1,5 +1,7 @@
 'use client';
 import { Check, Radio } from 'lucide-react';
+import { CodeBlockCommand, convertNpmCommand } from '@/components/code-block-command';
+import { CodeBlock, CodeBlockContent } from '@/components/ui/code-block';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useEffect, useRef, useState } from 'react';
@@ -87,7 +89,7 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
               <div className={styles.npmTargets} role="group" aria-label="AI coding agent">
                 {([['codex','Codex'],['claude','Claude Code'],['other','Other']] as const).map(([id,label]) => <button key={id} type="button" aria-pressed={agentTarget === id} onClick={() => setAgentTarget(id)}>{label}</button>)}
               </div>
-              <div className={styles.codeWrap}><button type="button" onClick={() => void copy(agentPrompt, `agent-${agentTarget}`)} disabled={!props.writeKey}>{copied === `agent-${agentTarget}` ? 'Copied' : `Copy ${agentNames[agentTarget]} prompt`}</button><pre tabIndex={0}><code>{props.writeKey ? agentPrompt : 'Write key unavailable. Open Installation in the dashboard to generate one.'}</code></pre></div>
+              <div className={styles.codeWrap}><button type="button" onClick={() => void copy(agentPrompt, `agent-${agentTarget}`)} disabled={!props.writeKey}>{copied === `agent-${agentTarget}` ? 'Copied' : `Copy ${agentNames[agentTarget]} prompt`}</button><CodeBlock><CodeBlockContent className="m-0 rounded-none border-0">{props.writeKey ? agentPrompt : 'Write key unavailable. Open Installation in the dashboard to generate one.'}</CodeBlockContent></CodeBlock></div>
               <p className={styles.note}>The prompt asks your agent to inspect the app before choosing an integration, preserve consent handling, and show you the changes. Your project write key is included as public browser configuration.</p>
               {!props.writeKey && <p className={styles.message} role="status">Generate a write key before copying the setup prompt.</p>}
             </div> : method === 'npm' ? <div className={styles.npmGuide}>
@@ -95,10 +97,10 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
                 <div><span className={styles.kicker}>NO EXTRA CONNECTION STEP</span><h3>Install, paste, start tracking.</h3></div>
                 <button className={styles.copyAction} type="button" onClick={() => void copy(npmInstallCommand, 'npm-install')}>{copied === 'npm-install' ? 'Copied' : 'Copy install command'}</button>
               </div>
-              <div className={styles.command}><code>{npmInstallCommand}</code></div>
+              <CodeBlockCommand {...convertNpmCommand(npmInstallCommand)} />
               {npmTarget === 'next' && <section className={styles.envGuide} aria-label="Next.js environment variables">
                 <div className={styles.envGuideHead}><div><strong>1. Add to <code>.env.local</code></strong><span>These values are generated for {props.name}.</span></div><button type="button" onClick={() => void copy(npmEnvSnippet, 'npm-env')} disabled={!props.writeKey}>{copied === 'npm-env' ? 'Copied' : 'Copy env vars'}</button></div>
-                <pre className={styles.envCode} tabIndex={0}><code>{props.writeKey ? npmEnvSnippet : 'Generate a project write key to prepare these values.'}</code></pre>
+                <CodeBlock><CodeBlockContent className="m-0 rounded-none border-0">{props.writeKey ? npmEnvSnippet : 'Generate a project write key to prepare these values.'}</CodeBlockContent></CodeBlock>
                 <p className={styles.note}>For production, add the same values in your hosting provider’s environment settings. These <code>NEXT_PUBLIC_</code> values are public browser config; the write key scopes events to this project and is not a secret.</p>
               </section>}
               <div className={styles.npmTargets} role="group" aria-label="Package setup target">
@@ -106,13 +108,13 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
                 <button type="button" aria-pressed={npmTarget === 'javascript'} onClick={() => setNpmTarget('javascript')}>JavaScript</button>
               </div>
               <p className={styles.instructions}>{npmTarget === 'next' ? '2. Add this component inside your root layout’s <body>. It sends page views automatically.' : 'Add this initialization to your app entry point. Page views and custom events send automatically.'}</p>
-              <div className={styles.codeWrap}><button type="button" onClick={() => void copy(npmSnippet, 'npm-code')} disabled={!props.writeKey}>{copied === 'npm-code' ? 'Copied' : 'Copy setup code'}</button><pre tabIndex={0}><code>{props.writeKey ? npmSnippet : 'Write key unavailable. Open the dashboard Installation page to generate one.'}</code></pre></div>
+              <div className={styles.codeWrap}><button type="button" onClick={() => void copy(npmSnippet, 'npm-code')} disabled={!props.writeKey}>{copied === 'npm-code' ? 'Copied' : 'Copy setup code'}</button><CodeBlock><CodeBlockContent className="m-0 rounded-none border-0">{props.writeKey ? npmSnippet : 'Write key unavailable. Open the dashboard Installation page to generate one.'}</CodeBlockContent></CodeBlock></div>
               <p className={styles.note}>Project ID, write key, and collector URL are filled in for this site. If your site requires analytics consent, only render or initialize this package after consent is granted.</p>
               <p className={styles.docsLink}><a href="/docs">Open full setup guide</a></p>
               {copyError && <p className={styles.message} role="status">{copyError}</p>}
             </div> : <>
             <p className={styles.instructions}>{method === 'script' ? 'Add this code to your site’s shared page template, before the closing head tag.' : method === 'wordpress' ? 'Add this code to your active theme’s shared head using a child theme or a trusted header-insertion plugin.' : 'Add this code to your published theme’s layout file, before the closing head tag.'}</p>
-            <div className={styles.codeWrap}><button type="button" onClick={() => void copy(snippet, 'script')} disabled={!props.writeKey}>{copied === 'script' ? 'Copied' : 'Copy code'}</button><pre tabIndex={0}><code>{props.writeKey ? snippet : 'Write key unavailable in this browser. Open Installation in the dashboard to generate one.'}</code></pre></div>
+            <div className={styles.codeWrap}><button type="button" onClick={() => void copy(snippet, 'script')} disabled={!props.writeKey}>{copied === 'script' ? 'Copied' : 'Copy code'}</button><CodeBlock><CodeBlockContent className="m-0 rounded-none border-0">{props.writeKey ? snippet : 'Write key unavailable in this browser. Open Installation in the dashboard to generate one.'}</CodeBlockContent></CodeBlock></div>
             <p className={styles.note}>After this code has run, dispatch <code>window.dispatchEvent(new Event('Zappa:consent'))</code> when consent is granted. On every later page load, dispatch it again after this listener is registered if your consent manager confirms consent is still valid. The write key is included in your public site code.</p>
             </>}
             {copyError && <p className={styles.message} role="status">{copyError}</p>}
