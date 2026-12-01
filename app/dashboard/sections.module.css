@@ -878,7 +878,7 @@
   position: relative;
   display: grid;
   gap: 10px;
-  margin: 8px 8px 28px;
+  margin: 0 0 24px;
   padding: 12px;
   border: 0;
   background: var(--page);
@@ -956,7 +956,7 @@
   .rangeButton, .refreshIconButton svg, .toolbar :is(button, summary):active { transition: none; animation: none; transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .toolbar, .filterPanel, .moreRangesMenu { background: #1e1c1a; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .toolbar, .filterPanel, .moreRangesMenu { background: var(--card, var(--paper)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   .rangeGroup, .filtersPopover > summary, .filterPanel, .moreRangesMenu { border-color: #a29d91; }
@@ -966,7 +966,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--paper);
+  background: var(--card, var(--paper));
   box-shadow: none;
 }
 .toolbarRow { flex-wrap: wrap; gap: 8px; }
