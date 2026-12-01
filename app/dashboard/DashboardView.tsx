@@ -1490,7 +1490,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
       eventNotice={setupNotice}
       onVerify={() => void checkVerification()}
       onCheckEvents={() => void pollSetup()}
-      onFinish={() => { setOnboarding(false); if (isHome) { setSelected(""); router.push(`/dashboard/projects/${encodeURIComponent(project.id)}`); return; } window.history.replaceState(null, '', `/dashboard/projects/${encodeURIComponent(project.id)}`); }}
+      onFinish={() => { setOnboarding(false); const destination = `/dashboard/home?projectId=${encodeURIComponent(project.id)}#overview`; if (isHome) { window.history.replaceState(null, "", destination); window.dispatchEvent(new PopStateEvent("popstate")); } else router.push(destination); }}
     /> : null;
 
   if (isHome) {
