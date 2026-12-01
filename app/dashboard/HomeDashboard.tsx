@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { now } from 'timezone-date-utils';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { BarChart3, BookOpen, ChevronDown, ChevronRight, FolderOpen, Home, MoreHorizontal, PanelLeft, Plus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -25,7 +25,7 @@ type Props = {
 };
 
 type TrafficPoint = { date: string; visitors: number; events: number };
-type CardTraffic = { series: TrafficPoint[]; metrics: { visitors: number; events: number } };
+type CardTraffic = { series: TrafficPoint[]; metrics: { visitors: number; events: number }; last_event_at?: string | null };
 function ProjectIcon({ project }: { project: Project }) {
   const [failedSource, setFailedSource] = useState<string | null>(null);
   const source = project.favicon_data;
@@ -36,7 +36,18 @@ function ProjectIcon({ project }: { project: Project }) {
   </span>;
 }
 
-function ProjectTraffic({ projectId }: { projectId: string }) {
+function LiveActivityDot({ timestamp }: { timestamp: string | null }) {
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(() => setClock(Date.now()), 15_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const age = timestamp ? clock - new Date(timestamp).getTime() : Infinity;
+  if (age < -5000 || age >= 120_000 || !Number.isFinite(age)) return null;
+  return <span className={h.liveDot} role="img" aria-label="Receiving events. An event arrived in the last two minutes." title="Receiving events · event received in the last 2 minutes" />;
+}
+
+function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivity: (id: string, timestamp: string | null) => void }) {
   const [data, setData] = useState<CardTraffic | null>(null);
   const [error, setError] = useState(false);
   const chartRef = useRef<HTMLDivElement>(null);
@@ -55,8 +66,8 @@ function ProjectTraffic({ projectId }: { projectId: string }) {
         if (!response.ok) throw new Error('Summary unavailable');
         const payload: CardTraffic = await response.json();
         if (!Array.isArray(payload.series) || !payload.metrics) throw new Error('Invalid summary');
-        if (!disposed) { setData(payload); setError(false); }
-      } catch { if (!disposed && !controller.signal.aborted) setError(true); }
+        if (!disposed) { setData(payload); setError(false); onActivity(projectId, payload.last_event_at ?? null); }
+      } catch { if (!disposed && !controller.signal.aborted) { setError(true); onActivity(projectId, null); } }
       finally { if (request === controller) { request = null; if (controller.signal.aborted && !disposed && visible && !document.hidden) void refresh(); } }
     };
     const onVisible = () => { if (!document.hidden) void refresh(); };
@@ -65,7 +76,7 @@ function ProjectTraffic({ projectId }: { projectId: string }) {
     const interval = window.setInterval(refresh, 60_000);
     document.addEventListener('visibilitychange', onVisible);
     return () => { disposed = true; observer?.disconnect(); request?.abort(); window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); };
-  }, [projectId]);
+  }, [projectId, onActivity]);
   const points = data?.series ?? [];
   const max = Math.max(0, ...points.map((point) => point.visitors));
   const description = points.map((point) => `${point.date}: ${point.visitors} visitors`).join(', ');
@@ -97,6 +108,10 @@ function ProjectTraffic({ projectId }: { projectId: string }) {
 }
 
 export default function HomeDashboard({ user, projects, busy, error, saving, name, domain, deleting, deleteTarget, dark, setName, setDomain, onCreate, onRetry, onSignOut, onTheme, onDelete, onConfirmDelete }: Props) {
+  const [activity, setActivity] = useState<Record<string, string | null>>({});
+  const onActivity = useCallback((id: string, timestamp: string | null) => {
+    setActivity((current) => current[id] === timestamp ? current : { ...current, [id]: timestamp });
+  }, []);
   const [drawer, setDrawer] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
@@ -191,7 +206,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
               <section className={h.stepSection}><button className={h.stepButton} type="button" disabled={!current} aria-expanded={Boolean(current && step === 3)} aria-controls="verify-tracking" onClick={() => setStep(step === 3 ? 0 : 3)}><span className={h.stepNumber}>3</span><strong>Verify tracking</strong><ChevronDown /></button><div id="verify-tracking" hidden={!current || step !== 3} className={h.stepBody}><p>{current?.last_event_at ? 'Receiving events' : 'Waiting for the first event…'}</p>{current && <Link href={`${projectUrl(current)}?onboarding=1`}>Open setup guide →</Link>}</div></section>
               <div className={h.setupFooter}><Link href="/dashboard/home">Skip setup</Link><p>Zappa is built in the open. Follow along on <a href="https://github.com/AmanSagar0607/Zappa">GitHub</a>.</p></div>
             </div>}
-            {projects.length > 0 && !addOpen && <aside className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>Projects <span>{projects.length}</span></h2><button type="button" onClick={openCreate}>+ New</button></div><div className={h.cards}>{projects.map((item) => { const live = Boolean(item.last_event_at) && Date.now() - new Date(item.last_event_at!).getTime() < 7 * 864e5; return <div className={h.cardWrap} key={item.id}><a className={h.card} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(item); }} aria-label={`Open ${item.name}`} aria-describedby={`project-traffic-${item.id} project-status-${item.id}`}><div className={h.cardHead}><ProjectIcon project={item} /><span className={h.cardName}><strong>{item.name}</strong><small>{item.domain} {item.verified === true && <VerifiedBadge />}</small></span><ChevronRight /></div><ProjectTraffic projectId={item.id} /><div className={h.cardFoot}><span id={`project-status-${item.id}`} className={h.statusPill} data-status={item.verified === false ? 'attention' : live ? 'active' : 'quiet'}>{item.verified === false ? 'Verification required' : live ? 'Recent activity' : 'No recent events'}</span><span>{item.retention_days}d retention</span></div></a><DropdownMenu><DropdownMenuTrigger asChild><button className={h.cardMenu} aria-label={`More options for ${item.name}`}><MoreHorizontal /></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => openProject(item)}>Open dashboard</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "settings")}>Project settings</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "events")}>Recent activity</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(item)}>Delete project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>; })}</div></aside>}
+            {projects.length > 0 && !addOpen && <aside className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>Projects <span>{projects.length}</span></h2><button type="button" onClick={openCreate}>+ New</button></div><div className={h.cards}>{projects.map((item) => { const live = Boolean(item.last_event_at) && Date.now() - new Date(item.last_event_at!).getTime() < 7 * 864e5; return <div className={h.cardWrap} key={item.id}><a className={h.card} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(item); }} aria-label={`Open ${item.name}`} aria-describedby={`project-traffic-${item.id} project-status-${item.id}`}><div className={h.cardHead}><ProjectIcon project={item} /><span className={h.cardName}><strong>{item.name}</strong><small>{item.domain} {item.verified === true && <VerifiedBadge />}<LiveActivityDot timestamp={activity[item.id] ?? null} /></small></span><ChevronRight /></div><ProjectTraffic projectId={item.id} onActivity={onActivity} /><div className={h.cardFoot}><span id={`project-status-${item.id}`} className={h.statusPill} data-status={item.verified === false ? 'attention' : live ? 'active' : 'quiet'}>{item.verified === false ? 'Verification required' : live ? 'Recent activity' : 'No recent events'}</span><span>{item.retention_days}d retention</span></div></a><DropdownMenu><DropdownMenuTrigger asChild><button className={h.cardMenu} aria-label={`More options for ${item.name}`}><MoreHorizontal /></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => openProject(item)}>Open dashboard</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "settings")}>Project settings</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "events")}>Recent activity</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(item)}>Delete project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>; })}</div></aside>}
           </div>}
         </main>
       </div>

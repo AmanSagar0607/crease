@@ -218,4 +218,28 @@
 .projectMetric span { margin-top: 4px; color: var(--muted); font-size: 11px; }
 .projectTooltip { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 5px 18px #00000012; font-size: 12px; }
 .projectTooltip span { color: var(--muted); }
+.cardName small { display: flex; align-items: center; gap: 5px; }
+.liveDot {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: #15803d;
+}
+.liveDot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid #15803d;
+  border-radius: 50%;
+  animation: live-event-pulse 2s ease-out infinite;
+}
+@keyframes live-event-pulse {
+  from { transform: scale(.6); opacity: .6; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .liveDot::after { animation: none; opacity: 0; } }
 @media (max-width: 560px) { .projectArea { height: 96px; } }
