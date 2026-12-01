@@ -9,7 +9,7 @@ class FaviconTests(unittest.TestCase):
     def test_declared_icon_precedes_default(self):
         icon = b'\x00\x00\x01\x00icon'
         with patch('favicons.read_public_url', side_effect=[
-            ('https://www.example.com/', b'<link rel="shortcut icon" href="/current.ico?v=2">'),
+            ('https://www.example.com/', b'<link rel="icon" href="/favicon.ico"><link rel="shortcut icon" href="/current.ico?v=2">'),
             ('https://www.example.com/current.ico?v=2', icon),
         ]) as fetch:
             self.assertEqual(discover_favicon('example.com'), image_data(icon))
@@ -21,6 +21,15 @@ class FaviconTests(unittest.TestCase):
         self.assertEqual(parser.base, '/assets/')
         self.assertEqual(parser.icons, ['new.svg'])
         self.assertEqual(parser.touch_icons, ['touch.png'])
+
+    def test_touch_icon_precedes_framework_default(self):
+        icon = b'RIFF0000WEBPicon'
+        with patch('favicons.read_public_url', side_effect=[
+            ('https://example.com/', b'<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/brand.webp">'),
+            ('https://example.com/brand.webp', icon),
+        ]) as fetch:
+            self.assertEqual(discover_favicon('example.com'), image_data(icon))
+            self.assertEqual(fetch.call_args.args[0], 'https://example.com/brand.webp')
 
     def test_fallback_when_html_unavailable(self):
         icon = b'\x89PNG\r\n\x1a\nicon'

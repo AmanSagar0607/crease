@@ -15,6 +15,7 @@ class IconLinks(HTMLParser):
         super().__init__()
         self.base = None
         self.icons = []
+        self.shortcut_icons = []
         self.touch_icons = []
 
     def handle_starttag(self, tag, attrs):
@@ -24,7 +25,9 @@ class IconLinks(HTMLParser):
         if tag != 'link' or not attrs.get('href'):
             return
         rel = attrs.get('rel', '').lower().split()
-        if 'icon' in rel:
+        if 'icon' in rel and 'shortcut' in rel:
+            self.shortcut_icons.append(attrs['href'])
+        elif 'icon' in rel:
             self.icons.append(attrs['href'])
         elif 'apple-touch-icon' in rel:
             self.touch_icons.append(attrs['href'])
@@ -114,7 +117,8 @@ def discover_favicon(domain):
         parser = IconLinks()
         parser.feed(html.decode('utf-8', errors='replace'))
         base = urljoin(page_url, parser.base or page_url)
-        candidates = [urljoin(base, href) for href in parser.icons + parser.touch_icons]
+        # Prefer explicitly branded touch/shortcut icons over framework defaults.
+        candidates = [urljoin(base, href) for href in parser.touch_icons + parser.shortcut_icons + parser.icons]
         origin = urljoin(page_url, '/')
     except (OSError, ValueError, http.client.HTTPException):
         pass
