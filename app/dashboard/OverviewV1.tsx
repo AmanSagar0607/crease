@@ -4,6 +4,7 @@ import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { Info } from 'lucide-react';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
@@ -221,7 +222,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   <span title={metric.description}>
                     {metric.label}{' '}
                     <span className={s.info} aria-label={metric.description}>
-                      ⓘ
+                      <Info size={13} aria-hidden="true" />
                     </span>
                   </span>
                   {metric.key === 'conversion_rate' && !conversionEvent ? (
@@ -239,10 +240,11 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                         current={report.metrics[metric.key]}
                         previous={report.previous[metric.key]}
                         values={metric.key === 'visitors' || metric.key === 'sessions'
-                          ? report.series.map((point) => point[metric.key as 'visitors' | 'sessions'])
+                          ? report.series.map((point) => ({ date: point.date, value: point[metric.key as 'visitors' | 'sessions'] }))
                           : undefined}
                       />
-                      {metric.key === 'visitors' && <small className={s.audienceNote}>{`${display(report.metrics.new_visitors)} new � ${display(report.metrics.returning_visitors)} returning`}</small>}
+                      {metric.key === 'visitors' && <small className={s.audienceNote}><span>{display(report.metrics.new_visitors)} new</span><span aria-hidden="true">&middot;</span><span>{display(report.metrics.returning_visitors)} returning</span></small>}
+
                     </>
                   )}
                 </div>

@@ -853,3 +853,8 @@
   .overview > .kpis, .overview > .kpisWithConversion { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .overview .kpis .kpi:nth-child(n) { padding: 16px; min-height: 176px; }
 }
+.overview .kpis .kpi:nth-child(n) { min-height: 174px; padding: 16px 18px; }
+.overview > .kpis .kpi:nth-child(n) > strong { margin: 8px 0 0; font-family: var(--font, inherit); font-size: 30px; line-height: 1.15; font-weight: 600; }
+.overview .kpi > span:first-child { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.overview .kpi .info { display: inline-flex; align-items: center; }
+.overview .kpi .audienceNote { display: flex; align-items: center; gap: 6px; padding-top: 6px; font-size: 11px; }
