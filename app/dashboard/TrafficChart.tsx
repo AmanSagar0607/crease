@@ -3,7 +3,7 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/u
 
 
 import { useId } from 'react';
-import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
+import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import type { SeriesPoint } from './reporting';
 import styles from './traffic-chart.module.css';
@@ -33,6 +33,7 @@ export default function TrafficChart({
 }: TrafficChartProps) {
   const gradientId = `traffic-visitors-${useId().replace(/:/g, '')}`;
   const hasTraffic = data.some((point) => point.visitors || point.sessions || point.previous_visitors || point.previous_sessions);
+  const singleDay = data.length === 1;
   const shouldAnimate = animate && animationActive && !reducedMotion;
 
   if (!hasTraffic) {
@@ -46,7 +47,7 @@ export default function TrafficChart({
         <span className={styles.sessions}><i aria-hidden="true" />Sessions</span>
         <span className={styles.previous}><i aria-hidden="true" />Previous period</span>
       </div>
-      {sparse && <p className={styles.sparseNote}>Activity is sparse in this period; markers show observed days.</p>}
+      {sparse && !singleDay && <p className={styles.sparseNote}>Activity is sparse in this period; markers show observed days.</p>}
       <div className={styles.plot}>
         <ChartContainer
           config={chartConfig}
@@ -95,6 +96,9 @@ export default function TrafficChart({
               reverseDirection={{ x: true }}
               content={<ChartTooltipContent indicator="dot" labelFormatter={(label) => String(label)} />}
             />
+            {singleDay ? (
+              <Bar dataKey="sessions" name="Sessions" fill="var(--color-sessions)" fillOpacity={0.6} maxBarSize={44} radius={[5, 5, 0, 0]} isAnimationActive={false} />
+            ) : (
             <Area
               type="monotone"
               dataKey="sessions"
@@ -108,6 +112,7 @@ export default function TrafficChart({
               animationDuration={900}
               animationEasing="ease-out"
             />
+            )}
             <Line
               type="monotone"
               dataKey="previous_sessions"
@@ -136,6 +141,9 @@ export default function TrafficChart({
               animationDuration={820}
               animationEasing="ease-out"
             />
+            {singleDay ? (
+              <Bar dataKey="visitors" name="Visitors" fill="var(--color-visitors)" fillOpacity={0.65} maxBarSize={44} radius={[5, 5, 0, 0]} isAnimationActive={false} />
+            ) : (
             <Area
               type="monotone"
               dataKey="visitors"
@@ -150,6 +158,7 @@ export default function TrafficChart({
               animationDuration={1050}
               animationEasing="ease-out"
             />
+            )}
           </ComposedChart>
         </ChartContainer>
       </div>

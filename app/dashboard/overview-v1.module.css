@@ -858,3 +858,6 @@
 .overview .kpi > span:first-child { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .overview .kpi .info { display: inline-flex; align-items: center; }
 .overview .kpi .audienceNote { display: flex; align-items: center; gap: 6px; padding-top: 6px; font-size: 11px; }
+.overview > .kpis .kpi:nth-child(n) { justify-content: flex-start; align-items: stretch; gap: 0; }
+.overview > .kpis .kpi:nth-child(n) > strong { flex: none; align-self: auto; padding: 0; }
+.overview > .kpis .kpi:nth-child(n) > span:first-child { margin: 0; min-height: 20px; }
