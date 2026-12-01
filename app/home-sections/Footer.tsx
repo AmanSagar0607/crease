@@ -2,6 +2,7 @@ import Link from 'next/link';
 import ZappaWordmark from '../zappa-wordmark';
 import h from '../home.module.css';
 import ThemeToggle from '../theme-toggle';
+import FooterWordmark from './FooterWordmark';
 
 const repo = 'https://github.com/AmanSagar0607/Zappa';
 
@@ -59,7 +60,7 @@ export default function Footer() {
           <div><span>© 2026 Zappa</span><a href={`${repo}/blob/main/LICENSE`}>Apache-2.0</a><span>Cookie-free</span></div>
           <ThemeToggle />
         </div>
-        <div className={h.footerWordmark} aria-hidden="true">zappa</div>
+        <FooterWordmark />
       </div>
     </footer>
   );

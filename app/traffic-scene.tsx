@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type PointerEvent } from 'react';
+import { useState } from 'react';
 import { createSampleReport } from './v0-preview/sample-report';
 import s from './home.module.css';
 
@@ -13,24 +13,13 @@ export default function TrafficScene() {
   const values = report.series.map((point) => point[metric]);
   const peak = Math.max(...values);
 
-  function tilt(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse') return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    event.currentTarget.style.setProperty('--tilt-x', `${-y * 12}deg`);
-    event.currentTarget.style.setProperty('--tilt-y', `${x * 16}deg`);
-  }
 
   return (
-    <div className={s.scene} onPointerMove={tilt} onPointerLeave={(event) => {
-      event.currentTarget.style.removeProperty('--tilt-x');
-      event.currentTarget.style.removeProperty('--tilt-y');
-    }}>
+    <div className={s.scene}>
       <div className={s.terminal}>
         <div className={s.sceneTop}><span>Traffic overview</span><span>Sample data</span></div>
-        <div className={s.sceneControls} role="group" aria-label="Traffic metric">
-          {metrics.map((item) => <button key={item} type="button" aria-pressed={metric === item} onClick={() => setMetric(item)}>{item}</button>)}
+        <div className={s.sceneControls} role="radiogroup" aria-label="Traffic metric" onKeyDown={(event) => { if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return; event.preventDefault(); const next = metric === 'visitors' ? 'sessions' : 'visitors'; setMetric(next); event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next === 'visitors' ? 0 : 1]?.focus(); }}>
+          {metrics.map((item) => <button key={item} type="button" role="radio" aria-checked={metric === item} tabIndex={metric === item ? 0 : -1} onClick={() => setMetric(item)}>{item}</button>)}
         </div>
         <p className={s.readout} aria-live="polite"><strong>{values[selected]}</strong> {metric} · Day {selected + 1}</p>
         <div className={s.chart} role="group" aria-label="Daily sample traffic">
@@ -41,6 +30,7 @@ export default function TrafficScene() {
             </button>
           ))}
         </div>
+        <table className={s.srOnly}><caption>Daily sample traffic</caption><thead><tr><th>Day</th><th>Visitors</th><th>Sessions</th></tr></thead><tbody>{report.series.map((point, index) => <tr key={point.date}><th>{index + 1}</th><td>{point.visitors}</td><td>{point.sessions}</td></tr>)}</tbody></table>
       </div>
     </div>
   );

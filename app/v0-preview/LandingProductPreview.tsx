@@ -1,88 +1,50 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import OverviewV1 from '../dashboard/OverviewV1';
+import { useState, type KeyboardEvent } from 'react';
+import TrafficChart from '../dashboard/TrafficChart';
 import { createSampleReport } from './sample-report';
-import s from './landing-preview.module.css';
+import h from '../home.module.css';
 
-const VISITED_KEY = 'zappa:landing-dashboard-preview-seen:v1';
+const report = createSampleReport();
+const tabs = [
+  { id: 'overview', label: 'Overview', description: 'See visitors, sessions, page views, and conversions at a glance.' },
+  { id: 'acquisition', label: 'Acquisition', description: 'See where visitors find you.' },
+  { id: 'campaigns', label: 'Campaigns', description: 'Explore observed campaign traffic.' },
+  { id: 'pages', label: 'Landing pages', description: 'See the first pages people visit.' },
+  { id: 'events', label: 'Events', description: 'Review the latest activity.' },
+] as const;
+type Tab = typeof tabs[number]['id'];
 
 export default function LandingProductPreview() {
-  const report = useMemo(() => createSampleReport(), []);
-  const previewRef = useRef<HTMLElement>(null);
-  const [animateEntrance, setAnimateEntrance] = useState(false);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    try {
-      if (window.localStorage.getItem(VISITED_KEY)) return;
-    } catch {
-      // Storage can be disabled; the animation still runs for this page view.
-    }
-
-    const element = previewRef.current;
-    if (!element) return;
-
-    let started = false;
-    const start = () => {
-      if (started) return;
-      started = true;
-      setAnimateEntrance(true);
-      try {
-        window.localStorage.setItem(VISITED_KEY, '1');
-      } catch {
-        // Keep the entrance animation available for this page view.
-      }
-    };
-
-    if (!('IntersectionObserver' in window)) {
-      start();
-      return;
-    }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        start();
-        observer.disconnect();
-      }
-    }, { threshold: 0.12 });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
+  const [active, setActive] = useState<Tab>('overview');
+  const [search, setSearch] = useState('');
+  const onKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    const current = tabs.findIndex((tab) => tab.id === active);
+    const next = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    setActive(tabs[next].id);
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  };
   return (
-    <section ref={previewRef} className={`${s.preview}${animateEntrance ? ` ${s.isEntering}` : ''}`} aria-label="Zappa dashboard preview">
-      <div className={s.chrome}>
-        <div className={s.windowControls} aria-hidden="true"><i /><i /><i /></div>
-        <span className={s.address}>sample-site.example / overview</span>
-        <span className={s.sampleBadge}>SAMPLE DATA</span>
+    <div className={h.previewBlock}>
+      <div className={h.previewTabs} role="tablist" aria-label="Sample dashboard sections" onKeyDown={onKeys}>
+        {tabs.map((tab) => <button key={tab.id} id={`sample-tab-${tab.id}`} type="button" role="tab" aria-selected={active === tab.id} aria-controls="sample-panel" tabIndex={active === tab.id ? 0 : -1} onClick={() => setActive(tab.id)}><strong>{tab.label}</strong><span>{tab.description}</span></button>)}
       </div>
-      <div
-        className={s.viewport}
-        role="region"
-        aria-label="Sample analytics dashboard"
-      >
-        <div className={s.report}>
-          <OverviewV1
-            report={report}
-            loading={false}
-            error=""
-            onRetry={() => undefined}
-            model="last_non_direct"
-            conversionEvent="signup"
-            filtered={false}
-            previewMotion={animateEntrance}
-            onNavigate={() => window.location.assign('/v0-preview')}
-          />
+      <div className={h.previewStage}>
+        <div className={h.previewWindow}>
+          <div className={h.previewChrome}><span aria-hidden="true">● ● ●</span><span>sample-site.example / {active}</span><span>Sample data</span></div>
+          <div id="sample-panel" className={h.previewContent} role="tabpanel" aria-labelledby={`sample-tab-${active}`} tabIndex={0} key={active}>
+            {active === 'overview' && <><div className={h.previewMetrics}>{[['Unique visitors', '1,284'], ['Sessions', '1,742'], ['Page views', '3,906'], ['Conversion rate', '4.9%']].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><p>Converted visitors: <strong>63</strong></p><h3>Visitors &amp; sessions</h3><p>Daily activity compared with the preceding period.</p><TrafficChart data={report.series} /><p>AI traffic: 0 visitors · 0 sessions · 0 page views</p><p>Revenue: Not active yet</p></>}
+            {active === 'acquisition' && <><h3>Where visitors find you</h3><label className={h.previewSearch}>Search sources<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Source, medium or campaign" /></label><table><thead><tr><th>Source</th><th>Visitors</th><th>Sessions</th></tr></thead><tbody>{report.acquisition.filter((row) => row.source.toLowerCase().includes(search.toLowerCase())).map((row) => <tr key={row.source}><td>{row.source}</td><td>{row.visitors}</td><td>{row.sessions}</td></tr>)}</tbody></table></>}
+            {active === 'campaigns' && <><h3>Campaign performance</h3><table><thead><tr><th>Campaign</th><th>Source</th><th>Visitors</th></tr></thead><tbody>{report.campaigns.map((row) => <tr key={row.campaign}><td>{row.campaign}</td><td>{row.source}</td><td>{row.visitors}</td></tr>)}</tbody></table></>}
+            {active === 'pages' && <><h3>First pages visited</h3><table><thead><tr><th>Page</th><th>Visitors</th><th>Sessions</th></tr></thead><tbody>{report.landing_pages.map((row) => <tr key={row.path}><td>{row.path}</td><td>{row.visitors}</td><td>{row.sessions}</td></tr>)}</tbody></table></>}
+            {active === 'events' && <><h3>Latest events</h3><table><thead><tr><th>Event</th><th>Page</th><th>Time</th></tr></thead><tbody>{report.recent_activity.map((row, index) => <tr key={`${row.name}-${index}`}><td>{row.name}</td><td>{row.path}</td><td>{row.occurred_at.slice(0, 16).replace('T', ' ')} UTC</td></tr>)}</tbody></table></>}
+          </div>
         </div>
       </div>
-      <div className={s.previewFoot}>
-        <p>Illustrative sample data only. No customer analytics are shown.</p>
-        <Link href="/v0-preview">Open dashboard preview <ArrowUpRight aria-hidden="true" /></Link>
-      </div>
-    </section>
+      <div className={h.previewFooter}><p>Illustrative sample data only. No customer analytics are shown.</p><Link href="/v0-preview">Open dashboard preview ↗</Link></div>
+    </div>
   );
 }

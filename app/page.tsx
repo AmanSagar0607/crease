@@ -45,7 +45,7 @@ export default function Home() {
 
         <GridSpacer cols={3} height={170} />
         <Faq />
-        <GridSpacer cols={3} height={170} />
+        <GridSpacer cols={3} height={170} close />
 
         <FinalCTA />
       </main>

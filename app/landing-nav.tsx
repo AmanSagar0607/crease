@@ -104,7 +104,7 @@ export default function LandingNav({ authEnabled }: { authEnabled: boolean }) {
           <a href="https://github.com/AmanSagar0607/Zappa" target="_blank" rel="noreferrer">GitHub <ArrowUpRight aria-hidden="true" /></a>
         </div>
         <div className={s.navEnd}>
-          <span className={s.navTheme}><ThemeToggle /></span>
+          <span className={s.navTheme}><ThemeToggle iconOnly /></span>
           <AuthLinks enabled={authEnabled} />
           <button
             ref={toggleRef}
