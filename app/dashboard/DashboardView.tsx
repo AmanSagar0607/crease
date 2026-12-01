@@ -994,6 +994,15 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
   useEffect(() => {
     const syncWorkspaceView = () => {
       if (projectId) return;
+      if (isHome) {
+        const match = window.location.pathname.match(/^\/dashboard\/projects\/([^/]+)$/);
+        const setupId = match?.[1];
+        const resumingSetup = Boolean(setupId && new URLSearchParams(window.location.search).get("onboarding") === "1" && projects.some((item) => item.id === setupId));
+        setOnboarding(resumingSetup);
+        setSelected(resumingSetup ? setupId! : "");
+        setShowProjects(true);
+        return;
+      }
       const viewingProjects = isHome || new URLSearchParams(window.location.search).get('view') === 'projects';
       setShowProjects(viewingProjects);
       if (viewingProjects) setSelected('');
@@ -1339,7 +1348,9 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
       setWriteKey(created.write_key ?? '');
       setKeyNotice(created.write_key ? 'Write key created. Copy the installation code now; it is also stored in this browser.' : '');
       setOnboarding(true);
-      if (!isHome) router.push(`/dashboard/projects/${encodeURIComponent(created.id)}?onboarding=1`);
+      const setupUrl = `/dashboard/projects/${encodeURIComponent(created.id)}?onboarding=1`;
+      if (isHome) window.history.pushState(null, '', setupUrl);
+      else router.push(setupUrl);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create the project.');
     } finally {
@@ -1483,7 +1494,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     /> : null;
 
   if (isHome) {
-    return <HomeDashboard setup={setup} onExitSetup={() => { if (onboarding) { setOnboarding(false); setSelected(""); } }} user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
+    return <HomeDashboard setup={setup} onExitSetup={() => { if (onboarding) { setOnboarding(false); setSelected(""); window.history.replaceState(null, "", "/dashboard/home"); } }} user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
   }
   if (setup) return setup;
 
