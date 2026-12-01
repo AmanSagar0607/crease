@@ -41,6 +41,7 @@ from payment_adapters import StripeAdapter
 import overview_reporting
 import ai_traffic
 import ai_traffic_reporting
+from favicons import fetch_project_favicon
 from cryptography.fernet import Fernet, InvalidToken
 
 load_dotenv(Path(__file__).with_name('.env'))
@@ -700,7 +701,7 @@ async def projects(user=Depends(session_user)):
             (SELECT MAX(e.occurred_at) FROM events e WHERE e.project_id=p.id) AS last_event_at
             FROM projects p WHERE p.user_id=:user ORDER BY p.name'''), {'user':user['id'], 'since':since}).mappings()
         result = [dict(r) for r in rows]
-    stale = [row for row in result if row['favicon_checked_at'] is None or row['favicon_checked_at'] < now() - timedelta(days=7)]
+    stale = [row for row in result if row['favicon_checked_at'] is None or row['favicon_checked_at'] < now() - timedelta(hours=24)]
     semaphore = asyncio.Semaphore(4)
     async def refresh_icon(row):
         async with semaphore:
@@ -714,26 +715,6 @@ async def projects(user=Depends(session_user)):
         row.pop('favicon_checked_at', None)
     return result
 
-
-async def fetch_project_favicon(domain):
-    """Use a fixed public endpoint so project domains cannot target internal services."""
-    if domain in ('amansagar.in', 'www.amansagar.in'):
-        return 'https://www.amansagar.in/aman-favicon.ico'
-    try:
-        async with httpx.AsyncClient(timeout=3, follow_redirects=False) as client:
-            async with client.stream('GET', 'https://t2.gstatic.com/faviconV2', params={'client':'SOCIAL', 'type':'FAVICON', 'fallback_opts':'TYPE,SIZE,URL', 'size':64, 'url':'https://' + domain}) as response:
-                if response.status_code != 200:
-                    return None
-                content = bytearray()
-                async for chunk in response.aiter_bytes():
-                    content.extend(chunk)
-                    if len(content) > 65536:
-                        return None
-                if not content.startswith(b'\x89PNG\r\n\x1a\n'):
-                    return None
-                return 'data:image/png;base64,' + base64.b64encode(content).decode('ascii')
-    except httpx.HTTPError:
-        return None
 
 @app.post('/api/projects', status_code=201)
 async def create_project(data: ProjectInput, user=Depends(session_user)):
