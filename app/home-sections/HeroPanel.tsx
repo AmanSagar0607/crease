@@ -4,11 +4,16 @@ import TrafficScene from '../traffic-scene';
 
 export default function HeroPanel() {
   return (
-    <section className={h.band} aria-label="Tracker demonstration">
+    <section className={`${h.band} ${h.trackerSection}`} aria-labelledby="tracker-heading">
+      <div className={h.trackerIntro}>
+        <p className={h.trackerEyebrow}>Simple web analytics</p>
+        <h2 id="tracker-heading">Understand the traffic behind your work.</h2>
+        <p>See where visitors come from and what they do, with a tracker you can inspect and control.</p>
+      </div>
       <div className={h.showcase}>
         <div>
           <p className={h.label}>Interactive preview</p>
-          <h2>Follow the traffic.</h2>
+          <h3>Follow the traffic.</h3>
           <p>Switch metrics or pick a day to explore a week of sample traffic.</p>
           <TrackerCommands />
         </div>
