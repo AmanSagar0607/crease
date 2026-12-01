@@ -4886,3 +4886,17 @@
 .embeddedDashboard.dashboard .main { padding: 24px clamp(16px, 2vw, 24px) 48px; }
 .embeddedDashboard.dashboard .tabPanel { min-width: 0; width: 100%; }
 @media (max-width: 767px) { .embeddedDashboard.dashboard .main { padding: 16px 14px 32px; } }
+
+/* Align the embedded reports with the workspace card grid. */
+.embeddedDashboard.dashboard .main {
+  width: min(100%, 1240px);
+  margin-inline: auto;
+  padding: 32px;
+}
+.embeddedDashboard .overviewAudience { gap: 16px; align-items: start; }
+.embeddedDashboard .breakdownCard { padding: 20px; border-radius: 14px; background: var(--paper); }
+.embeddedDashboard [data-slot='empty'] { border: 1px dashed color-mix(in srgb, var(--line) 65%, transparent); }
+@media (max-width: 767px) {
+  .embeddedDashboard.dashboard .main { padding: 20px 16px 32px; }
+  .embeddedDashboard .overviewAudience { grid-template-columns: minmax(0, 1fr); }
+}

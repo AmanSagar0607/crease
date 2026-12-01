@@ -961,3 +961,12 @@
 @media (prefers-contrast: more) {
   .rangeGroup, .filtersPopover > summary, .filterPanel, .moreRangesMenu { border-color: #a29d91; }
 }
+
+.toolbar {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: none;
+}
+.toolbarRow { flex-wrap: wrap; gap: 8px; }

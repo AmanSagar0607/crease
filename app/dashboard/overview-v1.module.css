@@ -802,3 +802,30 @@
 @media (max-width: 760px) {
   .overview .insightsBento { grid-template-columns: minmax(0, 1fr); }
 }
+
+.overview { font-size: 14px; }
+.overview .panel, .overview .chart { padding: 20px; border-radius: 14px; background: var(--paper); }
+.overview .sectionHead { margin-bottom: 16px; gap: 12px; }
+.overview .sectionHead h3 { margin: 4px 0; font-size: 17px; line-height: 1.35; }
+.overview .sectionHead p { font-size: 13px; line-height: 1.5; }
+.overview .eyebrow { font-size: 10px; letter-spacing: .08em; }
+.overview .kpi { padding: 20px; min-height: 132px; }
+.overview .kpi strong { font-size: 32px; line-height: 1.2; }
+.overview .insightsBento { gap: 16px; align-items: start; }
+.overview .insightsBento > .panel { grid-column: auto; min-width: 0; }
+.overview .insightRows { min-height: 0; gap: 8px; }
+.overview .insightBarRow { min-height: 48px; padding: 10px 12px; background: var(--soft); }
+.overview .insightBar { background: transparent; }
+.overview .insightBar i { background: color-mix(in srgb, var(--accent-line) 12%, transparent); border-right: 0; }
+.overview .insightEmpty { min-height: 112px; padding: 16px; }
+.overview [data-slot='empty'] { border: 1px dashed color-mix(in srgb, var(--line) 65%, transparent); }
+.overview .aiPreviewChart { margin-top: 16px; }
+.overview .activity li { gap: 12px; }
+.overview .activity time { font-size: 12px; white-space: nowrap; }
+@media (max-width: 900px) {
+  .overview .insightsBento { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .overview .panel, .overview .chart, .overview .kpi { padding: 16px; }
+  .overview .activity li { flex-wrap: wrap; }
+}
