@@ -157,3 +157,23 @@
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Project home keeps a consistent two-column card grid, including a single project. */
+.columns.withProjects .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card { height: 100%; padding: 20px; background: var(--paper); }
+.cardHead { gap: 12px; padding-bottom: 16px; }
+.cardMark { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft2); }
+.cardName strong { font-size: 15px; line-height: 1.35; }
+.cardName small { margin-top: 4px; font-size: 12px; }
+.cardMenu { top: 14px; right: 12px; }
+.trafficChart { margin-top: 16px; }
+.trafficHead { align-items: baseline; }
+.trafficHead > span:first-child { font-size: 13px; }
+.dotChart { height: 100px; fill: #d64b27; }
+.chartTotal { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cardFoot { align-items: center; margin-top: 16px; }
+.statusPill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft2); color: var(--ink); font-size: 11px; line-height: 1.3; }
+.statusPill::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--muted); }
+.statusPill[data-status='active']::before { background: #ce4b2d; }
+.statusPill[data-status='attention']::before { background: #bc7a22; }
+@media (max-width: 700px) { .columns.withProjects .cards { grid-template-columns: minmax(0, 1fr); } }

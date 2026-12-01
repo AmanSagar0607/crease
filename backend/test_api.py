@@ -80,6 +80,26 @@ class ApiTest(unittest.TestCase):
         headers = {'origin':'https://example.com','x-Zappa-key':write_key,'x-zappa-geo-timestamp':timestamp,'x-zappa-geo-nonce':nonce,'x-zappa-geo-envelope':envelope,'x-zappa-geo-signature':signature}
         return body, headers
 
+    def test_summary_ist_calendar_boundaries_and_utc_default(self):
+        self.client.cookies.set('__session', 'token')
+        project = self.client.post('/api/projects', json={'name':'Time zone test','domain':'example.com'}, headers={'origin':main.FRONTEND_URL}).json()
+        with main.engine.begin() as db:
+            for event_id, at, visitor in [('before', '2026-11-30T18:29:00+00:00', 'before'), ('start', '2026-11-30T18:30:00+00:00', 'shared'), ('end', '2026-12-01T18:29:00+00:00', 'shared'), ('after', '2026-12-01T18:30:00+00:00', 'after')]:
+                db.execute(text('INSERT INTO events (project_id,id,name,occurred_at,path,visitor_id,session_id,properties) VALUES (:project,:id,:name,:at,:path,:visitor,:session,:properties)'), {'project':project['id'], 'id':event_id, 'name':'pageview', 'at':at, 'path':'/', 'visitor':visitor, 'session':None, 'properties':'{}'})
+        with patch.object(main, 'now', return_value=datetime(2026, 12, 2, tzinfo=timezone.utc)):
+            ist = self.client.get(f"/api/projects/{project['id']}/summary?days=7&start=2026-12-01&end=2026-12-01&timezone=Asia%2FKolkata")
+            utc = self.client.get(f"/api/projects/{project['id']}/summary?days=7&start=2026-12-01&end=2026-12-01")
+            invalid = self.client.get(f"/api/projects/{project['id']}/summary?days=7&start=2026-12-01&end=2026-12-01&timezone=America%2FNew_York")
+        self.assertEqual(ist.status_code, 200, ist.text)
+        self.assertEqual(ist.json()['series'][0]['date'], '2026-12-01')
+        self.assertEqual(ist.json()['series'][0]['events'], 2)
+        self.assertEqual(ist.json()['series'][0]['visitors'], 1)
+        self.assertEqual(ist.json()['previous']['events'], 1)
+        self.assertEqual(utc.status_code, 200, utc.text)
+        self.assertEqual(utc.json()['series'][0]['events'], 2)
+        self.assertEqual(utc.json()['series'][0]['visitors'], 2)
+        self.assertEqual(invalid.status_code, 422)
+
     def test_ai_crawler_key_rotation_and_ingestion_are_deduplicated_and_tenant_scoped(self):
         self.client.cookies.set('__session', 'token')
         project = self.client.post('/api/projects', json={'name':'Crawler site','domain':'example.com'}, headers={'origin':main.FRONTEND_URL}).json()

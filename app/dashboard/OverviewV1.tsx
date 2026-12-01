@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { AnalyticsSection } from './navigation';
-import { compareLabel, display, displayPagePath, eventLabel, type AttributionModel, type Metrics, type Report } from './reporting';
+import { compareLabel, display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
 import TrafficChart from './TrafficChart';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -310,7 +310,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     </div>
                   )) : <p className={s.insightEmpty}>No landing page data for this period yet.</p>)}
                   {overviewTab === 'activity' && (report.recent_activity.length ? report.recent_activity.slice(0, 5).map((row, index) => (
-                    <div className={s.insightRow} key={`${row.occurred_at}-${row.path}-${index}`}><span><strong>{row.name || 'Page view'}</strong><small>{displayPagePath(row.path)}</small></span><b className={s.insightTime}>{new Date(row.occurred_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</b></div>
+                    <div className={s.insightRow} key={`${row.occurred_at}-${row.path}-${index}`}><span><strong>{row.name || 'Page view'}</strong><small>{displayPagePath(row.path)}</small></span><b className={s.insightTime}>{formatIstStamp(row.occurred_at)}</b></div>
                   )) : <p className={s.insightEmpty}>No recent activity for this period yet.</p>)}
                 </div>
               </section>
@@ -333,7 +333,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                         <strong>{row.crawler} · {row.path}</strong>
                         <small>{row.hostname} · {row.method} {row.status_code === 0 ? 'status not captured' : row.status_code} · unverified UA match</small>
                       </span>
-                      <b className={s.insightTime}>{new Date(row.requested_at).toLocaleDateString()}</b>
+                      <b className={s.insightTime}>{formatIstStamp(row.requested_at)}</b>
                     </div>
                   ))}
                   {projectId && <button type="button" onClick={() => void rotateCrawlerKey()} disabled={keyBusy}>{keyBusy ? 'Generating…' : 'Generate / rotate private crawler key'}</button>}
@@ -523,14 +523,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                           <span>{displayPagePath(event.path)}</span>
                         </div>
                         <time dateTime={event.occurred_at}>
-                          {new Date(event.occurred_at).toLocaleString(undefined, {
-                            timeZone: 'UTC',
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}{' '}
-                          UTC
+                          {formatIstStamp(event.occurred_at)}
                         </time>
                       </li>
                     ))}

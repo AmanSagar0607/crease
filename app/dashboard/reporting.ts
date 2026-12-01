@@ -1,3 +1,5 @@
+import { createDate, formatDisplayWithTime } from 'timezone-date-utils';
+
 // Shared reporting types, date presets and formatting for dashboard sections.
 // All reporting dates are UTC calendar days, matching the backend contract.
 
@@ -69,6 +71,11 @@ export function eventLabel(name: string) {
 
 export function displayPagePath(path: string) {
   return path === '/' ? 'Home' : path;
+}
+
+export function formatIstStamp(iso: string) {
+  const date = createDate(iso, undefined, 'Asia/Kolkata');
+  return date.isValid() ? `${formatDisplayWithTime(date)} IST` : iso;
 }
 
 export function formatUtcStamp(iso: string) {
