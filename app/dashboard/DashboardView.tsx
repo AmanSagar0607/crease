@@ -2451,10 +2451,10 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                       Domain
                       <input
                         required
-                        maxLength={253}
+                        maxLength={2048}
                         value={domain}
                         onChange={(event) => setDomain(event.target.value)}
-                        placeholder="example.com"
+                        placeholder="app.example.com or https://app.example.com"
                         autoCapitalize="none"
                       />
                     </label>
