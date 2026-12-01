@@ -43,15 +43,44 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
   const [addOpen, setAddOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [sidebarProjectId, setSidebarProjectId] = useState('');
+  useEffect(() => {
+    const syncProject = () => {
+      setSidebarProjectId(new URLSearchParams(window.location.search).get('projectId') ?? '');
+      setActiveSection(window.location.hash.slice(1) || 'overview');
+      setAddOpen(false);
+    };
+    syncProject();
+    window.addEventListener('popstate', syncProject);
+    return () => window.removeEventListener('popstate', syncProject);
+  }, []);
   const current = [...projects].reverse().find((item) => item.verified !== true) ?? projects[projects.length - 1];
   const sidebarProject = projects.find((item) => item.id === sidebarProjectId);
   const needsSetup = Boolean(current && current.verified !== true);
   const createVisible = !projects.length || addOpen;
   const showDashboard = Boolean(sidebarProject && !addOpen);
   const openSection = () => { setAddOpen(false); setDrawer(false); };
-  const openProject = (project: Project, section = "overview") => { setSidebarProjectId(project.id); setAddOpen(false); setDrawer(false); window.location.hash = section; };
+  const openProject = (project: Project, section = 'overview') => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('projectId', project.id);
+    url.hash = section;
+    window.history.pushState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    setSidebarProjectId(project.id);
+    setActiveSection(section);
+    setAddOpen(false);
+    setDrawer(false);
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  };
   const toggleSidebar = () => { if (mobile) setDrawer((value) => !value); else setCollapsed((value) => !value); };
-  const showProjects = () => { setSidebarProjectId(""); setAddOpen(false); setDrawer(false); window.history.replaceState(null, "", window.location.pathname); };
+  const showProjects = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('projectId');
+    url.hash = '';
+    window.history.pushState(null, '', `${url.pathname}${url.search}`);
+    setSidebarProjectId('');
+    setActiveSection('overview');
+    setAddOpen(false);
+    setDrawer(false);
+  };
   const projectUrl = (project: Project) => `/dashboard/projects/${encodeURIComponent(project.id)}`;
   const openCreate = () => { setAddOpen(true); setStep(1); setDrawer(false); window.setTimeout(() => document.getElementById('home-project-name')?.focus(), 0); };
 
@@ -64,7 +93,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
         <nav className={h.nav} aria-label="Main">
           <button type="button" className={!sidebarProject && !addOpen ? h.active : undefined} aria-current={!sidebarProject && !addOpen ? "page" : undefined} aria-label="Home" title="Home" onClick={showProjects}><Home aria-hidden="true" /><span>Home</span></button>
           <button type="button" onClick={() => { if (collapsed && !mobile) { setCollapsed(false); setExpanded(true); } else setExpanded(!expanded); }} aria-label="Projects" title="Projects" aria-expanded={expanded && (!collapsed || mobile)}><FolderOpen aria-hidden="true" /><span>Projects</span> <ChevronDown className={h.chevron} /></button>
-          {expanded && <div className={h.projectNav}>{projects.map((item) => <a key={item.id} href="#overview" onClick={() => openProject(item)}>{item.name}</a>)}<button type="button" onClick={openCreate}>+ New project</button></div>}
+          {expanded && <div className={h.projectNav}>{projects.map((item) => <a key={item.id} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { event.preventDefault(); openProject(item); }}>{item.name}</a>)}<button type="button" onClick={openCreate}>+ New project</button></div>}
           {sidebarProject && <p className={h.projectContext}>Project: {sidebarProject.name}</p>}
           {NAV_GROUPS.map((group) => <div key={group.label} className={h.navGroup}><p>{group.label}</p>{group.items.map(({ id, label, icon: Icon }) => sidebarProject ? <a key={id} href={`#${id}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === id ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a> : <span key={id} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" /><span>{label}</span></span>)}</div>)}
           <div className={h.navGroup}><p>Project</p>{PROJECT_NAV.map((section) => { const Icon = PROJECT_ICONS[section]; const label = section[0].toUpperCase() + section.slice(1); return sidebarProject ? <a key={section} href={`#${section}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === section ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a> : <span key={section} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" /><span>{label}</span></span>; })}</div>
@@ -75,7 +104,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
       <div className={h.workspace}>
         <header className={h.topbar}><div><button className={h.sidebarToggle} type="button" onClick={toggleSidebar} aria-label={mobile ? (drawer ? "Close sidebar" : "Open sidebar") : (collapsed ? "Expand sidebar" : "Collapse sidebar")} aria-controls="dashboard-home-sidebar" aria-expanded={mobile ? drawer : !collapsed}><PanelLeft aria-hidden="true" /></button><span>{showDashboard ? ([...NAV_GROUPS.flatMap((group) => group.items).map((item) => ({ id: item.id, label: item.label })), ...PROJECT_NAV.map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) }))].find((item) => item.id === activeSection)?.label ?? "Overview") : "Home"}</span></div><div><Link href="/docs"><BookOpen /> Docs</Link><button type="button" className={h.primary} onClick={openCreate}><Plus /> Website</button></div></header>
         <main id="home-main" className={h.main}>
-          {busy ? <div className={h.loading} role="status">Loading your workspace…</div> : error && !user ? <div className={h.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry</button></div> : showDashboard && sidebarProject ? <div className={h.embedded}><DashboardView key={sidebarProject.id} clerkEnabled projectId={sidebarProject.id} mode="embedded" /></div> : <div className={`${h.columns} ${projects.length ? h.withProjects : ''}`}>
+          {busy ? <div className={h.loading} role="status">Loading your workspace…</div> : error && !user ? <div className={h.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry</button></div> : sidebarProjectId && !sidebarProject && !addOpen ? <div className={h.error} role="alert"><p>Project not found or you do not have access.</p><button type="button" onClick={showProjects}>Back to projects</button></div> : showDashboard && sidebarProject ? <div className={h.embedded}><DashboardView key={sidebarProject.id} clerkEnabled projectId={sidebarProject.id} mode="embedded" /></div> : <div className={`${h.columns} ${projects.length ? h.withProjects : ''}`}>
             {(!projects.length || addOpen) && <div className={h.setup}>
               <div className={h.welcome}><span className={h.mark} aria-hidden="true">z</span><h1>{projects.length ? 'Welcome back' : 'Welcome, let’s get you set up'}</h1><p>{projects.length ? 'Open a project to read its analytics or finish setup.' : 'A few quick steps and you’re ready to go.'}</p></div>
               {error && <div className={h.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry</button></div>}
@@ -85,7 +114,7 @@ export default function HomeDashboard({ user, projects, busy, error, saving, nam
               <section className={h.stepSection}><button className={h.stepButton} type="button" disabled={!current} aria-expanded={Boolean(current && step === 3)} aria-controls="verify-tracking" onClick={() => setStep(step === 3 ? 0 : 3)}><span className={h.stepNumber}>3</span><strong>Verify tracking</strong><ChevronDown /></button><div id="verify-tracking" hidden={!current || step !== 3} className={h.stepBody}><p>{current?.last_event_at ? 'Receiving events' : 'Waiting for the first event…'}</p>{current && <Link href={`${projectUrl(current)}?onboarding=1`}>Open setup guide →</Link>}</div></section>
               <div className={h.setupFooter}><Link href="/dashboard?view=projects">Skip setup</Link><p>Zappa is built in the open. Follow along on <a href="https://github.com/AmanSagar0607/Zappa">GitHub</a>.</p></div>
             </div>}
-            {projects.length > 0 && !addOpen && <aside className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>Projects <span>{projects.length}</span></h2><button type="button" onClick={openCreate}>+ New</button></div><div className={h.cards}>{projects.map((item) => { const live = Boolean(item.last_event_at) && Date.now() - new Date(item.last_event_at!).getTime() < 7 * 864e5; return <div className={h.cardWrap} key={item.id}><a className={h.card} href="#overview" onClick={() => openProject(item)} aria-label={`Open ${item.name}`}><div className={h.cardHead}><span className={h.cardMark}>{item.name.slice(0, 1).toUpperCase()}</span><span className={h.cardName}><strong>{item.name}</strong><small>{item.domain} {item.verified === true && <VerifiedBadge />}</small></span><ChevronRight /></div><div className={h.stats}><span><strong>{(item.visitors_7d ?? 0).toLocaleString()}</strong><small>Visitors · 7d</small></span><span><strong>{(item.events_7d ?? 0).toLocaleString()}</strong><small>Events · 7d</small></span></div><div className={h.cardFoot}><span>{item.verified === false ? 'Verification required' : live ? '● Receiving events' : 'No recent events'}</span><span>{item.retention_days}d retention</span></div></a><DropdownMenu><DropdownMenuTrigger asChild><button className={h.cardMenu} aria-label={`More options for ${item.name}`}><MoreHorizontal /></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => openProject(item)}>Open dashboard</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "settings")}>Project settings</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "events")}>Recent activity</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(item)}>Delete project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>; })}</div></aside>}
+            {projects.length > 0 && !addOpen && <aside className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>Projects <span>{projects.length}</span></h2><button type="button" onClick={openCreate}>+ New</button></div><div className={h.cards}>{projects.map((item) => { const live = Boolean(item.last_event_at) && Date.now() - new Date(item.last_event_at!).getTime() < 7 * 864e5; return <div className={h.cardWrap} key={item.id}><a className={h.card} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { event.preventDefault(); openProject(item); }} aria-label={`Open ${item.name}`}><div className={h.cardHead}><span className={h.cardMark}>{item.name.slice(0, 1).toUpperCase()}</span><span className={h.cardName}><strong>{item.name}</strong><small>{item.domain} {item.verified === true && <VerifiedBadge />}</small></span><ChevronRight /></div><div className={h.stats}><span><strong>{(item.visitors_7d ?? 0).toLocaleString()}</strong><small>Visitors · 7d</small></span><span><strong>{(item.events_7d ?? 0).toLocaleString()}</strong><small>Events · 7d</small></span></div><div className={h.cardFoot}><span>{item.verified === false ? 'Verification required' : live ? '● Receiving events' : 'No recent events'}</span><span>{item.retention_days}d retention</span></div></a><DropdownMenu><DropdownMenuTrigger asChild><button className={h.cardMenu} aria-label={`More options for ${item.name}`}><MoreHorizontal /></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => openProject(item)}>Open dashboard</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "settings")}>Project settings</DropdownMenuItem><DropdownMenuItem onSelect={() => openProject(item, "events")}>Recent activity</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" onSelect={() => onDelete(item)}>Delete project</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>; })}</div></aside>}
           </div>}
         </main>
       </div>

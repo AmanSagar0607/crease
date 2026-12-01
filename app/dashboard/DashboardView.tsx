@@ -1218,7 +1218,8 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     };
     read();
     window.addEventListener('hashchange', read);
-    return () => window.removeEventListener('hashchange', read);
+    window.addEventListener('popstate', read);
+    return () => { window.removeEventListener('hashchange', read); window.removeEventListener('popstate', read); };
   }, []);
 
   useEffect(() => {
