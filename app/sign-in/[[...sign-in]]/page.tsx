@@ -16,7 +16,7 @@ export default function SignInPage() {
       <Link className="auth-wordmark" href="/" aria-label="Zappa home">
         <span>z</span>appa
       </Link>
-      <section className="auth-entry-card" aria-label="Sign in">
+      <section className="auth-entry-form" aria-label="Sign in">
       {clerkConfigured ? (
         <SignIn
           appearance={authAppearance}

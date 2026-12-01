@@ -455,3 +455,7 @@ html[data-theme='dark'] .analyticsDashboard.dashboard { color-scheme: dark; }
 [data-theme='dark'] .auth-entry .auth-wordmark { color: var(--foreground); }
 
 .dark {--code:oklch(0.21 0.006 285.885);--code-foreground:oklch(0.985 0 0);}
+
+.auth-entry-form { position: relative; z-index: 2; width: min(100%, 440px); min-width: 0; text-align: center; }
+.auth-entry-form .cl-rootBox, .auth-entry-form .cl-cardBox { width: 100%; }
+.auth-entry-form .auth-intro { margin: 0; }
