@@ -19,12 +19,13 @@ export default function WebsiteSetupStepper({ value, onChange, children }: {
         {steps.map((title, index) => (
           <StepperItem key={title} step={index + 1} disabled={value === 1 ? index !== 0 : index === 0} className={styles.item}>
             <StepperTrigger className={styles.trigger}>
-              <StepperIndicator className={styles.indicator}>{index + 1}</StepperIndicator>
-              <StepperTitle>{title}</StepperTitle>
+              <StepperIndicator className={styles.indicator} />
+              <StepperTitle className="sr-only">{title}</StepperTitle>
             </StepperTrigger>
           </StepperItem>
         ))}
       </StepperNav>
+      <p className={styles.progress} aria-live="polite">Step {value} of {steps.length} · {steps[value - 1]}</p>
       <StepperPanel className={styles.panel}>
         {steps.map((title, index) => <StepperContent key={title} value={index + 1}>{value === index + 1 ? children : null}</StepperContent>)}
       </StepperPanel>
