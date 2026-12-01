@@ -165,12 +165,15 @@
 /* Keep project summaries compact even when the workspace is wide. */
 .columns.withProjects .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 360px)); gap: 16px; }
 .card { height: 100%; padding: 14px; background: var(--paper); }
-.cardHead { gap: 10px; padding-bottom: 10px; }
+.cardHead { gap: 10px; min-height: 54px; padding-right: 40px; padding-bottom: 10px; }
+.cardHead > svg { width: 32px; height: 32px; padding: 8px; border-radius: 6px; }
+.card:hover .cardHead > svg { background: var(--soft2); }
 .cardMark { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft2); }
 .cardMark img { width: 24px; height: 24px; object-fit: contain; }
 .cardName strong { font-size: 15px; line-height: 1.35; }
 .cardName small { margin-top: 4px; font-size: 12px; }
-.cardMenu { top: 14px; right: 12px; }
+.cardMenu { top: 20px; right: 14px; width: 32px; height: 32px; }
+.cardMenu svg { width: 16px; height: 16px; }
 .trafficChart { margin-top: 10px; }
 .trafficHead { align-items: baseline; }
 .trafficHead > span:first-child { font-size: 13px; }
