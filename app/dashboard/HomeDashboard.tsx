@@ -62,7 +62,7 @@ function ProjectActivity({ project, timestamp }: { project: Project; timestamp: 
     id={`project-status-${project.id}`}
     className={h.statusPill}
     data-status={status}
-    title={receiving ? 'Event received in the last 2 minutes. Checked every five seconds.' : undefined}
+    title={receiving ? 'Event received in the last 2 minutes. Updated as live events arrive.' : undefined}
   >
     {receiving && <span className={h.liveDot} aria-hidden="true" />}
     {label}
@@ -76,8 +76,13 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
     let disposed = false;
     let visible = !('IntersectionObserver' in window);
     let request: AbortController | null = null;
+    let stream: EventSource | null = null;
+    let refreshTimer = 0;
+    let pending = false;
     const refresh = async () => {
-      if (document.hidden || !visible || request) return;
+      if (disposed || document.hidden || !visible) return;
+      if (request) { pending = true; return; }
+      pending = false;
       const controller = new AbortController(); request = controller;
       try {
         const today = now('Asia/Kolkata');
@@ -89,22 +94,41 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
         if (!Array.isArray(payload.series) || !payload.metrics) throw new Error('Invalid summary');
         if (!disposed) { setData(payload); setError(false); onActivity(projectId, payload.last_event_at ?? null); }
       } catch { if (!disposed && !controller.signal.aborted) { setError(true); onActivity(projectId, null); } }
-      finally { if (request === controller) { request = null; if (controller.signal.aborted && !disposed && visible && !document.hidden) void refresh(); } }
+      finally { if (request === controller) { request = null; if ((pending || controller.signal.aborted) && !disposed && visible && !document.hidden) void refresh(); } }
     };
-    const onVisible = () => { if (!document.hidden) void refresh(); };
-    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) void refresh(); else request?.abort(); }, { rootMargin: '100px' }) : null;
+    const syncStream = () => {
+      if (disposed || document.hidden || !visible) {
+        stream?.close();
+        stream = null;
+        window.clearTimeout(refreshTimer);
+        request?.abort();
+        return;
+      }
+      if (!stream) {
+        stream = new EventSource(`/api/events/stream?projectId=${encodeURIComponent(projectId)}`, { withCredentials: true });
+        stream.addEventListener('ready', () => { void refresh(); });
+        stream.addEventListener('analytics-event', () => {
+          // Coalesce bursts without dropping events that arrive during a summary request.
+          window.clearTimeout(refreshTimer);
+          refreshTimer = window.setTimeout(() => { void refresh(); }, 150);
+        });
+        stream.onerror = () => { void refresh(); };
+      }
+    };
+    const onVisible = () => { syncStream(); if (!document.hidden) void refresh(); };
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncStream(); if (visible) void refresh(); }, { rootMargin: '100px' }) : null;
     if (observer && chartRef.current) observer.observe(chartRef.current); else void refresh();
-    const interval = window.setInterval(refresh, 5_000);
+    const interval = window.setInterval(refresh, 60_000);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
     window.addEventListener('online', onVisible);
-    return () => { disposed = true; observer?.disconnect(); request?.abort(); window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible); window.removeEventListener('online', onVisible); };
+    return () => { disposed = true; stream?.close(); window.clearTimeout(refreshTimer); observer?.disconnect(); request?.abort(); window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible); window.removeEventListener('online', onVisible); };
   }, [projectId, onActivity]);
   const points = data?.series ?? [];
   const max = Math.max(0, ...points.map((point) => point.visitors));
   const description = points.map((point) => `${point.date}: ${point.visitors} visitors`).join(', ');
   return <div ref={chartRef} className={h.trafficChart}>
-    <span id={`project-traffic-${projectId}`} className={h.visuallyHidden}>{!data ? (error ? 'Traffic unavailable.' : 'Loading traffic.') : `${data.metrics.visitors} visitors and ${data.metrics.events} events in the last 7 IST calendar days. ${description}. ${error ? 'The latest refresh failed.' : 'Updates every five seconds while visible.'}`}</span>
+    <span id={`project-traffic-${projectId}`} className={h.visuallyHidden}>{!data ? (error ? 'Traffic unavailable.' : 'Loading traffic.') : `${data.metrics.visitors} visitors and ${data.metrics.events} events in the last 7 IST calendar days. ${description}. ${error ? 'The latest refresh failed.' : 'Updates as live events arrive while visible.'}`}</span>
     <div className={h.trafficHead}><span>Visitors <small>· last 7 days IST</small></span><span role="status">{error ? 'Update unavailable' : ''}</span></div>
     {!data && !error ? <div className={h.trafficLoading} role="status"><Spinner aria-hidden="true" /><span className="sr-only">Loading traffic…</span><Skeleton className={h.skeletonChart} aria-hidden="true" /></div> : !data ? <div className={h.chartMessage} role="status">Traffic unavailable</div> : points.length === 0 || max === 0 ? <Empty className={h.emptyTraffic}><EmptyHeader><EmptyMedia variant="icon"><BarChart3 aria-hidden="true" /></EmptyMedia><EmptyTitle>No visitors yet</EmptyTitle><EmptyDescription>Visits will appear here once your tracker receives events.</EmptyDescription></EmptyHeader></Empty> : <>
       <div className={h.projectArea} role="img" aria-label={`Daily visitors, IST. ${description}`}>
