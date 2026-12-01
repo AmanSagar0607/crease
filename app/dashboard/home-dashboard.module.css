@@ -211,7 +211,26 @@
 .cardMark img { width: 24px; height: 24px; object-fit: contain; }
 .cardName strong { font-size: 15px; line-height: 1.35; }
 .favoriteStar { display: inline-block; width: 12px; height: 12px; margin-left: 6px; fill: currentColor; color: var(--ink2); vertical-align: middle; }
-.favoriteToggle { width: 100%; justify-content: flex-start; gap: 8px; font-weight: 400; }
+.projectMenu { width: max-content; max-width: var(--radix-dropdown-menu-content-available-width); }
+.projectMenu .favoriteToggle {
+  width: 100%;
+  height: auto;
+  justify-content: flex-start;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 400;
+  white-space: normal;
+  text-align: start;
+}
+.projectMenu .favoriteToggle:focus,
+.projectMenu .favoriteToggle:hover {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  box-shadow: none;
+  outline: none;
+}
 .cardName small { margin-top: 4px; font-size: 12px; }
 .cardMenu { top: 20px; right: 14px; width: 32px; height: 32px; }
 .cardMenu svg { width: 16px; height: 16px; }
