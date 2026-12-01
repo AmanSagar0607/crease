@@ -1,4 +1,5 @@
 'use client';
+import { Empty, EmptyHeader, EmptyMedia, EmptyDescription } from '@/components/ui/empty';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -498,10 +499,7 @@ function BreakdownCard({
           )}
         </>
       ) : (
-        <div className={s.emptyBlock}>
-          <FileIcon />
-          <span>{emptyLabel}</span>
-        </div>
+        <Empty className={s.emptyBlock}><EmptyHeader><EmptyMedia variant="icon"><FileIcon aria-hidden="true" /></EmptyMedia><EmptyDescription>{emptyLabel}</EmptyDescription></EmptyHeader></Empty>
       )}
     </section>
   );
@@ -820,7 +818,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
           </TabsContent>
           </>
         ) : (
-          <div className={s.emptyBlock}><FileIcon /><span>No country data yet.</span></div>
+          <Empty className={s.emptyBlock}><EmptyHeader><EmptyMedia variant="icon"><FileIcon aria-hidden="true" /></EmptyMedia><EmptyDescription>No country data yet.</EmptyDescription></EmptyHeader></Empty>
         )}
       </Tabs>
     </section>

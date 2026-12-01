@@ -1,4 +1,6 @@
 'use client';
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
+
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { displayPagePath, eventLabel, formatIstStamp, type Range } from './reporting';
@@ -170,7 +172,7 @@ export default function LiveActivity({ projectId, range }: { projectId: string; 
       ) : historyError ? (
         <div className={s.error} role="alert"><strong>History unavailable</strong><p>{historyError}</p></div>
       ) : !filteredEvents.length ? (
-        <div className={s.empty}>{events.length ? 'No events match these filters.' : 'No events in this range yet. Open your site with the tracker installed and events will appear here.'}</div>
+        <Empty className={s.empty}><EmptyHeader><EmptyTitle>{events.length ? "No matching events" : "No events yet"}</EmptyTitle><EmptyDescription>{events.length ? "Adjust your filters to see more events." : "Open your site with the tracker installed to see events here."}</EmptyDescription></EmptyHeader></Empty>
       ) : (
         <ul className={s.eventList}>
           {filteredEvents.map((event) => (

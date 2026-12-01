@@ -1,4 +1,6 @@
 'use client';
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
+
 
 import { useId } from 'react';
 import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
@@ -34,7 +36,7 @@ export default function TrafficChart({
   const shouldAnimate = animate && animationActive && !reducedMotion;
 
   if (!hasTraffic) {
-    return <p className={styles.empty}>No traffic in this period. A chart will appear when activity arrives.</p>;
+    return <Empty className={styles.empty}><EmptyHeader><EmptyTitle>No traffic in this period</EmptyTitle><EmptyDescription>A chart will appear when your site receives visits.</EmptyDescription></EmptyHeader></Empty>;
   }
 
   return (

@@ -155,6 +155,10 @@
 .chartLabels { display: flex; justify-content: space-between; gap: 3px; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 .chartLabels span { min-width: 0; }
 .chartMessage { display: grid; min-height: 124px; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
+.emptyTraffic { min-height: 112px; padding: 12px 8px; gap: 8px; }
+.emptyTraffic [data-slot='empty-header'] { gap: 4px; }
+.emptyTraffic [data-slot='empty-icon'] { width: 28px; height: 28px; margin-bottom: 2px; background: var(--soft2); color: var(--muted); }
+.emptyTraffic [data-slot='empty-description'] { max-width: 250px; font-size: 11px; line-height: 1.4; color: var(--muted); }
 .chartTotal { margin-top: 14px; color: var(--muted); font-size: 12px; }
 .chartTotal strong { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .chartTotal span { padding-inline: 3px; }

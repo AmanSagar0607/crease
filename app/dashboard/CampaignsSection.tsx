@@ -1,4 +1,6 @@
 'use client';
+import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
+
 
 import { useMemo, useState } from 'react';
 import { csvRows } from './csv';
@@ -123,11 +125,11 @@ export default function CampaignsSection({ range, report, loading, error, onRetr
           </button>
         </div>
       ) : !rows.length ? (
-        <div className={s.empty}>
+        <Empty className={s.empty}><EmptyHeader><EmptyDescription>
           No campaigns in this period. Campaigns appear when visitors arrive with <code>utm_campaign</code> parameters.
-        </div>
+        </EmptyDescription></EmptyHeader></Empty>
       ) : !filtered.length ? (
-        <div className={s.empty}>No campaigns match “{query}”.</div>
+        <Empty className={s.empty}><EmptyHeader><EmptyDescription>No campaigns match “{query}”.</EmptyDescription></EmptyHeader></Empty>
       ) : (
         <div className={s.scroll}>
           <Table className={s.table}>

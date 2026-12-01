@@ -1,4 +1,6 @@
 'use client';
+import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
+
 
 import { useEffect, useMemo, useState } from 'react';
 import { csvRows } from './csv';
@@ -218,12 +220,12 @@ export default function AcquisitionSection({
           </button>
         </div>
       ) : !rows.length ? (
-        <div className={s.empty}>
+        <Empty className={s.empty}><EmptyHeader><EmptyDescription>
           No attributed visitors in this period. Sources appear once visitors arrive with referrer or campaign
           evidence.
-        </div>
+        </EmptyDescription></EmptyHeader></Empty>
       ) : !filtered.length ? (
-        <div className={s.empty}>No source groups match “{query}”. Clear the search to see every group.</div>
+        <Empty className={s.empty}><EmptyHeader><EmptyDescription>No source groups match “{query}”. Clear the search to see every group.</EmptyDescription></EmptyHeader></Empty>
       ) : (
         <>
           <div className={s.scroll}>

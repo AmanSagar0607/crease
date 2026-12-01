@@ -1,4 +1,5 @@
 'use client';
+import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
@@ -302,16 +303,16 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       <span className={s.insightBar} aria-hidden="true"><i style={{ width: `${Math.max(2, (row.visitors / acquisitionMax) * 100)}%` }} /></span>
                       <span><strong>{row.source || 'Direct / unknown'}</strong><small>{row.medium || 'No medium'}{row.campaign ? ` · ${row.campaign}` : ''}</small></span><b>{display(row.visitors)}<small>visitors</small></b>
                     </div>
-                  )) : <p className={s.insightEmpty}>No acquisition data for this period yet.</p>)}
+                  )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No acquisition data for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
                   {overviewTab === 'pages' && (report.landing_pages.length ? report.landing_pages.slice(0, 5).map((row) => (
                     <div className={`${s.insightRow} ${s.insightBarRow}`} key={row.path}>
                       <span className={s.insightBar} aria-hidden="true"><i style={{ width: `${Math.max(2, (row.visitors / landingPageMax) * 100)}%` }} /></span>
                       <span><strong>{displayPagePath(row.path)}</strong><small>Landing page</small></span><b>{display(row.visitors)}<small>visitors</small></b>
                     </div>
-                  )) : <p className={s.insightEmpty}>No landing page data for this period yet.</p>)}
+                  )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No landing page data for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
                   {overviewTab === 'activity' && (report.recent_activity.length ? report.recent_activity.slice(0, 5).map((row, index) => (
                     <div className={s.insightRow} key={`${row.occurred_at}-${row.path}-${index}`}><span><strong>{row.name || 'Page view'}</strong><small>{displayPagePath(row.path)}</small></span><b className={s.insightTime}>{formatIstStamp(row.occurred_at)}</b></div>
-                  )) : <p className={s.insightEmpty}>No recent activity for this period yet.</p>)}
+                  )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No recent activity for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
                 </div>
               </section>
 
@@ -323,10 +324,10 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 </div>
                 {aiTab === 'referrals' ? <>
                   <p><strong>{display(aiTraffic?.referrals.metrics.visitors ?? 0)}</strong> visitors · <strong>{display(aiTraffic?.referrals.metrics.sessions ?? 0)}</strong> sessions · <strong>{display(aiTraffic?.referrals.metrics.pageviews ?? 0)}</strong> page views</p>
-                  {(aiTraffic?.referrals.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.referrals.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={`${row.platform}-${row.referrer_hostname}`}><span><i />{row.platform}<small>{row.referrer_hostname}</small></span><b>{display(row.visitors)}</b></div>)}</div> : <p className={s.insightEmpty}>{aiTraffic ? 'No AI traffic detected yet.' : 'AI traffic report is not available from the backend yet.'}</p>}
+                  {(aiTraffic?.referrals.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.referrals.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={`${row.platform}-${row.referrer_hostname}`}><span><i />{row.platform}<small>{row.referrer_hostname}</small></span><b>{display(row.visitors)}</b></div>)}</div> : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>{aiTraffic ? 'No AI traffic detected yet.' : 'AI traffic report is not available from the backend yet.'}</EmptyDescription></EmptyHeader></Empty>}
                 </> : <>
                   <p><strong>{display(aiTraffic?.crawlers.metrics.requests ?? 0)}</strong> requests · <strong>{display(aiTraffic?.crawlers.metrics.unique_crawlers ?? 0)}</strong> crawler types · {aiTraffic?.crawlers.metrics.pages ?? 0} pages</p>
-                  {(aiTraffic?.crawlers.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.crawlers.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={row.crawler}><span><i />{row.crawler}<small>{row.category} · {row.verification_status}</small></span><b>{display(row.requests)}</b></div>)}</div> : <p className={s.insightEmpty}>{aiTraffic ? 'No AI crawler activity detected yet.' : 'Crawler report is not available from the backend yet.'}</p>}
+                  {(aiTraffic?.crawlers.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.crawlers.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={row.crawler}><span><i />{row.crawler}<small>{row.category} · {row.verification_status}</small></span><b>{display(row.requests)}</b></div>)}</div> : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>{aiTraffic ? 'No AI crawler activity detected yet.' : 'Crawler report is not available from the backend yet.'}</EmptyDescription></EmptyHeader></Empty>}
                   {aiTraffic?.crawlers.recent.slice(0, 3).map((row) => (
                     <div className={s.insightRow} key={row.request_id}>
                       <span>
@@ -529,7 +530,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     ))}
                   </ul>
                 ) : (
-                  <div className={s.empty}>No events in this period.</div>
+                  <Empty className={s.empty}><EmptyHeader><EmptyDescription>No events in this period.</EmptyDescription></EmptyHeader></Empty>
                 )}
               </section>
             </div>
