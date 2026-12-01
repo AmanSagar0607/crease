@@ -137,3 +137,23 @@
 @media (min-width: 1024px) {
   .topbar::before { content: ""; position: absolute; left: -8px; bottom: -1px; width: 8px; height: 1px; background: var(--line); }
 }
+
+/* Project cards: a compact seven-day view of real visitor activity. */
+.card { padding: 18px; border-radius: 14px; transition: border-color .18s, box-shadow .18s; }
+.card:hover { box-shadow: 0 8px 24px #0000000a; }
+.cardHead { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.cardName strong { font-size: 15px; }
+.cardFoot { margin-top: 16px; }
+.trafficChart { margin-top: 16px; }
+.trafficHead { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
+.trafficHead small, .trafficHead > span:last-child { color: var(--muted); font-size: 10px; font-weight: 400; }
+.dotChart { display: block; width: 100%; height: 96px; margin-top: 14px; fill: #c12c10; }
+.chartLabels { display: flex; justify-content: space-between; gap: 3px; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.chartLabels span { min-width: 0; }
+.chartMessage { display: grid; min-height: 124px; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
+.chartTotal { margin-top: 14px; color: var(--muted); font-size: 12px; }
+.chartTotal strong { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chartTotal span { padding-inline: 3px; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
