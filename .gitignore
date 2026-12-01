@@ -19,6 +19,17 @@ backend/.venv-workers/
 backend/.worker-build-script.sh
 
 .agents/
+!.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/design-taste-frontend/
+!.agents/skills/design-taste-frontend/**
+!.agents/skills/awwwards-inspiration/
+!.agents/skills/awwwards-inspiration/**
 .codex/
 # Local npm cache created during package publishing
 packages/*/.npm-cache/
+
+!.agents/skills/apple-design/
+!.agents/skills/apple-design/SKILL.md

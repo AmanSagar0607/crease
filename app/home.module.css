@@ -421,9 +421,8 @@
 .commandTabs button { min-height: 44px; padding: 8px 12px; border: 1px solid #ffffff55; border-radius: 10px; background: transparent; color: white; }
 .commandTabs button[aria-pressed='true'] { background: white; color: #121214; }
 .commandWindow > button { justify-self: start; min-height: 44px; padding: 8px 16px; border: 1px solid white; border-radius: 10px; background: transparent; color: white; }
-.panelBenefits { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--divider); margin-top: 32px; }
+.panelBenefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--divider); margin-top: 32px; }
 .panelBenefits a { display: grid; gap: 8px; padding: 24px; text-decoration: none !important; }
-.panelBenefits a + a { border-left: 1px solid var(--divider); }
 .panelBenefits span { color: var(--body-text); }
 .setupGrid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: stretch; gap: 16px; margin-top: 48px; }
 .setupGrid .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
@@ -456,3 +455,73 @@
 .retentionVisual::before, .retentionVisual::after { position: absolute; top: -9px; width: 14px; height: 14px; border: 2px solid var(--brand); border-radius: 50%; background: var(--surface); content: ''; }
 .retentionVisual::before { left: 0; }
 .retentionVisual::after { right: 0; }
+
+/* Shared homepage rhythm and control affordances. */
+.site .home .hero {
+  padding-block: clamp(40px, 6vw, 96px) clamp(112px, 17vw, 250px);
+}
+
+.site .home .band {
+  padding-block: clamp(48px, 7vw, 96px);
+}
+
+.site .home .setupSection {
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+.panelBenefits a {
+  align-content: start;
+  padding: clamp(12px, 2vw, 24px);
+}
+
+.panelBenefits a:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.site .values article {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 12px;
+}
+
+.site .values article p { margin: 0; }
+.site .values article a { margin-block-start: auto; }
+.site .values .retentionVisual { align-self: stretch; }
+
+.site .faq summary {
+  min-block-size: 52px;
+  line-height: 1.4;
+}
+
+.site .faq summary span { flex: none; }
+.site .faq details[open] summary { color: var(--accent-text); }
+
+.site .close .actions > a,
+.site .values article a,
+.site .faqSection > div:first-child > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.site .close > p { margin-inline: auto; }
+
+@media (max-width: 800px) {
+  .panelBenefits a { padding-block: 16px; }
+  .panelBenefits a + a { border-block-start: 1px solid var(--divider); }
+  .site .home .faqSection { gap: var(--layout-2); }
+}
+
+@media (max-width: 480px) {
+  .site .home .hero h1 { font-size: clamp(2.125rem, 10vw, 2.75rem); }
+  .site .home .setupSection { border-start-start-radius: 24px; border-start-end-radius: 24px; }
+  .site .showcase { gap: var(--layout-2); }
+  .commandWindow { padding: var(--layout-1); }
+  .site .close .actions { gap: var(--layout-1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site .terminal, .site .bar { transition: none; }
+}
