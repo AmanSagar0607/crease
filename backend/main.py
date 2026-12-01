@@ -42,6 +42,7 @@ import overview_reporting
 import ai_traffic
 import ai_traffic_reporting
 from favicons import fetch_project_favicon
+from project_domains import normalize_project_domain
 from cryptography.fernet import Fernet, InvalidToken
 
 load_dotenv(Path(__file__).with_name('.env'))
@@ -506,7 +507,7 @@ async def me(user=Depends(session_user)): return user
 
 class ProjectInput(BaseModel):
     name: str = Field(min_length=1,max_length=100)
-    domain: str = Field(min_length=1,max_length=253)
+    domain: str = Field(min_length=1,max_length=2048)
 
 class RetentionInput(BaseModel):
     retention_days: int = Field(ge=1, le=90)
@@ -725,8 +726,10 @@ async def projects(user=Depends(session_user)):
 
 @app.post('/api/projects', status_code=201)
 async def create_project(data: ProjectInput, user=Depends(session_user)):
-    domain = data.domain.strip().lower().rstrip('.')
-    if not re.fullmatch(r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', domain): raise HTTPException(422, 'Enter a hostname without a scheme or path')
+    try:
+        domain = normalize_project_domain(data.domain)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
     if not data.name.strip(): raise HTTPException(422, 'Project name is required')
     result = {'id':str(uuid4()),'name':data.name.strip(),'domain':domain,'retention_days':90}
     write_key = new_write_key()
