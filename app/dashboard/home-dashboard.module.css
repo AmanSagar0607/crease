@@ -132,3 +132,8 @@
 .breadcrumbProject a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .breadcrumbCurrent { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 560px) { .breadcrumbProject { max-width: 76px; } .breadcrumbCurrent { max-width: 90px; } .topbar > div:last-child { flex-shrink: 0; } }
+
+/* Join the header divider to the sidebar divider at desktop widths. */
+@media (min-width: 1024px) {
+  .topbar::before { content: ""; position: absolute; left: -8px; bottom: -1px; width: 8px; height: 1px; background: var(--line); }
+}
