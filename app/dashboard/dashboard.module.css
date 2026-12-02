@@ -60,7 +60,7 @@
   --negativeBg: #2a1210;
   --warning: #e5c98c;
   --warningBg: #241d0f;
-  --border: var(--border);
+  --border: var(--border-default, #30302e);
   --focus: var(--foreground);
   --blue: #8ab4ff;
   --headerBg: rgba(11, 11, 11, 0.9);
