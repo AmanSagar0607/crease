@@ -11,14 +11,14 @@
 .nav { padding: 12px; }
 .sidebarHead, .account { flex-shrink: 0; }
 .nav > a, .nav > button, .disabled { display: flex; align-items: center; width: 100%; min-height: 34px; gap: 8px; padding: 6px 12px; border-radius: 6px; text-align: start; }
-.nav > a:hover, .nav > button:hover, .active { background: var(--soft2); }
+.nav > a:hover, .nav > button:hover { background: var(--soft2); }
 .nav svg { width: 16px; height: 16px; flex: none; }
 .nav .chevron { margin-inline-start: auto; }
 .nav > p { margin: 24px 12px 6px; color: var(--muted); font-size: 12px; }
 .disabled { padding-inline-start: 36px; color: var(--muted); opacity: .65; }
 .projectNav { display: grid; gap: 2px; padding: 2px 0 4px 36px; }
 .projectNav a, .projectNav button { overflow: hidden; padding: 6px 0; border: 0; background: transparent; color: var(--muted); text-align: start; text-overflow: ellipsis; white-space: nowrap; }
-.projectNav a { display: flex; align-items: center; gap: 8px; min-height: 34px; padding-right: 8px; }
+.projectNav a { display: flex; align-items: center; gap: 8px; min-height: 34px; margin-left: -8px; padding: 6px 8px; }
 .projectNav a[aria-current='page'] { color: var(--ink); }
 .projectNav .cardMark { width: 16px; height: 16px; flex: 0 0 16px; border: 0; border-radius: 3px; background: transparent; font-size: 12px; }
 .projectNav .cardMark img { width: 16px; height: 16px; object-fit: contain; }
@@ -160,7 +160,25 @@
 .brandCompact { display: none; }
 .topbar .sidebarToggle { width: 34px; height: 34px; padding: 0; border-color: transparent; background: transparent; }
 .sidebarToggle:hover { background: var(--soft2); }
-.navGroup > a[aria-current="page"] { background: var(--soft2); color: var(--ink); font-weight: 600; }
+.nav > a,
+.nav > button,
+.navGroup > a,
+.projectNav > a { border: 1px solid transparent; border-radius: 8px; }
+.nav > .active,
+.nav > [aria-current="page"],
+.navGroup > a[aria-current="page"],
+.projectNav > a[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--line) 35%, transparent);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 500;
+}
+.nav > .active:hover,
+.nav > [aria-current="page"]:hover,
+.navGroup > a[aria-current="page"]:hover,
+.projectNav > a[aria-current="page"]:hover {
+  background: color-mix(in srgb, var(--soft2) 35%, transparent);
+}
 @media (min-width: 1024px) {
   .isCollapsed .sidebar { width: 56px; }
   .isCollapsed .workspace { width: calc(100% - 56px); margin-left: 56px; }
