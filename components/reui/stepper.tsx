@@ -175,7 +175,7 @@ interface StepperItemProps extends React.HTMLAttributes<HTMLDivElement> {
 
 function StepperItem({
   step,
-  completed = false,
+  completed,
   disabled = false,
   loading = false,
   className,
@@ -185,7 +185,7 @@ function StepperItem({
   const { activeStep } = useStepper()
 
   const state: StepState =
-    completed || step < activeStep
+    (completed ?? step < activeStep)
       ? "completed"
       : activeStep === step
         ? "active"

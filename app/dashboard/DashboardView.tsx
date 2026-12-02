@@ -46,6 +46,7 @@ import LiveActivity from './LiveActivity';
 import useOverviewReport from './useOverviewReport';
 import DesignLabView from './design-lab/DesignLabView';
 import HomeDashboard from './HomeDashboard';
+import { useInstallationEvidence } from './useInstallationEvidence';
 import { appendFunnelStep, buildFunnelRequest, normalizeFunnelSteps, selectFunnelStep } from './funnel-api';
 import {
   LEGACY_HASHES,
@@ -1282,6 +1283,10 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     setSummaryError('');
   }, [selected]);
 
+  const markDomainVerified = useCallback((id: string, verified: boolean) => {
+    setProjects(items => items.some(item => item.id === id && item.verified !== verified) ? items.map(item => item.id === id ? { ...item, verified } : item) : items);
+  }, []);
+
   const loadVerification = useCallback(async () => {
     if (!selected) {
       setVerification(null);
@@ -1493,6 +1498,8 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     }));
   }
 
+  const installationConfirmed = useInstallationEvidence(project?.id, Boolean(project && (onboarding || tab === 'installation')));
+  const partlyVerified = Boolean(project && project.verified === false && (installationConfirmed || project.last_event_at));
   const series = summary?.series ?? [];
   const hasEvents = (summary?.metrics.events ?? 0) > 0;
   const rangeLabel = reportRange ? `${reportRange.start} ? ${reportRange.end} UTC` : 'Last 30 days';
@@ -1508,6 +1515,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
       origin={collectorOrigin}
       endpoint={collector}
       verified={project.verified === true}
+      installationConfirmed={installationConfirmed || Boolean(project.last_event_at)}
       verification={verification}
       checking={verificationBusy}
       notice={verificationNotice || error}
@@ -1520,7 +1528,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     /> : null;
 
   if (isHome) {
-    return <HomeDashboard setup={setup} onExitSetup={() => { if (onboarding) { setOnboarding(false); setSelected(""); window.history.replaceState(null, "", "/dashboard/home"); } }} user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
+    return <HomeDashboard setup={setup} onExitSetup={() => { if (onboarding) { setOnboarding(false); setSelected(""); window.history.replaceState(null, "", "/dashboard/home"); } }} user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onDomainVerified={markDomainVerified} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
   }
   if (setup) return setup;
 
@@ -2184,11 +2192,11 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                         <div className={s.setupCheck} data-ready={project.last_event_at ? 'true' : 'false'} role="status" aria-live="polite">
                           <span className={s.setupDot} aria-hidden="true" />
                           <div className={s.setupCheckBody}>
-                            <strong>{project.last_event_at ? 'Events received' : 'Waiting for the first event'}</strong>
+                            <strong>{project.last_event_at ? 'Events received' : project.verified === false ? 'Domain verification pending' : 'Waiting for the first event'}</strong>
                             <p>
                               {project.last_event_at
                                 ? `Events are arriving. Last event ${relativeWhen(project.last_event_at)}.`
-                                : 'Keep this tab open. Zappa checks for events every 10 seconds.'}
+                                : project.verified === false ? 'Verify domain ownership below before Zappa can accept the first event.' : 'Keep this tab open. Zappa checks for events every 10 seconds.'}
                             </p>
                             {setupCheckAt && <small>Last checked {relativeWhen(setupCheckAt)}</small>}
                             {!project.last_event_at && setupNotice && <small>{setupNotice}</small>}
@@ -2229,7 +2237,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                         <div className={s.verifyCard}>
                           <div className={s.verifyHead}>
                             <span className={s.verifyBadge} data-verified={verification?.verified ? 'true' : 'false'}>
-                              {verification?.verified ? 'Domain verified' : 'Verification required'}
+                              {verification?.verified ? 'Domain verified' : partlyVerified ? 'Partly verified · Domain verification pending' : 'Verification required'}
                             </span>
                             <span className={s.verifyDomain}>{project.domain}</span>
                           </div>

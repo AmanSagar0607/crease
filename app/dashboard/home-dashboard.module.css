@@ -355,3 +355,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .liveDot::after { animation: none; opacity: 0; } }
 @media (max-width: 560px) { .projectArea { height: 96px; } }
+
+.statusAction { cursor: pointer; white-space: normal; text-align: left; flex-wrap: wrap; }
+.statusAction:hover { border-color: var(--lineStrong); }
+.statusAction:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

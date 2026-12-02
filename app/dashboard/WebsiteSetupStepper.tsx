@@ -7,8 +7,9 @@ import styles from './website-setup-stepper.module.css';
 
 const steps = ['Add website', 'Verify domain', 'Install tracker', 'First event'];
 
-export default function WebsiteSetupStepper({ value, onChange, children }: {
+export default function WebsiteSetupStepper({ value, onChange, completedSteps, children }: {
   value: number;
+  completedSteps?: number[];
   onChange?: (value: number) => void;
   children: ReactNode;
 }) {
@@ -17,7 +18,7 @@ export default function WebsiteSetupStepper({ value, onChange, children }: {
       indicators={{ completed: <Check size={12} />, inactive: <CircleDashed size={12} /> }}>
       <StepperNav className={styles.nav} aria-label="Website setup progress">
         {steps.map((title, index) => (
-          <StepperItem key={title} step={index + 1} disabled={value === 1 ? index !== 0 : index === 0} className={styles.item}>
+          <StepperItem key={title} step={index + 1} completed={completedSteps?.includes(index + 1)} disabled={value === 1 ? index !== 0 : index === 0} className={styles.item}>
             <StepperTrigger className={styles.trigger}>
               <StepperIndicator className={styles.indicator} />
               <StepperTitle className="sr-only">{title}</StepperTitle>

@@ -20,6 +20,7 @@ async def installation_status(token: str, repository: str, project_id: str):
             repo = await client.get(f'/repos/{repository}')
             if repo.status_code != 200: raise HTTPException(403, 'Cannot inspect this repository. Check GitHub App access.')
             branch = repo.json()['default_branch']
+            fallback = None
             for path in ('index.html', 'src/app/layout.tsx', 'src/app/layout.jsx', 'app/layout.tsx', 'app/layout.jsx'):
                 response = await client.get(f'/repos/{repository}/contents/{path}', params={'ref':branch})
                 if response.status_code == 404: continue
@@ -28,8 +29,16 @@ async def installation_status(token: str, repository: str, project_id: str):
                 if content.get('encoding') != 'base64' or content.get('size', 0) > 500_000: raise HTTPException(422, 'The entry file cannot be inspected.')
                 try: source = base64.b64decode(content['content'], validate=False).decode('utf-8')
                 except (ValueError, UnicodeError, KeyError): raise HTTPException(422, 'The entry file cannot be inspected.')
-                state = 'not_installed' if 'data-Zappa-install' not in source else ('installed' if project_id in source else 'different_project')
-                return {'state':state, 'path':path, 'branch':branch}
+                tracker = 'data-Zappa-install' in source or 'Zappa.init' in source or ('zappa-analytics' in source and '<Analytics' in source)
+                bound = re.search(r"[\"']?projectId[\"']?\s*[:=]\s*\{?\s*[\"']" + re.escape(project_id) + r"[\"']", source) is not None
+                keyed = re.search(r"[\"']?writeKey[\"']?\s*[:=]", source) is not None
+                if tracker and bound and keyed:
+                    return {'state':'installed', 'path':path, 'branch':branch}
+                other_project = tracker and keyed and re.search(r"[\"']?projectId[\"']?\s*[:=]\s*\{?\s*[\"'][^\"']+[\"']", source)
+                if fallback is None or other_project:
+                    fallback = {'state':'different_project' if other_project else 'not_installed', 'path':path, 'branch':branch}
+            if fallback is not None:
+                return fallback
     except httpx.RequestError as exc: raise HTTPException(503, 'Could not connect to GitHub') from exc
     raise HTTPException(422, 'No supported entry file found, or GitHub App Contents access is missing.')
 

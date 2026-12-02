@@ -924,7 +924,7 @@ class ApiTest(unittest.TestCase):
         self.assertLess(updated.index('data-Zappa-install'), updated.index('</body>'))
 
     def test_installation_status_identifies_project_on_default_branch(self):
-        source = '<script data-Zappa-install>project-123</script>'
+        source = '<script data-Zappa-install>Zappa.init({projectId: "project-123", writeKey: "test-public-key"})</script>'
         def handler(request):
             if request.url.path == '/repos/owner/site': return httpx.Response(200, json={'default_branch':'main'})
             if request.url.path.endswith('/contents/index.html'):

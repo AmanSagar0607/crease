@@ -21,6 +21,7 @@ type Props = {
   origin: string;
   endpoint: string;
   verified: boolean;
+  installationConfirmed: boolean;
   verification: { record: string; dns_name?: string } | null;
   checking: boolean;
   notice: string;
@@ -70,7 +71,7 @@ Make the smallest changes needed, then run the relevant typecheck or build if av
     toast.info('Checking for your first event', { description: 'Keep this page open while Zappa checks the latest project activity.' });
   }
   const stepper = (
-    <WebsiteSetupStepper value={step === "verify" ? 2 : step === "install" ? 3 : 4} onChange={(value) => setStep(value === 2 ? "verify" : value === 3 ? "install" : "events")}>
+    <WebsiteSetupStepper completedSteps={[1, ...(props.verified ? [2] : []), ...(props.installationConfirmed || props.eventReceived ? [3] : []), ...(props.eventReceived ? [4] : [])]} value={step === "verify" ? 2 : step === "install" ? 3 : 4} onChange={(value) => setStep(value === 2 ? "verify" : value === 3 ? "install" : "events")}>
         <section ref={panelRef} tabIndex={-1} className={styles.card}>
           {step === 'verify' && <>
             <div className={styles.cardHead}><div><span className={styles.kicker}>STEP 02 / OWNERSHIP</span><h2>Verify your domain</h2><p>Prove you control this site before Zappa accepts events. Add this TXT record at your DNS provider.</p></div><span className={styles.status} data-ready={props.verified}>{props.verified ? 'Verified' : 'Not verified'}</span></div>
