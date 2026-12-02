@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy, Globe, Plus } from 'lucide-react';
-import { CountBadge, CountButton } from '@/components/examples/c-button-45';
+import { Check, ChevronDown, CircleAlert, CircleDashed, Copy, Globe, Plus, Search } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { CountButton } from '@/components/examples/c-button-45';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Project } from './DashboardView';
-import ProjectIcon from './ProjectIcon';
+import DnsProviderHint from './DnsProviderHint';
 import { useInstallationEvidence } from './useInstallationEvidence';
-import VerifiedBadge from './VerifiedBadge';
 import h from './home-dashboard.module.css';
 import d from './domains.module.css';
 
@@ -26,7 +26,9 @@ async function read<T>(url: string, init: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-function DomainVerification({ project, onVerified }: { project: Project; onVerified: Props['onVerified'] }) {
+function DomainVerification({ project, onVerified, installationConfirmed }: { project: Project; onVerified: Props['onVerified']; installationConfirmed: boolean }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
   const [record, setRecord] = useState<Verification | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -40,8 +42,7 @@ function DomainVerification({ project, onVerified }: { project: Project; onVerif
   const running = useRef(false);
   const checkRequest = useRef<AbortController | null>(null);
   const verified = record?.verified ?? project.verified === true;
-  const installed = useInstallationEvidence(project.id, !verified && !project.last_event_at);
-  const partial = !verified && (installed || Boolean(project.last_event_at));
+  const partial = !verified && (installationConfirmed || Boolean(project.last_event_at));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -99,20 +100,49 @@ function DomainVerification({ project, onVerified }: { project: Project; onVerif
     catch { setError('Could not copy. Select and copy the record manually.'); }
   }
   const remaining = Math.max(0, Math.ceil((nextCheck.current - clock) / 1000));
-  return <article className={`${h.card} ${d.detail}`}>
-    <div className={h.cardHead}><ProjectIcon project={project} /><span className={h.cardName}><strong>{project.name}</strong><small>{project.domain}{verified && <VerifiedBadge />}</small></span></div>
-    <div className={d.heading}><span className={h.statusPill} data-status={verified ? 'active' : 'attention'}>{verified ? 'Verified domain' : partial ? 'Partly verified · Domain verification pending' : 'Verification required'}</span><h2>{project.domain}</h2><p>{verified ? 'Domain ownership has been verified. Zappa accepts events for this domain.' : 'Zappa rejects events until the domain proves ownership. Add the TXT record at your DNS provider, then check again.'}</p></div>
+  return <div className={d.detail}>
+    <div className={d.heading}><h3 ref={heading} tabIndex={-1}>{verified ? 'Domain verified' : partial ? 'Domain verification pending' : 'Verification required'}</h3><p>{verified ? 'Domain ownership has been verified. Keep your TXT record in place.' : 'Zappa rejects events until the domain proves ownership. Add the TXT record at your DNS provider, then check again.'}</p>{verified && record?.verified_at && <p>Verified {new Date(record.verified_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}.</p>}</div>
     {!record && !error && <div className={d.loading} role="status" aria-label="Loading DNS record"><Skeleton className={d.placeholder} /><Skeleton className={d.placeholder} /></div>}
     {record && !verified && <>
+      <DnsProviderHint key={project.id} projectId={project.id} dnsName={record.dns_name} />
       <div className={d.records}><div><span>Type</span><strong>TXT</strong></div>{[[record.dns_name, 'TXT name'], [record.record, 'TXT value']].map(([value, label]) => <div key={label}><span className={d.recordLabel}>{label}</span><div className={d.copyRow}><code tabIndex={0}>{value}</code><CountButton type="button" size="icon-sm" aria-label={`Copy ${label}`} onClick={() => void copy(value, label)}>{copied === label ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}</CountButton></div></div>)}</div>
       <div className={d.actions}><CountButton type="button" disabled={checking || remaining > 0} aria-busy={checking} onClick={() => void check()}>{checking ? 'Checking DNS…' : remaining ? `Check again in ${remaining}s` : 'Check verification'}</CountButton><label className={d.auto}><input type="checkbox" checked={autoCheck} onChange={event => setAutoCheck(event.target.checked)} />Check automatically every 30 seconds</label></div>
     </>}
     <div aria-live="polite" aria-atomic="true">{notice && <p className={d.notice}>{notice}</p>}{error && <div className={d.error} role="alert"><p>{error}</p>{!record && <CountButton type="button" onClick={() => setReload(value => value + 1)}>Retry</CountButton>}</div>}{checkedAt && <p className={d.checked}>Last checked: {new Date(checkedAt).toLocaleTimeString()}</p>}</div>
-  </article>;
+  </div>;
+}
+
+export function DomainStatusBadge({ verified, partial }: { verified: boolean; partial: boolean }) {
+  const Icon = verified ? Check : partial ? CircleDashed : CircleAlert;
+  return <span className={d.status} data-state={verified ? 'verified' : partial ? 'partial' : 'unverified'}><Icon size={13} aria-hidden="true" />{verified ? 'Verified' : partial ? 'Partly verified' : 'Unverified'}</span>;
+}
+
+function DomainRow({ project, expanded, onOpen, onClose, onVerified }: { project: Project; expanded: boolean; onOpen: () => void; onClose: () => void; onVerified: Props['onVerified'] }) {
+  const installed = useInstallationEvidence(project.id, project.verified !== true && !project.last_event_at);
+  const verified = project.verified === true;
+  const partial = !verified && (installed || Boolean(project.last_event_at));
+  const reduceMotion = useReducedMotion();
+  const triggerId = `domain-toggle-${project.id}`, panelId = `domain-panel-${project.id}`;
+  const lastEvent = project.last_event_at ? Date.parse(project.last_event_at) : 0;
+  const receiving = Number.isFinite(lastEvent) && lastEvent > 0 && Date.now() - lastEvent < 120_000;
+  function close() { onClose(); window.requestAnimationFrame(() => document.getElementById(triggerId)?.focus()); }
+  return <div className={d.domainRow}>
+    <div className={d.rowHeader}><div className={d.rowIdentity}><div className={d.rowTitle}><strong>{project.domain}</strong><DomainStatusBadge verified={verified} partial={partial} /></div><p className={d.rowProject}>{project.name}</p></div><CountButton id={triggerId} type="button" className={!verified && !expanded ? d.verifyButton : undefined} aria-expanded={expanded} aria-controls={panelId} onClick={expanded ? close : onOpen}>{expanded ? 'Close' : verified ? 'Details' : 'Verify domain'}<ChevronDown size={13} className={expanded ? d.chevronOpen : undefined} aria-hidden="true" /></CountButton></div>
+    <p className={d.rowHint}>{verified ? 'Ownership verified. Keep the TXT record in place.' : partial ? 'Tracker installation confirmed. DNS ownership verification is still pending.' : 'Add a DNS TXT record to confirm you control this domain.'}</p>
+    {verified && receiving && <p className={d.eventLine}><span className={h.liveDot} aria-hidden="true" />Receiving events</p>}
+    <AnimatePresence initial={false}>{expanded && <motion.div id={panelId} role="region" aria-labelledby={triggerId} key={project.id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .2 }} className={d.panel} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); } }}><DomainVerification project={project} onVerified={onVerified} installationConfirmed={installed} /></motion.div>}</AnimatePresence>
+  </div>;
 }
 
 export default function DomainsView({ projects, selected, onOpen, onAll, onAdd, onVerified }: Props) {
-  return <div className={`${h.columns} ${h.withProjects}`}><section className={h.projects} aria-label="Domains"><header className={h.projectsHead}><h2>Domains <CountBadge count={projects.length} className={h.projectCount} /></h2>{selected ? <CountButton type="button" onClick={onAll}>All domains</CountButton> : <CountButton type="button" onClick={onAdd}><Plus aria-hidden="true" />Add domain</CountButton>}</header>
-    {selected ? <DomainVerification key={selected.id} project={selected} onVerified={onVerified} /> : projects.length ? <><p className={d.summary}>{projects.filter(item => item.verified === true).length} verified · {projects.filter(item => item.verified !== true).length} awaiting verification</p><div className={h.cards}>{projects.map(item => <article className={`${h.card} ${d.domainCard}`} key={item.id}><div className={h.cardHead}><ProjectIcon project={item} /><span className={h.cardName}><strong>{item.name}</strong><small>{item.domain}{item.verified === true && <VerifiedBadge />}</small></span></div><div className={d.cardBody}><Globe aria-hidden="true" /><strong>{item.domain}</strong><span className={h.statusPill} data-status={item.verified === true ? 'active' : 'attention'}>{item.verified === true ? 'Verified domain' : 'Verification required'}</span></div><CountButton type="button" onClick={() => onOpen(item)}>{item.verified === true ? 'Domain details' : 'Verify domain'}</CountButton></article>)}</div></> : <div className={d.empty}><Globe aria-hidden="true" /><h2>No domains yet</h2><p>Add a website to get its domain ownership record.</p><CountButton type="button" onClick={onAdd}>Add domain</CountButton></div>}
+  const [query, setQuery] = useState('');
+  const visible = projects.filter(project => project.id === selected?.id || `${project.domain} ${project.name}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const verified = projects.filter(project => project.verified === true).length;
+  return <div className={`${h.columns} ${h.withProjects}`}><section className={h.projects} aria-label="Domains"><header className={d.pageHeader}><h1>Domains</h1><p>Verify ownership so Zappa accepts events from your sites.</p></header>
+    {projects.length > 5 && <label className={d.search}><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search domains" placeholder="Search domains…" value={query} onChange={event => setQuery(event.target.value)} /></label>}
+    <div className={`${h.card} ${d.domainsCard}`}><div className={d.cardHeader}><h2><span className={d.globeTile}><Globe size={15} aria-hidden="true" /></span>Domains</h2><span>{verified} of {projects.length} verified</span></div>
+      <div className={d.rows}>{visible.map(project => <DomainRow key={project.id} project={project} expanded={selected?.id === project.id} onOpen={() => onOpen(project)} onClose={onAll} onVerified={onVerified} />)}{!projects.length && <div className={d.empty}><Globe aria-hidden="true" /><h3>No domains yet</h3><p>Add a website to get its ownership verification record.</p></div>}{projects.length > 0 && visible.length === 0 && <p className={d.noResults}>No domains match your search.</p>}</div>
+      <button className={d.addDomain} type="button" onClick={onAdd}><Plus size={16} aria-hidden="true" /><span>Add a domain, such as example.com</span></button>
+    </div>
   </section></div>;
 }
