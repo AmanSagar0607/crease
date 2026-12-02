@@ -4900,3 +4900,9 @@
   .embeddedDashboard.dashboard .main { padding: 20px 16px 32px; }
   .embeddedDashboard .overviewAudience { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* One setup blocker, using the same compact card spacing as dashboard content. */
+.analyticsDashboard .setupNotice { padding: 16px 18px; gap: 12px; border-style: solid; }
+.analyticsDashboard .setupNotice .statePanelBody strong { font-size: 13px; font-weight: 500; }
+.analyticsDashboard .setupNotice .statePanelBody p { max-width: 720px; font-size: 12px; line-height: 1.6; }
+@media (max-width: 560px) { .analyticsDashboard .setupNotice { flex-wrap: wrap; padding: 16px; } .analyticsDashboard .setupNotice > button { width: 100%; min-height: 44px; } }

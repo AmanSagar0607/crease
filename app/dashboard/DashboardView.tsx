@@ -32,7 +32,6 @@ import {
 import { ButtonGroup } from '@/components/ui/button-group';
 import { Button } from '@/components/ui/button';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList } from '@/components/ui/breadcrumb';
-import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from '@/components/ui/code-block';
 import { ProjectDeleteDialog } from '@/components/ui/project-delete-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu';
 import OverviewV1 from './OverviewV1';
@@ -47,6 +46,7 @@ import useOverviewReport from './useOverviewReport';
 import DesignLabView from './design-lab/DesignLabView';
 import HomeDashboard from './HomeDashboard';
 import { useInstallationEvidence } from './useInstallationEvidence';
+import InstallationPanel from './InstallationPanel';
 import { appendFunnelStep, buildFunnelRequest, normalizeFunnelSteps, selectFunnelStep } from './funnel-api';
 import {
   LEGACY_HASHES,
@@ -1472,6 +1472,15 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     }
   }
 
+  function openDomainVerification() {
+    if (!project) return;
+    const destination = `/dashboard/home?projectId=${encodeURIComponent(project.id)}#domains`;
+    if (isEmbedded || isHome) {
+      window.history.pushState(null, '', destination);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    } else router.push(destination);
+  }
+
   function selectTab(next: Tab) {
     setTab(next);
     if (next === 'analytics') setActiveSection('overview');
@@ -1498,7 +1507,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     }));
   }
 
-  const installationConfirmed = useInstallationEvidence(project?.id, Boolean(project && (onboarding || tab === 'installation')));
+  const installationConfirmed = useInstallationEvidence(project?.id, Boolean(project && (onboarding || tab === 'installation' || (tab === 'analytics' && !project.last_event_at && activeSection === 'overview'))));
   const partlyVerified = Boolean(project && project.verified === false && (installationConfirmed || project.last_event_at));
   const series = summary?.series ?? [];
   const hasEvents = (summary?.metrics.events ?? 0) > 0;
@@ -1785,22 +1794,21 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                         updatedLabel={`Last event ${relativeWhen(project.last_event_at)}`}
                       />
 
-                      {project.verified === false && (
-                        <div className={s.statePanel} data-tone="warn" role="status">
+                      {project.verified === false && !summaryError && (
+                        <div className={`${s.statePanel} ${s.setupNotice}`} data-tone="warn" role="status">
                           <AlertIcon className={s.icon} />
                           <div className={s.statePanelBody}>
-                            <strong>Domain not verified</strong>
+                            <strong>{partlyVerified ? 'Tracker installed · domain verification pending' : 'Verify your domain to start collecting'}</strong>
                             <p>
-                              Zappa rejects events until {project.domain} proves ownership. Finish verification to
-                              start collecting.
+                              {partlyVerified ? `Your tracker is configured for this project. Add the DNS TXT record for ${project.domain} to allow events.` : `Confirm ownership of ${project.domain}, then install the tracker and open your site to send the first event.`}
                             </p>
                           </div>
                           <button
                             className={`${s.btn} ${s.btnSecondary}`}
                             type="button"
-                            onClick={() => selectTab('installation')}
+                            onClick={openDomainVerification}
                           >
-                            Finish setup
+                            Verify domain
                           </button>
                         </div>
                       )}
@@ -1822,23 +1830,23 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                         </div>
                       )}
 
-                      {!summaryError && !summaryBusy && summary && !hasEvents && activeSection !== 'journeys' && activeSection !== 'revenue' && activeSection !== 'customers' && (
-                        <div className={s.statePanel} data-tone="empty" role="status">
+                      {project.verified === true && !summaryError && !summaryBusy && summary && !hasEvents && activeSection !== 'journeys' && activeSection !== 'revenue' && activeSection !== 'customers' && (
+                        <div className={`${s.statePanel} ${s.setupNotice}`} data-tone="empty" role="status">
                           <ZapIcon className={s.icon} />
                           <div className={s.statePanelBody}>
-                            <strong>{activeFilter ? 'No events match this filter' : 'No events yet'}</strong>
+                            <strong>{activeFilter ? 'No events match this filter' : project.last_event_at ? 'No events in this period' : 'No events yet'}</strong>
                             <p>
                               {activeFilter
                                 ? 'Clear the property filter or choose another value.'
-                                : 'Install the tracker, verify your domain, and open your site to send the first event.'}
+                                : project.last_event_at ? 'Your site has sent events before. Choose another date range or refresh to check for newer activity.' : installationConfirmed ? 'Your domain is verified and the tracker is installed. Open your site to send the first event.' : 'Your domain is verified. Add or confirm the tracker installation, then open your site to send the first event.'}
                             </p>
                           </div>
                           <button
                             className={`${s.btn} ${s.btnSecondary}`}
                             type="button"
-                            onClick={() => (activeFilter ? clearPropertyFilter() : selectTab('installation'))}
+                            onClick={() => (activeFilter ? clearPropertyFilter() : project.last_event_at ? refreshAnalytics() : selectTab('installation'))}
                           >
-                            {activeFilter ? 'Clear filter' : 'Open installation'}
+                            {activeFilter ? 'Clear filter' : project.last_event_at ? 'Refresh data' : 'Open installation'}
                           </button>
                         </div>
                       )}
@@ -2138,7 +2146,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                         ) : (
                           <div className={s.emptyBlock}>
                             <ZapIcon className={s.icon} />
-                            <strong>{activeFilter ? 'No events match this filter' : 'No events yet'}</strong>
+                            <strong>{activeFilter ? 'No events match this filter' : project.last_event_at ? 'No events in this period' : 'No events yet'}</strong>
                             <span>
                               {activeFilter
                                 ? 'Try another property value or clear the filter.'
@@ -2152,144 +2160,18 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                     </>
                   )}
 
-                  {tab === 'installation' && (
-                    <div className={s.installGrid}>
-                      <section className={s.installCopy}>
-                        <p className={s.eyebrow}>GET CONNECTED / 01</p>
-                        <h2>Bring your site into focus.</h2>
-                        <button className={`${s.btn} ${s.btnQuiet}`} type="button" onClick={() => { setOnboarding(true); window.history.replaceState(null, '', `/dashboard/projects/${encodeURIComponent(project.id)}?onboarding=1`); }}>Open setup guide</button>
-                        <p>
-                          Add this snippet to your site after obtaining any required visitor consent. The collector URL
-                          must be publicly reachable by your visitors.
-                        </p>
-                        {!writeKey ? (
-                          <div className={s.keyNotice} role="status">
-                            <strong>{project.has_write_key ? 'Key is stored in another browser' : 'Generate a write key'}</strong>
-                            <p>
-                              {project.has_write_key
-                                ? 'Reveal a key here by rotating it. The current key will stop working immediately, so update all installed copies.'
-                                : 'Zappa rejects events without a valid per-project write key. Generate one before copying the installation code.'}
-                            </p>
-                            <button className={`${s.btn} ${s.btnSecondary}`} type="button" onClick={generateWriteKey}>
-                              {project.has_write_key ? 'Rotate & reveal key' : 'Generate write key'}
-                            </button>
-                          </div>
-                        ) : (
-                          <div className={s.keyStatus}>
-                            <p>Write key ready. This is public browser configuration embedded in your site.</p>
-                            <code>{showWriteKey ? writeKey : `${writeKey.slice(0, 9)}${'•'.repeat(18)}`}</code>{' '}
-                            <button className={s.keyRotate} type="button" onClick={() => setShowWriteKey((value) => !value)}>
-                              {showWriteKey ? 'Hide key' : 'Reveal key'}
-                            </button>{' '}
-                            <button className={s.keyRotate} type="button" onClick={generateWriteKey}>Rotate key</button>
-                          </div>
-                        )}
-                        {keyNotice && (
-                          <p className={s.keyStatus} role="status">
-                            {keyNotice}
-                          </p>
-                        )}
-                        <div className={s.setupCheck} data-ready={project.last_event_at ? 'true' : 'false'} role="status" aria-live="polite">
-                          <span className={s.setupDot} aria-hidden="true" />
-                          <div className={s.setupCheckBody}>
-                            <strong>{project.last_event_at ? 'Events received' : project.verified === false ? 'Domain verification pending' : 'Waiting for the first event'}</strong>
-                            <p>
-                              {project.last_event_at
-                                ? `Events are arriving. Last event ${relativeWhen(project.last_event_at)}.`
-                                : project.verified === false ? 'Verify domain ownership below before Zappa can accept the first event.' : 'Keep this tab open. Zappa checks for events every 10 seconds.'}
-                            </p>
-                            {setupCheckAt && <small>Last checked {relativeWhen(setupCheckAt)}</small>}
-                            {!project.last_event_at && setupNotice && <small>{setupNotice}</small>}
-                          </div>
-                          <button className={`${s.btn} ${s.btnQuiet}`} type="button" onClick={() => void pollSetup()} disabled={setupChecking}>
-                            {setupChecking ? 'Checking…' : 'Check now'}
-                          </button>
-                        </div>
-                        <div className={s.stepList}>
-                          {[
-                            ['Paste the snippet', 'Place it in your document head so every page loads the tracker.'],
-                            ['Set your endpoint', 'Point the tracker at your own collector or the hosted endpoint.'],
-                            ['Watch data arrive', project.last_event_at ? 'Events are arriving for this project.' : 'Open the analytics tab — events appear within seconds.'],
-                          ].map(([title, copy], index) => (
-                            <div className={s.stepItem} key={title}>
-                              <span className={s.stepNum} aria-hidden="true">
-                                0{index + 1}
-                              </span>
-                              <div>
-                                <strong>{title}</strong>
-                                <p>{copy}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                        <div className={s.installFooter}>
-                          <button className={`${s.btn} ${s.btnSecondary}`} type="button" onClick={copySnippet} disabled={!writeKey}>
-                            {copied ? <CheckIcon className={s.iconSm} /> : <CopyIcon className={s.iconSm} />}
-                            {copied ? 'Copied' : 'Copy installation code'}
-                          </button>
-                          <button className={`${s.btn} ${s.btnQuiet}`} type="button" onClick={() => selectTab('integrations')}>
-                            Open integrations
-                          </button>
-                        </div>
-                      </section>
-
-                      <div>
-                        <div className={s.verifyCard}>
-                          <div className={s.verifyHead}>
-                            <span className={s.verifyBadge} data-verified={verification?.verified ? 'true' : 'false'}>
-                              {verification?.verified ? 'Domain verified' : partlyVerified ? 'Partly verified · Domain verification pending' : 'Verification required'}
-                            </span>
-                            <span className={s.verifyDomain}>{project.domain}</span>
-                          </div>
-                          <p className={s.verifyCopy}>
-                            {verification?.verified
-                              ? 'Zappa accepts events for this domain. Keep your verification record in place.'
-                              : 'Zappa rejects events until the domain proves ownership. Add the TXT record at your DNS provider, then check again.'}
-                          </p>
-                          {!verification?.verified && verification && (
-                            <div className={s.verifyRows}>
-                              <div className={s.verifyRow}>
-                                <span>TXT name: _Zappa-verification.{project.domain}</span>
-                                <code>{verification.record}</code>
-                              </div>
-                            </div>
-                          )}
-                          <button
-                            className={`${s.btn} ${s.btnSecondary}`}
-                            type="button"
-                            onClick={checkVerification}
-                            disabled={verificationBusy || verification?.verified}
-                          >
-                            {verificationBusy ? 'Checking…' : verification?.verified ? 'Verified' : 'Check verification'}
-                          </button>
-                          {verificationNotice && (
-                            <p className={s.verifyNotice} role="status">
-                              {verificationNotice}
-                            </p>
-                          )}
-                        </div>
-                        <div className={s.codeCard}>
-                          <CodeBlock className={`${s.code} ${s.installCodeBlock}`}>
-                            <CodeBlockHeader className={s.installCodeHeader}>
-                              <CodeBlockTitle>INSTALLATION CODE</CodeBlockTitle>
-                              <CodeBlockActions>
-                                <CodeBlockCopyButton value={snippet} disabled={!writeKey} />
-                              </CodeBlockActions>
-                            </CodeBlockHeader>
-                            <CodeBlockContent>{snippet}</CodeBlockContent>
-                          </CodeBlock>
-                          <div className={s.codeMeta}>
-                            <span>Project {project.id.slice(0, 8)}</span>
-                            <span>Async · defer</span>
-                            <span>No cookies required</span>
-                          </div>
-                        </div>
-                        <p className={s.updated} style={{ marginTop: 10 }}>
-                          Consent-first by default. Only initialize tracking when your policy allows it.
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                  {tab === 'installation' && <InstallationPanel key={project.id}
+                    project={project} verification={verification} installationConfirmed={installationConfirmed}
+                    writeKey={writeKey} snippet={snippet} endpoint={collector}
+                    showWriteKey={showWriteKey} copied={copied} keyNotice={keyNotice}
+                    verificationBusy={verificationBusy} verificationNotice={verificationNotice}
+                    setupChecking={setupChecking} setupNotice={setupNotice}
+                    lastChecked={setupCheckAt ? relativeWhen(setupCheckAt) : null} lastEvent={relativeWhen(project.last_event_at)}
+                    onToggleKey={() => setShowWriteKey(value => !value)} onGenerateKey={() => void generateWriteKey()}
+                    onCopyCode={() => void copySnippet()} onVerify={() => void checkVerification()} onCheckEvents={() => void pollSetup()}
+                    onOpenGuide={() => { setOnboarding(true); window.history.replaceState(null, '', `/dashboard/projects/${encodeURIComponent(project.id)}?onboarding=1`); }}
+                    onOpenDomains={openDomainVerification} onOpenIntegrations={() => selectTab('integrations')}
+                  />}
 
                   {tab === 'integrations' && (
                     <div className={s.integrations}>
