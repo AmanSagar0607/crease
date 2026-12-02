@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ExternalLink, Globe } from 'lucide-react';
 import { CountButton } from '@/components/examples/c-button-45';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DNS_PROVIDERS, type DnsProviderId, type DnsProviderResult } from '@/lib/dns-providers';
 import d from './domains.module.css';
 
 export default function DnsProviderHint({ projectId, dnsName }: { projectId: string; dnsName: string }) {
+  const providerId = useId();
   const [result, setResult] = useState<DnsProviderResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -47,7 +49,19 @@ export default function DnsProviderHint({ projectId, dnsName }: { projectId: str
       {error && <p className={d.error} role="alert">{error}</p>}
       {result && !busy && <p>{result.providerId ? `Your nameservers point to ${DNS_PROVIDERS.find(item => item.id === result.providerId)?.name}. Add the TXT record there.` : result.nameservers.length ? "We found your nameservers, but couldn't identify the provider. Choose it below or ask the person who manages your DNS." : "We couldn't find nameservers for this domain. Check your domain's DNS settings or choose your provider below."}</p>}
     </div>
-    <label className={d.providerSelect}>DNS provider<select value={choice} onChange={event => setChoice(event.target.value as typeof choice)}><option value="">{result?.providerId ? 'Use detected provider' : 'Choose a provider (optional)'}</option>{DNS_PROVIDERS.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}<option value="other">Other / not sure</option></select></label>
+    <div className={d.providerSelect}>
+      <label htmlFor={providerId}>DNS provider</label>
+      <Select value={choice || 'auto'} onValueChange={value => setChoice(value === 'auto' ? '' : value as typeof choice)}>
+        <SelectTrigger id={providerId}><SelectValue /></SelectTrigger>
+        <SelectContent position="popper" align="start">
+          <SelectGroup>
+            <SelectItem value="auto">{result?.providerId ? 'Use detected provider' : 'Choose a provider (optional)'}</SelectItem>
+            {DNS_PROVIDERS.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}
+            <SelectItem value="other">Other / not sure</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </div>
     {provider && <div className={d.providerGuide}><strong>{choice ? `Add the record at ${provider.name}` : `${provider.name} DNS instructions`}</strong><p>{provider.instructions}</p><a href={provider.helpUrl} target="_blank" rel="noopener noreferrer">Open {provider.name} guide <ExternalLink size={13} aria-hidden="true" /></a>{relativeName && <p>If the dashboard automatically appends <code>{result?.zone}</code>, enter only <code>{relativeName}</code> in its Host/Name field. Keep the TXT value exactly as shown.</p>}</div>}
     {choice === 'other' && <p>Open the DNS zone at your current DNS hosting service and add a TXT record using the exact name and value below. You do not need to transfer your domain or change nameservers.</p>}
     {!!result?.nameservers.length && <details className={d.nameservers}><summary>Nameservers used for detection</summary><ul>{result.nameservers.map(name => <li key={name}><code>{name}</code></li>)}</ul></details>}

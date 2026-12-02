@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, CircleAlert, CircleDashed, Copy, Globe, Plus, Search } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert, CircleDashed, Copy, Globe, Plus, Search, Star } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CountButton } from '@/components/examples/c-button-45';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Project } from './DashboardView';
 import DnsProviderHint from './DnsProviderHint';
+import { compareProjectPriority } from './project-order';
 import { useInstallationEvidence } from './useInstallationEvidence';
 import h from './home-dashboard.module.css';
 import d from './domains.module.css';
@@ -127,7 +128,7 @@ function DomainRow({ project, expanded, onOpen, onClose, onVerified }: { project
   const receiving = Number.isFinite(lastEvent) && lastEvent > 0 && Date.now() - lastEvent < 120_000;
   function close() { onClose(); window.requestAnimationFrame(() => document.getElementById(triggerId)?.focus()); }
   return <div className={d.domainRow}>
-    <div className={d.rowHeader}><div className={d.rowIdentity}><div className={d.rowTitle}><strong>{project.domain}</strong><DomainStatusBadge verified={verified} partial={partial} /></div><p className={d.rowProject}>{project.name}</p></div><CountButton id={triggerId} type="button" className={!verified && !expanded ? d.verifyButton : undefined} aria-expanded={expanded} aria-controls={panelId} onClick={expanded ? close : onOpen}>{expanded ? 'Close' : verified ? 'Details' : 'Verify domain'}<ChevronDown size={13} className={expanded ? d.chevronOpen : undefined} aria-hidden="true" /></CountButton></div>
+    <div className={d.rowHeader}><div className={d.rowIdentity}><div className={d.rowTitle}><strong>{project.domain}</strong>{project.is_favorite && <Star size={12} fill="currentColor" aria-label="Favourite project" />}<DomainStatusBadge verified={verified} partial={partial} /></div><p className={d.rowProject}>{project.name}</p></div><CountButton id={triggerId} type="button" className={!verified && !expanded ? d.verifyButton : undefined} aria-expanded={expanded} aria-controls={panelId} onClick={expanded ? close : onOpen}>{expanded ? 'Close' : verified ? 'Details' : 'Verify domain'}<ChevronDown size={13} className={expanded ? d.chevronOpen : undefined} aria-hidden="true" /></CountButton></div>
     <p className={d.rowHint}>{verified ? 'Ownership verified. Keep the TXT record in place.' : partial ? 'Tracker installation confirmed. DNS ownership verification is still pending.' : 'Add a DNS TXT record to confirm you control this domain.'}</p>
     {verified && receiving && <p className={d.eventLine}><span className={h.liveDot} aria-hidden="true" />Receiving events</p>}
     <AnimatePresence initial={false}>{expanded && <motion.div id={panelId} role="region" aria-labelledby={triggerId} key={project.id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .2 }} className={d.panel} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); } }}><DomainVerification project={project} onVerified={onVerified} installationConfirmed={installed} /></motion.div>}</AnimatePresence>
@@ -136,7 +137,7 @@ function DomainRow({ project, expanded, onOpen, onClose, onVerified }: { project
 
 export default function DomainsView({ projects, selected, onOpen, onAll, onAdd, onVerified }: Props) {
   const [query, setQuery] = useState('');
-  const visible = projects.filter(project => project.id === selected?.id || `${project.domain} ${project.name}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const visible = projects.filter(project => project.id === selected?.id || `${project.domain} ${project.name}`.toLowerCase().includes(query.trim().toLowerCase())).sort(compareProjectPriority);
   const verified = projects.filter(project => project.verified === true).length;
   return <div className={`${h.columns} ${h.withProjects}`}><section className={h.projects} aria-label="Domains"><header className={d.pageHeader}><h1>Domains</h1><p>Verify ownership so Zappa accepts events from your sites.</p></header>
     {projects.length > 5 && <label className={d.search}><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search domains" placeholder="Search domains…" value={query} onChange={event => setQuery(event.target.value)} /></label>}

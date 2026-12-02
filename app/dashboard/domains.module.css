@@ -58,14 +58,14 @@
 .provider .error { color: var(--negative); }
 .providerHead > button { flex: none; }
 .providerSelect { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
-.providerSelect select { min-height: 40px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; }
+.providerSelect [data-slot='select-trigger'] { min-height: 40px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; }
 .providerGuide { padding-top: 14px; border-top: 1px solid var(--line); }
 .providerGuide a { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .provider code { overflow-wrap: anywhere; font-size: 12px; }
 .nameservers { color: var(--muted); font-size: 12px; }
 .nameservers summary { cursor: pointer; }
 .nameservers ul { margin: 8px 0 0; padding-inline-start: 18px; }
-@media (max-width: 560px) { .provider { padding: 12px; } .providerHead { flex-direction: column; } .providerHead > button { width: 100%; min-height: 44px; } .providerSelect select { min-height: 44px; } }
+@media (max-width: 560px) { .provider { padding: 12px; } .providerHead { flex-direction: column; } .providerHead > button { width: 100%; min-height: 44px; } .providerSelect [data-slot='select-trigger'] { min-height: 44px; } }
 .placeholder { height: 52px; }
 .empty { display: grid; justify-items: center; gap: 12px; padding: 60px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 14px; }
 .empty > svg { color: var(--muted); }
