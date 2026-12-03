@@ -6,6 +6,7 @@ import './globals.css';
 import ThemeProvider from './theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { clerkConfigured } from '@/lib/clerk-config';
+import { Analytics } from '@aman-sagar06077/zappa-analytics/next';
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
@@ -50,6 +51,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         {clerkConfigured ? <ClerkProvider appearance={clerkAppearance}>{app}</ClerkProvider> : app}
+        <Analytics
+          projectId={process.env.NEXT_PUBLIC_ZAPPA_PROJECT_ID!}
+          writeKey={process.env.NEXT_PUBLIC_ZAPPA_WRITE_KEY!}
+          endpoint={process.env.NEXT_PUBLIC_ZAPPA_ENDPOINT}
+        />
       </body>
     </html>
   );
