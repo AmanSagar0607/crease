@@ -209,6 +209,51 @@ export type AiTrafficPoint = {
   crawler_requests: number;
 };
 
+/** Sparse UTC hour buckets; first/last timestamps describe observations in that bucket. */
+export type AiCrawlerBucket = {
+  date: string;
+  crawler: string;
+  organization: string;
+  category: string;
+  path: string;
+  verification_status: 'verified' | 'failed' | 'unverified';
+  requests: number;
+  first_seen: string;
+  last_seen: string;
+};
+
+/** Opaque IDs permit exact distinct visitors after local source/page filtering. */
+export type AiReferralSession = {
+  session_id: string;
+  visitor_id: string;
+  platform: string;
+  path: string;
+  started_at: string;
+};
+
+/** Visitor activity is separate from new sessions so cross-window sessions still count. */
+export type AiReferralVisitorActivity = {
+  visitor_id: string;
+  platform: string;
+  path: string;
+  occurred_at: string;
+};
+
+export type AiTrafficExplorerPeriod = {
+  crawler_buckets: AiCrawlerBucket[];
+  referral_sessions: AiReferralSession[];
+  referral_visitors: AiReferralVisitorActivity[];
+  truncated: boolean;
+};
+
+export type AiTrafficExplorer = {
+  current: AiTrafficExplorerPeriod;
+  previous: AiTrafficExplorerPeriod;
+  collector_latest_at: string | null;
+  limit: number;
+  timezone: 'UTC';
+};
+
 export type AiTrafficReport = {
   model: AttributionModel;
   crawler_key_configured: boolean;
@@ -224,6 +269,8 @@ export type AiTrafficReport = {
     recent: AiCrawlerRecentRow[];
   };
   series: AiTrafficPoint[];
+  /** Older deployments may omit this read-only explorer extension. */
+  explorer?: AiTrafficExplorer;
 };
 
 export type Report = {

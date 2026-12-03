@@ -15,17 +15,19 @@ type Options = {
 
 /** Fetches the shared UTC overview report used by Overview, Acquisition, Campaigns and Pages. */
 export default function useOverviewReport({ projectId, range, model, conversionEvent, refresh, enabled = true }: Options) {
-  const [report, setReport] = useState<Report | null>(null);
+  const [snapshot, setSnapshot] = useState<{ scope: string; report: Report } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const start = range?.start ?? '';
   const end = range?.end ?? '';
   const active = enabled && Boolean(projectId && start && end);
+  const scope = JSON.stringify([projectId,start,end,model,conversionEvent]);
+  const report = active && snapshot?.scope === scope ? snapshot.report : null;
 
   useEffect(() => {
     if (!active) {
-      setReport(null);
+      setSnapshot(null);
       setLoading(false);
       setError('');
       return;
@@ -33,7 +35,6 @@ export default function useOverviewReport({ projectId, range, model, conversionE
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    setReport(null);
     const params = new URLSearchParams({ start, end, model });
     if (conversionEvent) params.set('conversion_event', conversionEvent);
     fetch(`/api/projects/${encodeURIComponent(projectId)}/overview?${params}`, {
@@ -45,7 +46,7 @@ export default function useOverviewReport({ projectId, range, model, conversionE
         return res.json() as Promise<Report>;
       })
       .then((data) => {
-        if (!controller.signal.aborted) setReport(data);
+        if (!controller.signal.aborted) setSnapshot({scope, report:data});
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Overview unavailable.');
@@ -54,7 +55,7 @@ export default function useOverviewReport({ projectId, range, model, conversionE
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [projectId, start, end, model, conversionEvent, refresh, active, attempt]);
+  }, [projectId, start, end, model, conversionEvent, refresh, active, attempt, scope]);
 
   return { report, loading, error, retry: () => setAttempt((value) => value + 1) };
 }

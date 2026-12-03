@@ -3,12 +3,12 @@ import { Spinner } from '@/components/ui/spinner';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { Info } from 'lucide-react';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
 import TrafficChart from './TrafficChart';
+import AiTrafficCard from './ai-traffic/AiTrafficCard';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
 import { attributionValue, sourceDescription, sourceLabel } from './attribution';
 import CampaignLinkBuilder from './CampaignLinkBuilder';
@@ -131,25 +131,6 @@ function AnimatedMetric({ value, rate = false, active, delay = 0 }: {
 }
 
 export default function OverviewV1({ projectId, report, loading, error, onRetry, model, conversionEvent, audience, previewMotion = false, onNavigate }: Props) {
-  const [aiTab, setAiTab] = useState<'referrals' | 'crawlers'>('referrals');
-  const [newCrawlerKey, setNewCrawlerKey] = useState('');
-  const [keyBusy, setKeyBusy] = useState(false);
-  const [keyError, setKeyError] = useState('');
-  // Older API deployments may return the pre-AI Traffic overview contract during rollout.
-  const aiTraffic = report?.ai_traffic;
-  const crawlerKeyConfigured = Boolean(newCrawlerKey || aiTraffic?.crawler_key_configured);
-  async function rotateCrawlerKey() {
-    if (crawlerKeyConfigured && !window.confirm('Replace the crawler key? The key currently deployed on your website will stop working. Update ZAPPA_CRAWLER_KEY and redeploy your website after rotating.')) return;
-    setKeyBusy(true); setKeyError(''); setNewCrawlerKey('');
-    try {
-      const response = await fetch(`/api/projects/${encodeURIComponent(projectId ?? '')}/ai-crawler-key`, { method: 'POST', credentials: 'same-origin' });
-      if (!response.ok) throw new Error(`Key generation failed (${response.status}).`);
-      const payload = await response.json() as { crawler_key?: string };
-      if (!payload.crawler_key) throw new Error('The server did not return a crawler key.');
-      setNewCrawlerKey(payload.crawler_key);
-    } catch (reason) { setKeyError(reason instanceof Error ? reason.message : 'Could not generate a crawler key.'); }
-    finally { setKeyBusy(false); }
-  }
   const [sourceSearch, setSourceSearch] = useState('');
   const [overviewTab, setOverviewTab] = useState<'acquisition' | 'pages' | 'activity'>('acquisition');
   const [chartVisible, setChartVisible] = useState(false);
@@ -204,14 +185,14 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
 
   return (
     <section ref={overviewRef} className={`${s.overview}${previewMotion ? ` ${s.previewMotion}` : ''}`} id="overview" tabIndex={-1} aria-label="Business overview">
-      {loading ? (
+      {loading && !report ? (
         <div className={s.skeletonGrid} aria-busy="true" role="status">
           <span><Spinner aria-hidden="true" /> Loading overview…</span>
           {[0, 1, 2, 3].map((key) => (
             <i key={key} />
           ))}
         </div>
-      ) : error ? (
+      ) : error && !report ? (
         <div className={s.error} role="alert">
           <strong>Could not load overview</strong>
           <p>{error}</p>
@@ -299,7 +280,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               />
             </section>
 
-            <div className={s.insightsBento}>
+            <div>
               <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
                 <div className={s.sectionHead}>
                   <div><span className={s.eyebrow}>EXPLORE</span><h3 id="quick-insights-title">Traffic details</h3><p>Switch between your top sources, entry pages, and latest activity.</p></div>
@@ -337,38 +318,10 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 </div>
               </section>
 
-              <section className={`${s.panel} ${s.aiPreview}`} aria-labelledby="ai-preview-title">
-                <div className={s.sectionHead}><div><span className={s.eyebrow}>AI TRAFFIC</span><h3 id="ai-preview-title">AI referrals &amp; crawlers</h3><p>Observed in the selected date range using {model.replaceAll('_', ' ')} attribution.</p></div></div>
-                <div className={s.insightTabs} role="tablist" aria-label="AI traffic views">
-                  <button type="button" role="tab" aria-selected={aiTab === 'referrals'} onClick={() => setAiTab('referrals')}>AI referrals</button>
-                  <button type="button" role="tab" aria-selected={aiTab === 'crawlers'} onClick={() => setAiTab('crawlers')}>AI crawlers</button>
-                </div>
-                {aiTab === 'referrals' ? <>
-                  {aiTraffic && <p><strong>{display(aiTraffic.referrals.metrics.visitors)}</strong> visitors · <strong>{display(aiTraffic?.referrals.metrics.sessions ?? 0)}</strong> sessions · <strong>{display(aiTraffic.referrals.metrics.pageviews)}</strong> page views</p>}
-                  {(aiTraffic?.referrals.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.referrals.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={`${row.platform}-${row.referrer_hostname}`}><span><i />{row.platform}<small>{row.referrer_hostname}</small></span><b>{display(row.visitors)}</b></div>)}</div> : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>{aiTraffic ? 'No visits from AI referrals in this period. AI links without a referrer or campaign tag may appear as Direct / unattributed.' : 'AI referral report unavailable. This does not mean there were zero visits.'}</EmptyDescription></EmptyHeader></Empty>}
-                </> : <>
-                  {aiTraffic && <p><strong>{display(aiTraffic.crawlers.metrics.requests)}</strong> requests · <strong>{display(aiTraffic?.crawlers.metrics.unique_crawlers ?? 0)}</strong> crawler types · {aiTraffic.crawlers.metrics.pages} pages</p>}
-                  {(aiTraffic?.crawlers.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.crawlers.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={row.crawler}><span><i />{row.crawler}<small>{row.category} · {row.verification_status}</small></span><b>{display(row.requests)}</b></div>)}</div> : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>{aiTraffic ? (aiTraffic.crawler_key_configured ? 'No crawler requests observed in this period. A configured key does not confirm the server collector is installed.' : 'Crawler setup needed. Browser tracking cannot observe crawlers that do not run JavaScript.') : 'Crawler report unavailable. Request counts could not be determined.'}</EmptyDescription></EmptyHeader></Empty>}
-                  {aiTraffic?.crawlers.recent.slice(0, 3).map((row) => (
-                    <div className={s.insightRow} key={row.request_id}>
-                      <span>
-                        <strong>{row.crawler} · {row.path}</strong>
-                        <small>{row.hostname} · {row.method} {row.status_code === 0 ? 'status not captured' : row.status_code} · unverified UA match</small>
-                      </span>
-                      <b className={s.insightTime}>{formatIstStamp(row.requested_at)}</b>
-                    </div>
-                  ))}
-                  <p role="status">{crawlerKeyConfigured ? 'Private crawler key configured. Keep the key already deployed on your website.' : aiTraffic ? 'No private crawler key configured for this project.' : 'Crawler configuration could not be loaded.'}</p>
-                  {aiTraffic?.crawlers.metrics.latest_at && <p>Last crawler request received: {formatIstStamp(aiTraffic.crawlers.metrics.latest_at)}</p>}
-                  {projectId && <button type="button" onClick={() => void rotateCrawlerKey()} disabled={keyBusy || !aiTraffic}>{keyBusy ? 'Generating…' : crawlerKeyConfigured ? 'Rotate private crawler key' : 'Generate private crawler key'}</button>}
-                  {keyError && <p role="alert">{keyError}</p>}
-                  {newCrawlerKey && <p role="status">Copy this private key now; it is shown once: <code>{newCrawlerKey}</code></p>}
-                  <p className={s.demoNote}>A search or mention in an AI answer does not confirm a new visit. Crawler requests appear after an AI service fetches a page and the site collector delivers it. Check your hosting logs for Zappa crawler telemetry diagnostics and any CDN bot challenges. AI referrals require a visitor click with source information.</p>
-                  <p className={s.demoNote}>For Next.js/Vercel, install a site-side server collector and set <code>ZAPPA_PROJECT_ID</code> and <code>ZAPPA_CRAWLER_KEY</code> in the tracked site’s server environment. Never expose the crawler key with a <code>NEXT_PUBLIC_</code> prefix. <Link href="/docs#ai-crawlers">Setup guide</Link>. User-Agent matches are unverified.</p>
-                </>}
-                <div className={s.aiPreviewChart} aria-label="AI traffic over time">{aiTraffic?.series.map((point) => <span key={point.date} title={`${point.date}: ${point.referral_visitors} referral visitors, ${point.crawler_requests} crawler requests`} style={{ display: 'inline-block', height: `${Math.max(2, Math.min(36, point.referral_visitors + point.crawler_requests))}px`, width: `${Math.max(2, 92 / Math.max(1, (aiTraffic?.series.length ?? 0)))}%`, marginRight: 2, background: 'var(--accent-line)', verticalAlign: 'bottom' }} />)}</div>
-              </section>
+
             </div>
+
+            <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} />
 
             <div className={s.twoCol}>
               <section className={s.panel} id="acquisition" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
