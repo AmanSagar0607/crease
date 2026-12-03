@@ -75,8 +75,16 @@ export function createWebCrawlerCollector({
         body: JSON.stringify(payload),
         signal: controller.signal,
       }))
-      .then((response) => {
-        if (typeof response?.status === 'number' && response.status >= 400) diagnose('collector_http_error', response.status);
+      .then(async (response) => {
+        if (typeof response?.status === 'number' && response.status >= 400) {
+          diagnose('collector_http_error', response.status);
+          return;
+        }
+        if (typeof response?.json !== 'function') return;
+        try {
+          const result = await response.json();
+          if (result.accepted === 0) diagnose('collector_no_requests_accepted', response.status);
+        } catch { diagnose('collector_invalid_response', response.status); }
       })
       .catch(() => diagnose(controller.signal.aborted ? 'collector_timeout' : 'collector_transport_error'))
       .finally(() => clearTimeout(timeout));

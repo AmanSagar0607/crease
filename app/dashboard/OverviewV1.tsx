@@ -137,7 +137,9 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
   const [keyError, setKeyError] = useState('');
   // Older API deployments may return the pre-AI Traffic overview contract during rollout.
   const aiTraffic = report?.ai_traffic;
+  const crawlerKeyConfigured = Boolean(newCrawlerKey || aiTraffic?.crawler_key_configured);
   async function rotateCrawlerKey() {
+    if (crawlerKeyConfigured && !window.confirm('Replace the crawler key? The key currently deployed on your website will stop working. Update ZAPPA_CRAWLER_KEY and redeploy your website after rotating.')) return;
     setKeyBusy(true); setKeyError(''); setNewCrawlerKey('');
     try {
       const response = await fetch(`/api/projects/${encodeURIComponent(projectId ?? '')}/ai-crawler-key`, { method: 'POST', credentials: 'same-origin' });
@@ -356,9 +358,12 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       <b className={s.insightTime}>{formatIstStamp(row.requested_at)}</b>
                     </div>
                   ))}
-                  {projectId && <button type="button" onClick={() => void rotateCrawlerKey()} disabled={keyBusy}>{keyBusy ? 'Generating…' : 'Generate / rotate private crawler key'}</button>}
+                  <p role="status">{crawlerKeyConfigured ? 'Private crawler key configured. Keep the key already deployed on your website.' : aiTraffic ? 'No private crawler key configured for this project.' : 'Crawler configuration could not be loaded.'}</p>
+                  {aiTraffic?.crawlers.metrics.latest_at && <p>Last crawler request received: {formatIstStamp(aiTraffic.crawlers.metrics.latest_at)}</p>}
+                  {projectId && <button type="button" onClick={() => void rotateCrawlerKey()} disabled={keyBusy || !aiTraffic}>{keyBusy ? 'Generating…' : crawlerKeyConfigured ? 'Rotate private crawler key' : 'Generate private crawler key'}</button>}
                   {keyError && <p role="alert">{keyError}</p>}
                   {newCrawlerKey && <p role="status">Copy this private key now; it is shown once: <code>{newCrawlerKey}</code></p>}
+                  <p className={s.demoNote}>A search or mention in an AI answer does not confirm a new visit. Crawler requests appear after an AI service fetches a page and the site collector delivers it. Check your hosting logs for Zappa crawler telemetry diagnostics and any CDN bot challenges. AI referrals require a visitor click with source information.</p>
                   <p className={s.demoNote}>For Next.js/Vercel, install a site-side server collector and set <code>ZAPPA_PROJECT_ID</code> and <code>ZAPPA_CRAWLER_KEY</code> in the tracked site’s server environment. Never expose the crawler key with a <code>NEXT_PUBLIC_</code> prefix. <Link href="/docs#ai-crawlers">Setup guide</Link>. User-Agent matches are unverified.</p>
                 </>}
                 <div className={s.aiPreviewChart} aria-label="AI traffic over time">{aiTraffic?.series.map((point) => <span key={point.date} title={`${point.date}: ${point.referral_visitors} referral visitors, ${point.crawler_requests} crawler requests`} style={{ display: 'inline-block', height: `${Math.max(2, Math.min(36, point.referral_visitors + point.crawler_requests))}px`, width: `${Math.max(2, 92 / Math.max(1, (aiTraffic?.series.length ?? 0)))}%`, marginRight: 2, background: 'var(--accent-line)', verticalAlign: 'bottom' }} />)}</div>
