@@ -20,3 +20,5 @@
 @media(max-width:600px){.toolbar .segmented{flex-wrap:nowrap}.toolbar .segmented button>svg{display:none}}
 
 .tabCount{opacity:1;color:var(--ai-muted);font-size:10px}@media(max-width:600px){.tabCount{font-size:10px}.mainTabs .segmented button{min-height:44px!important}}
+
+.crawlerIdentity { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; }

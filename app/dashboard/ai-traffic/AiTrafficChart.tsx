@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { PlotPoint } from './data';
 import s from './ai-traffic.module.css';
+import AiProviderIcon from './AiProviderIcon';
 
 export type ChartSeries = { id: string; key: string; name: string; color: string };
 export function bucketLabel(value: string, hourly = false) { return new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', ...(hourly ? { hour: 'numeric' as const } : {}), timeZone: 'UTC' }); }
@@ -11,7 +12,7 @@ function relativeDate(value: string) { const today=new Date().toISOString().slic
 export function ChartTooltip({ active, payload, series, hourly=false }: { active?: boolean; payload?: ReadonlyArray<{ payload?: PlotPoint }>; series: ChartSeries[]; hourly?:boolean }) {
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
-  return <div className={s.chartTooltip}><div><strong>{bucketLabel(point.date,hourly)}</strong>{point.spike && <span>Spike</span>}</div>{series.map(row => ({ ...row, value: Number(point[row.key] || 0) })).filter(row => row.value > 0).sort((a,b) => b.value-a.value).map(row => <p key={row.id}><i style={{ background: row.color }} /><span>{row.name}</span><b>{row.value.toLocaleString()}</b></p>)}<p className={s.tooltipTotal}><span>Total</span><b>{point.total.toLocaleString()}</b></p><small>{relativeDate(point.date)} · UTC</small></div>;
+  return <div className={s.chartTooltip}><div><strong>{bucketLabel(point.date,hourly)}</strong>{point.spike && <span>Spike</span>}</div>{series.map(row => ({ ...row, value: Number(point[row.key] || 0) })).filter(row => row.value > 0).sort((a,b) => b.value-a.value).map(row => <p key={row.id}><i style={{ background: row.color }} />{row.id!=='__other'&&!row.name.startsWith('/')&&<AiProviderIcon name={row.name} size={16}/>}<span>{row.name}</span><b>{row.value.toLocaleString()}</b></p>)}<p className={s.tooltipTotal}><span>Total</span><b>{point.total.toLocaleString()}</b></p><small>{relativeDate(point.date)} · UTC</small></div>;
 }
 
 export default function AiTrafficChart({ points, series, compare, highlighted, onHighlight, metric, granularity, chartRef }: { points: PlotPoint[]; series: ChartSeries[]; compare: boolean; highlighted: string | null; onHighlight: (id: string | null) => void; metric: string; granularity: string; chartRef: React.RefObject<HTMLDivElement | null> }) {
