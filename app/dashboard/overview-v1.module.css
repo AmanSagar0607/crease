@@ -421,7 +421,7 @@
 .overview > .chart { margin-top: 0; }
 .overview .twoCol { display: contents; }
 .overview .panel { grid-column: span 6; min-height: 100%; margin-top: 0; }
-.overview > .quickInsights { grid-column: 1 / -1; }
+.overview > .panel.quickInsights { grid-column: 1 / -1; }
 .overview .inactiveSection { margin-top: 4px; }
 .inactiveHeading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; color: var(--muted); font-size: .8125rem; }
 .inactiveHeading .eyebrow { color: var(--muted); }
