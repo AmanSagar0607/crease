@@ -9,6 +9,10 @@ import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
 import TrafficChart from './TrafficChart';
+import SourceDetails, { MissingAttribution } from './SourceDetails';
+import { attributionValue, sourceDescription, sourceLabel } from './attribution';
+import CampaignLinkBuilder from './CampaignLinkBuilder';
+import attributionStyles from './attribution.module.css';
 import MetricTrend from './MetricTrend';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -154,7 +158,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
     const needle = sourceSearch.trim().toLocaleLowerCase();
     const rows = report?.acquisition ?? [];
     return needle
-      ? rows.filter((row) => [row.source, row.medium, row.campaign].some((value) => value?.toLocaleLowerCase().includes(needle)))
+      ? rows.filter((row) => [sourceLabel(row.source), row.source, row.medium, row.campaign].some((value) => value?.toLocaleLowerCase().includes(needle)))
       : rows;
   }, [report, sourceSearch]);
   const sparse = useMemo(
@@ -216,6 +220,11 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
       ) : (
         report && (
           <>
+            <div className={attributionStyles.status} aria-label="Recorded tracking activity">
+              <strong>{report.metrics.pageviews > 0 ? 'Activity recorded in this period' : 'No page views in this period'}</strong>
+              <p>{display(report.metrics.pageviews)} page views in the selected period. Source information may be missing even when tracking works.</p>
+              <button type="button" onClick={() => onNavigate('events')}>View recorded events</button><a href="#installation">Check installation</a>
+            </div>
             <div className={`${s.kpis} ${conversionEvent ? s.kpisWithConversion : ''}`} aria-label="Primary metrics" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               {PRIMARY_METRICS.filter((metric) => metric.key !== 'conversion_rate' || Boolean(conversionEvent)).map((metric, index) => (
                 <div className={s.kpi} key={metric.key}>
@@ -311,7 +320,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   {overviewTab === 'acquisition' && (report.acquisition.length ? report.acquisition.slice(0, 5).map((row, index) => (
                     <div className={`${s.insightRow} ${s.insightBarRow}`} key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
                       <span className={s.insightBar} aria-hidden="true"><i style={{ width: `${Math.max(2, (row.visitors / acquisitionMax) * 100)}%` }} /></span>
-                      <span><strong>{row.source || 'Direct / unknown'}</strong><small>{row.medium || 'No medium'}{row.campaign ? ` · ${row.campaign}` : ''}</small></span><b>{display(row.visitors)}<small>visitors</small></b>
+                      <div className={s.sourceDetailWrap}><SourceDetails row={row} model={model} /><small>{sourceDescription(row)}</small></div><b>{display(row.visitors)}<small>visitors</small></b>
                     </div>
                   )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No acquisition data for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
                   {overviewTab === 'pages' && (report.landing_pages.length ? report.landing_pages.slice(0, 5).map((row) => (
@@ -333,11 +342,11 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   <button type="button" role="tab" aria-selected={aiTab === 'crawlers'} onClick={() => setAiTab('crawlers')}>AI crawlers</button>
                 </div>
                 {aiTab === 'referrals' ? <>
-                  <p><strong>{display(aiTraffic?.referrals.metrics.visitors ?? 0)}</strong> visitors · <strong>{display(aiTraffic?.referrals.metrics.sessions ?? 0)}</strong> sessions · <strong>{display(aiTraffic?.referrals.metrics.pageviews ?? 0)}</strong> page views</p>
-                  {(aiTraffic?.referrals.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.referrals.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={`${row.platform}-${row.referrer_hostname}`}><span><i />{row.platform}<small>{row.referrer_hostname}</small></span><b>{display(row.visitors)}</b></div>)}</div> : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>{aiTraffic ? 'No AI traffic detected yet.' : 'AI traffic report is not available from the backend yet.'}</EmptyDescription></EmptyHeader></Empty>}
+                  {aiTraffic && <p><strong>{display(aiTraffic.referrals.metrics.visitors)}</strong> visitors · <strong>{display(aiTraffic?.referrals.metrics.sessions ?? 0)}</strong> sessions · <strong>{display(aiTraffic.referrals.metrics.pageviews)}</strong> page views</p>}
+                  {(aiTraffic?.referrals.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.referrals.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={`${row.platform}-${row.referrer_hostname}`}><span><i />{row.platform}<small>{row.referrer_hostname}</small></span><b>{display(row.visitors)}</b></div>)}</div> : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>{aiTraffic ? 'No visits from AI referrals in this period. AI links without a referrer or campaign tag may appear as Direct / unattributed.' : 'AI referral report unavailable. This does not mean there were zero visits.'}</EmptyDescription></EmptyHeader></Empty>}
                 </> : <>
-                  <p><strong>{display(aiTraffic?.crawlers.metrics.requests ?? 0)}</strong> requests · <strong>{display(aiTraffic?.crawlers.metrics.unique_crawlers ?? 0)}</strong> crawler types · {aiTraffic?.crawlers.metrics.pages ?? 0} pages</p>
-                  {(aiTraffic?.crawlers.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.crawlers.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={row.crawler}><span><i />{row.crawler}<small>{row.category} · {row.verification_status}</small></span><b>{display(row.requests)}</b></div>)}</div> : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>{aiTraffic ? 'No AI crawler activity detected yet.' : 'Crawler report is not available from the backend yet.'}</EmptyDescription></EmptyHeader></Empty>}
+                  {aiTraffic && <p><strong>{display(aiTraffic.crawlers.metrics.requests)}</strong> requests · <strong>{display(aiTraffic?.crawlers.metrics.unique_crawlers ?? 0)}</strong> crawler types · {aiTraffic.crawlers.metrics.pages} pages</p>}
+                  {(aiTraffic?.crawlers.platforms ?? []).length ? <div className={s.aiSourceList}>{aiTraffic!.crawlers.platforms.slice(0, 5).map((row) => <div className={s.aiSource} key={row.crawler}><span><i />{row.crawler}<small>{row.category} · {row.verification_status}</small></span><b>{display(row.requests)}</b></div>)}</div> : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>{aiTraffic ? (aiTraffic.crawler_key_configured ? 'No crawler requests observed in this period. A configured key does not confirm the server collector is installed.' : 'Crawler setup needed. Browser tracking cannot observe crawlers that do not run JavaScript.') : 'Crawler report unavailable. Request counts could not be determined.'}</EmptyDescription></EmptyHeader></Empty>}
                   {aiTraffic?.crawlers.recent.slice(0, 3).map((row) => (
                     <div className={s.insightRow} key={row.request_id}>
                       <span>
@@ -362,7 +371,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   <div>
                     <span className={s.eyebrow}>ACQUISITION</span>
                     <h3>Where visitors find you</h3>
-                    <p>Attributed by {model.replaceAll('_', ' ')}. Missing source is direct or unknown.</p>
+                    <p>Attributed by {model.replaceAll('_', ' ')}. Visits without source information are grouped as Direct / unattributed.</p>
                   </div>
                   <a
                     href="#acquisition"
@@ -374,6 +383,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     Open acquisition →
                   </a>
                 </div>
+                <CampaignLinkBuilder />
                 <div className={s.sourceTools}>
                   <label>
                     Search sources
@@ -402,8 +412,8 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       <TableBody>
                         {acquisition.slice(0, 8).map((row, index) => (
                           <TableRow key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
-                            <TableCell>{row.source}</TableCell>
-                            <TableCell>{row.campaign || '—'}</TableCell>
+                            <TableCell><SourceDetails row={row} model={model} /></TableCell>
+                            <TableCell>{attributionValue(row.campaign) || <MissingAttribution label="No campaign recorded" />}</TableCell>
                             <TableCell>{display(row.visitors)}</TableCell>
                             <TableCell>{display(row.sessions)}</TableCell>
                           </TableRow>
@@ -449,7 +459,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                         {report.campaigns.slice(0, 8).map((row, index) => (
                           <TableRow key={`${row.campaign}-${row.source}-${index}`}>
                             <TableCell>{row.campaign}</TableCell>
-                            <TableCell>{row.source || 'Unknown'}</TableCell>
+                            <TableCell>{attributionValue(row.source) || <MissingAttribution label="No source recorded" />}</TableCell>
                             <TableCell>{display(row.visitors)}</TableCell>
                           </TableRow>
                         ))}

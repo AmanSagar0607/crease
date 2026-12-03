@@ -5,6 +5,9 @@ import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useState } from 'react';
 import { csvRows } from './csv';
+import SourceDetails, { MissingAttribution } from './SourceDetails';
+import { attributionValue, sourceLabel } from './attribution';
+import CampaignLinkBuilder from './CampaignLinkBuilder';
 import { compareLabel, display, type AcquisitionRow, type AttributionModel, type Range, type Report } from './reporting';
 import useOverviewReport from './useOverviewReport';
 import s from './sections.module.css';
@@ -15,7 +18,7 @@ type SortDir = 'asc' | 'desc';
 const PAGE_SIZE = 15;
 
 function cell(value: string | null | undefined) {
-  return value && value !== 'Unknown' ? value : '—';
+  return attributionValue(value) || <MissingAttribution label="Not recorded" />;
 }
 
 function deltaTag(current: number | null, previous: number | null) {
@@ -95,7 +98,7 @@ export default function AcquisitionSection({
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     const matched = needle
-      ? rows.filter((row) => [row.source, row.medium, row.campaign].some((value) => value?.toLocaleLowerCase().includes(needle)))
+      ? rows.filter((row) => [sourceLabel(row.source), row.source, row.medium, row.campaign].some((value) => value?.toLocaleLowerCase().includes(needle)))
       : rows;
     const sorted = [...matched].sort((a, b) => {
       const left = a[sort.key];
@@ -168,13 +171,14 @@ export default function AcquisitionSection({
           <span className={s.eyebrow}>ACQUISITION</span>
           <h2>Where visitors come from</h2>
           <p>
-            Visitor sources attributed with the {model.replaceAll('_', ' ')} model for {range.start} – {range.end} UTC.
-            Sources without observed evidence are reported as direct or unknown.
+            Visitor sources attributed with the {model.replaceAll('_', ' ')} model for {range.start} – {range.end} {report?.timezone || 'UTC'}.
+            Direct / unattributed means no referring site or campaign source was recorded. Tracking can still be working.
           </p>
         </div>
       </header>
 
-      <aside className={s.note} aria-label="AI referral sources"><strong>AI referrals</strong> · {(aiReferralRows ?? []).length ? aiReferralRows!.slice(0, 5).map((row) => `${row.platform} (${row.visitors} visitors)`).join(' · ') : (aiReferralRows ? 'No AI traffic detected yet.' : 'AI traffic report is not available from the backend yet.')}</aside>
+      <CampaignLinkBuilder />
+      <aside className={s.note} aria-label="AI referral sources"><strong>AI referrals</strong> · {(aiReferralRows ?? []).length ? aiReferralRows!.slice(0, 5).map((row) => `${row.platform} (${row.visitors} visitors)`).join(' · ') : (aiReferralRows ? 'No visits from AI referrals in this period.' : 'AI referral report unavailable. Counts could not be determined.')}</aside>
 
       <div className={s.tools}>
         <label>
@@ -222,8 +226,7 @@ export default function AcquisitionSection({
         </div>
       ) : !rows.length ? (
         <Empty className={s.empty}><EmptyHeader><EmptyDescription>
-          No attributed visitors in this period. Sources appear once visitors arrive with referrer or campaign
-          evidence.
+          No visits recorded in this report for the selected period. Visits without a referring site can also appear here as Direct / unattributed.
         </EmptyDescription></EmptyHeader></Empty>
       ) : !filtered.length ? (
         <Empty className={s.empty}><EmptyHeader><EmptyDescription>No source groups match “{query}”. Clear the search to see every group.</EmptyDescription></EmptyHeader></Empty>
@@ -252,7 +255,7 @@ export default function AcquisitionSection({
                   const tag = deltaTag(row.visitors, previous?.visitors ?? null);
                   return (
                     <TableRow key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
-                      <TableCell title={row.source}>{row.source}</TableCell>
+                      <TableCell><SourceDetails row={row} model={model} /></TableCell>
                       <TableCell>{cell(row.medium)}</TableCell>
                       <TableCell>{cell(row.campaign)}</TableCell>
                       <TableCell className={s.num}>{display(row.visitors)}</TableCell>

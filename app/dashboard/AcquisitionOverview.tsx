@@ -3,6 +3,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { useEffect, useState } from 'react';
 import s from './dashboard.module.css';
+import { sourceLabel } from './attribution';
 
 type Model = 'first_touch' | 'last_touch' | 'last_non_direct';
 type Acquisition = { total_visitors: number; sources: { type: string; source: string; visitors: number }[] };
@@ -40,8 +41,8 @@ export default function AcquisitionOverview({ projectId, days, filtered, refresh
         <p className={s.businessDescription}>Visitors with an observed touchpoint in the last {days} days. {filtered && 'Property filters do not apply to this report.'}</p>
         {loading ? <div className={s.businessLoading} role="status"><Spinner aria-hidden="true" /> Loading acquisition sources…</div> : error ? <div className={s.businessState} role="alert"><p>{error}</p><button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div> : !report?.total_visitors ? <p className={s.businessState}>Sources appear when visitors arrive with the tracker installed and consent enabled.</p> : <>
           <div className={s.acquisitionTotal}><strong>{report.total_visitors.toLocaleString()}</strong><span>observed visitors</span></div>
-          <ul className={s.sourceList}>{report.sources.slice(0, 5).map((item) => <li key={`${item.type}:${item.source}`}><div><span title={item.source}>{item.source}</span><strong>{item.visitors.toLocaleString()}</strong></div><span className={s.sourceTrack} aria-hidden="true"><span style={{ width: `${Math.min(100, item.visitors / report.total_visitors * 100)}%` }} /></span></li>)}</ul>
-          <p className={s.sourceFootnote}>Showing up to 5 sources. Direct or unknown includes visits without a reported source.</p>
+          <ul className={s.sourceList}>{report.sources.slice(0, 5).map((item) => <li key={`${item.type}:${item.source}`}><div><span title={sourceLabel(item.source)}>{sourceLabel(item.source)}</span><strong>{item.visitors.toLocaleString()}</strong></div><span className={s.sourceTrack} aria-hidden="true"><span style={{ width: `${Math.min(100, item.visitors / report.total_visitors * 100)}%` }} /></span></li>)}</ul>
+          <p className={s.sourceFootnote}>Showing up to 5 sources. Direct / unattributed includes visits without a reported source, such as bookmarks or links that hide their referrer.</p>
         </>}
       </section>
       <section className={s.revenueOverview} aria-labelledby="revenue-overview-title">

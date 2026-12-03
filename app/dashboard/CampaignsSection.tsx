@@ -5,6 +5,9 @@ import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useMemo, useState } from 'react';
 import { csvRows } from './csv';
+import { attributionValue } from './attribution';
+import { MissingAttribution } from './SourceDetails';
+import CampaignLinkBuilder from './CampaignLinkBuilder';
 import { display, type CampaignRow, type Range, type Report } from './reporting';
 import s from './sections.module.css';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -82,13 +85,14 @@ export default function CampaignsSection({ range, report, loading, error, onRetr
           <span className={s.eyebrow}>CAMPAIGNS</span>
           <h2>Campaign performance</h2>
           <p>
-            Campaigns observed through UTM campaign parameters between {range.start} – {range.end} UTC. Conversions
+            Campaigns observed through UTM campaign parameters between {range.start} – {range.end} {report?.timezone || 'UTC'}. Conversions
             require a selected conversion event in the controls above.
           </p>
         </div>
       </header>
 
-      <aside className={s.note} aria-label="AI referral sources"><strong>AI referrals</strong> · {(aiReferralRows ?? []).length ? aiReferralRows!.slice(0, 5).map((row) => `${row.platform} (${row.visitors} visitors)`).join(' · ') : (aiReferralRows ? 'No AI traffic detected yet.' : 'AI traffic report is not available from the backend yet.')}</aside>
+      <CampaignLinkBuilder />
+      <aside className={s.note} aria-label="AI referral sources"><strong>AI referrals</strong> · {(aiReferralRows ?? []).length ? aiReferralRows!.slice(0, 5).map((row) => `${row.platform} (${row.visitors} visitors)`).join(' · ') : (aiReferralRows ? 'No visits from AI referrals in this period.' : 'AI referral report unavailable. Counts could not be determined.')}</aside>
 
       <div className={s.tools}>
         <label>
@@ -157,7 +161,7 @@ export default function CampaignsSection({ range, report, loading, error, onRetr
               {filtered.map((row, index) => (
                 <TableRow key={`${row.campaign}-${row.source}-${index}`}>
                   <TableCell title={row.campaign}>{row.campaign}</TableCell>
-                  <TableCell>{row.source || 'Unknown'}</TableCell>
+                  <TableCell>{attributionValue(row.source) || <MissingAttribution label="No source recorded" />}</TableCell>
                   <TableCell className={s.num}>{display(row.visitors)}</TableCell>
                   <TableCell className={s.num}>{display(row.conversions)}</TableCell>
                   <TableCell className={s.num}>{display(row.conversion_rate, true)}</TableCell>

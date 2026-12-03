@@ -1,0 +1,24 @@
+.sourceDetails { min-width: 0; font-size: .875rem; }
+.sourceDetails summary { cursor: pointer; width: fit-content; line-height: 1.5; }
+.sourceDetails summary:focus-visible, .builder summary:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 4px; }
+.hint { display: block; font-size: .75rem; color: var(--muted); font-weight: 400; }
+.evidence { max-width: 28rem; margin-top: 10px; padding: 14px; border: 1px solid var(--line, var(--border)); border-radius: 8px; white-space: normal; font-weight: 400; }
+.evidence p { margin: 8px 0; line-height: 1.6; }
+.evidence dl { margin: 12px 0; }
+.evidence dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.evidence dd { margin: 0; overflow-wrap: anywhere; }
+.evidence dt { color: var(--muted); }
+.status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; border: 1px solid var(--line, var(--border)); border-radius: 8px; padding: 12px 16px; font-size: .8125rem; line-height: 1.5; }
+.status p { margin: 0; }
+.builder { margin: 16px 0; border: 1px solid var(--line, var(--border)); padding: 12px 16px; border-radius: 8px; font-size: .875rem; }
+.builder summary { cursor: pointer; font-weight: 600; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 12px; }
+.form label { display: grid; gap: 6px; }
+.form input, .form button { min-height: 40px; border: 1px solid var(--line, var(--border)); background: var(--paper, var(--background)); color: inherit; border-radius: 6px; padding: 8px 10px; font: inherit; }
+.form input:focus-visible, .form button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+.result { overflow-wrap: anywhere; margin-top: 12px; }
+@media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
+
+.status button, .result button { border: 1px solid var(--line, var(--border)); padding: 6px 10px; border-radius: 6px; background: var(--paper, var(--background)); color: inherit; cursor: pointer; font: inherit; }
+.status a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.status button:focus-visible, .status a:focus-visible, .result button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 3px; }
