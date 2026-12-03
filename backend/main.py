@@ -1383,12 +1383,23 @@ async def geography(
     }
 
 @app.get('/api/projects/{project_id}/ai-crawlers')
-async def ai_crawler_details(project_id: str, start: date, end: date, page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=100), user=Depends(session_user)):
+async def ai_crawler_details(project_id: str, start: date, end: date,
+                             page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=100),
+                             q: str | None = Query(default=None, max_length=256),
+                             crawler: str | None = Query(default=None, max_length=64),
+                             category: str | None = Query(default=None, max_length=64),
+                             verification: str | None = Query(default=None, pattern='^(all|verified|failed|unverified)$'),
+                             method: str | None = Query(default=None, pattern='^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$'),
+                             status: int | None = Query(default=None, ge=0, le=599),
+                             order: str = Query(default='newest', pattern='^(newest|oldest)$'),
+                             user=Depends(session_user)):
     if end < start or (end-start).days >= 90: raise HTTPException(422, 'Date range must cover 1 to 90 days')
     if end > now().date(): raise HTTPException(422, 'End date cannot be in the future')
+    if status is not None and 0 < status < 100: raise HTTPException(422, 'Status must be 0 or an HTTP status code')
     with engine.connect() as db:
         owned(db, project_id, user['id'])
-        return ai_traffic_reporting.crawler_details(db, project_id, start, end, page, page_size)
+        return ai_traffic_reporting.crawler_details(db, project_id, start, end, page, page_size,
+                                                   q, crawler, category, verification, method, status, order)
 
 
 @app.get('/api/projects/{project_id}/overview')

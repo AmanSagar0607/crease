@@ -12,6 +12,90 @@ MODEL_ORDER = {
     'last_non_direct': "CASE WHEN t.utm_source IS NULL AND t.utm_medium IS NULL AND t.utm_campaign IS NULL AND t.utm_content IS NULL AND t.utm_term IS NULL AND t.referrer_domain IS NULL THEN 1 ELSE 0 END,t.occurred_at DESC,t.event_id DESC",
 }
 
+# Bound the client-side explorer snapshot independently of the paginated log.
+# A limit+1 read makes truncation explicit; it must never look like a complete report.
+EXPLORER_LIMIT = 20_000
+
+
+def _iso_utc(value):
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+    return str(value) if value is not None else None
+
+
+def _explorer_period(db, project_id, start_date, end_date, model):
+    params = {**_campaign_params(project_id, start_date, end_date), 'snapshot_limit': EXPLORER_LIMIT + 1}
+    crawler_rows = db.execute(text("""SELECT
+        date_trunc('hour', requested_at AT TIME ZONE 'UTC') AS date,
+        crawler_name AS crawler,organization,category,path,verification_status,
+        COUNT(*) AS requests,MIN(requested_at) AS first_seen,MAX(requested_at) AS last_seen
+      FROM ai_crawler_requests
+      WHERE project_id=:project AND requested_at>=:crawler_start AND requested_at<:crawler_end
+      GROUP BY 1,crawler_name,organization,category,path,verification_status
+      ORDER BY date DESC,crawler_name,path,verification_status LIMIT :snapshot_limit
+    """), params).mappings().all()
+    # Opaque visitor/session identifiers support exact distinct counts after local
+    # source/page filtering. These are existing pseudonymous identifiers, not new
+    # collection fields; no IP, URL query, raw user agent or account identity is sent.
+    session_rows = db.execute(text(f"""{_attribution_cte(model)}
+      SELECT s.session_id,s.visitor_id,a.ai_platform AS platform,
+        s.entry_page AS path,s.started_at
+      FROM analytics_sessions s JOIN ai_visitors a ON a.visitor_id=s.visitor_id
+      WHERE s.project_id=:project AND s.started_at>=:start AND s.started_at<:end
+      ORDER BY s.started_at DESC,s.session_id LIMIT :snapshot_limit
+    """), params).mappings().all()
+    # Visitors are an activity cohort, not merely sessions that started inside
+    # the window. Use the same selected attribution cohort as the existing report
+    # and retain hourly event activity even for a session that began earlier.
+    visitor_rows = db.execute(text(f"""{_attribution_cte(model)}
+      SELECT date_trunc('hour', CAST(e.occurred_at AS timestamptz) AT TIME ZONE 'UTC') AS occurred_at,
+        e.visitor_id,a.ai_platform AS platform,e.path
+      FROM events e JOIN ai_visitors a ON a.visitor_id=e.visitor_id
+      WHERE e.project_id=:project AND e.occurred_at>=:start AND e.occurred_at<:end
+      GROUP BY 1,e.visitor_id,a.ai_platform,e.path
+      ORDER BY occurred_at DESC,e.visitor_id,e.path LIMIT :snapshot_limit
+    """), params).mappings().all()
+    buckets = []
+    for row in crawler_rows[:EXPLORER_LIMIT]:
+        bucket = dict(row)
+        bucket['requests'] = int(bucket['requests'])
+        for name in ('date', 'first_seen', 'last_seen'):
+            bucket[name] = _iso_utc(bucket[name])
+        buckets.append(bucket)
+    sessions = []
+    for row in session_rows[:EXPLORER_LIMIT]:
+        session = dict(row)
+        session['started_at'] = _iso_utc(session['started_at'])
+        sessions.append(session)
+    visitors = []
+    for row in visitor_rows[:EXPLORER_LIMIT]:
+        activity = dict(row)
+        activity['occurred_at'] = _iso_utc(activity['occurred_at'])
+        visitors.append(activity)
+    return {
+        'crawler_buckets': buckets,
+        'referral_sessions': sessions,
+        'referral_visitors': visitors,
+        'truncated': any(len(rows) > EXPLORER_LIMIT for rows in (crawler_rows, session_rows, visitor_rows)),
+    }
+
+
+def explorer_snapshot(db, project_id, start_date, end_date, model):
+    """Read-only, bounded dimensions for local filters and hourly/day/week charts."""
+    length = (end_date - start_date).days + 1
+    latest = db.execute(text('SELECT MAX(requested_at) FROM ai_crawler_requests WHERE project_id=:project'),
+                        {'project': project_id}).scalar_one()
+    return {
+        'current': _explorer_period(db, project_id, start_date, end_date, model),
+        'previous': _explorer_period(db, project_id, start_date - timedelta(days=length),
+                                     start_date - timedelta(days=1), model),
+        'collector_latest_at': _iso_utc(latest),
+        'limit': EXPLORER_LIMIT,
+        'timezone': 'UTC',
+    }
+
 
 def _attribution_cte(model):
     order = MODEL_ORDER[model]
@@ -214,20 +298,35 @@ def report(db, project_id, start_date, end_date, model, conversion_event=None, c
             'recent': [dict(row) for row in recent],
         },
         'series': days,
+        'explorer': explorer_snapshot(db, project_id, start_date, end_date, model),
     }
 
 
-def crawler_details(db, project_id, start_date, end_date, page=1, page_size=50):
+def crawler_details(db, project_id, start_date, end_date, page=1, page_size=50,
+                    q=None, crawler=None, category=None, verification=None,
+                    method=None, status=None, order='newest'):
     """Return bounded, tenant-scoped crawler records for a details view/export."""
     params = _campaign_params(project_id, start_date, end_date)
-    count = db.execute(text("""SELECT COUNT(*) FROM ai_crawler_requests
-      WHERE project_id=:project AND requested_at>=:crawler_start AND requested_at<:crawler_end
-    """), params).scalar_one()
-    rows = db.execute(text("""SELECT request_id,requested_at,crawler_name AS crawler,organization,category,
+    conditions = ['project_id=:project', 'requested_at>=:crawler_start', 'requested_at<:crawler_end']
+    if q:
+        conditions.append('(path ILIKE :search OR crawler_name ILIKE :search OR hostname ILIKE :search)')
+        params['search'] = '%' + q + '%'
+    for name, column, value in (
+        ('crawler', 'crawler_name', crawler), ('category', 'category', category),
+        ('verification', 'verification_status', verification if verification != 'all' else None),
+        ('method', 'method', method), ('status', 'status_code', status),
+    ):
+        if value is not None and value != '':
+            conditions.append(f'{column}=:{name}')
+            params[name] = value
+    where = ' AND '.join(conditions)
+    direction = 'ASC' if order == 'oldest' else 'DESC'
+    count = db.execute(text(f'SELECT COUNT(*) FROM ai_crawler_requests WHERE {where}'), params).scalar_one()
+    rows = db.execute(text(f"""SELECT request_id,requested_at,crawler_name AS crawler,organization,category,
         hostname,path,method,status_code,user_agent,detection_method,verification_status
       FROM ai_crawler_requests
-      WHERE project_id=:project AND requested_at>=:crawler_start AND requested_at<:crawler_end
-      ORDER BY requested_at DESC,request_id DESC LIMIT :limit OFFSET :offset
+      WHERE {where}
+      ORDER BY requested_at {direction},request_id {direction} LIMIT :limit OFFSET :offset
     """), {**params, 'limit': page_size, 'offset': (page - 1) * page_size}).mappings().all()
     return {
         'start': start_date.isoformat(),
