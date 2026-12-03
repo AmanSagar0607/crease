@@ -12,7 +12,6 @@ import AiTrafficCard from './ai-traffic/AiTrafficCard';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
 import { attributionValue, sourceDescription, sourceLabel } from './attribution';
 import CampaignLinkBuilder from './CampaignLinkBuilder';
-import attributionStyles from './attribution.module.css';
 import MetricTrend from './MetricTrend';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -203,11 +202,6 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
       ) : (
         report && (
           <>
-            <div className={attributionStyles.status} aria-label="Recorded tracking activity">
-              <strong>{report.metrics.pageviews > 0 ? 'Activity recorded in this period' : 'No page views in this period'}</strong>
-              <p>{display(report.metrics.pageviews)} page views in the selected period. Source information may be missing even when tracking works.</p>
-              <button type="button" onClick={() => onNavigate('events')}>View recorded events</button><a href="#installation">Check installation</a>
-            </div>
             <div className={`${s.kpis} ${conversionEvent ? s.kpisWithConversion : ''}`} aria-label="Primary metrics" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               {PRIMARY_METRICS.filter((metric) => metric.key !== 'conversion_rate' || Boolean(conversionEvent)).map((metric, index) => (
                 <div className={s.kpi} key={metric.key}>
@@ -280,7 +274,6 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               />
             </section>
 
-            <div>
               <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
                 <div className={s.sectionHead}>
                   <div><span className={s.eyebrow}>EXPLORE</span><h3 id="quick-insights-title">Traffic details</h3><p>Switch between your top sources, entry pages, and latest activity.</p></div>
@@ -317,10 +310,6 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No recent activity for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
                 </div>
               </section>
-
-
-            </div>
-
             <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} />
 
             <div className={s.twoCol}>
