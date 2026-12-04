@@ -54,7 +54,7 @@ class ApiTest(unittest.TestCase):
         self._verifier_patch = patch.object(main, 'verify_clerk_token', side_effect=lambda token: self._verified_claims[token] if token in self._verified_claims else (_ for _ in ()).throw(__import__('fastapi').HTTPException(401, 'Invalid test token')))
         self._verifier_patch.start()
         with main.engine.begin() as db:
-            for table in ('ai_crawler_requests', 'geo_forward_replays', 'waitlist_signups', 'rate_limits', 'project_goals', 'event_properties', 'project_property_keys', 'analytics_sessions', 'events', 'project_repositories', 'project_vercel', 'vercel_connections', 'github_connections', 'projects', 'clerk_profiles'): db.execute(text('DELETE FROM '+table))
+            for table in ('api_key_audit', 'api_keys', 'ai_crawler_requests', 'geo_forward_replays', 'waitlist_signups', 'rate_limits', 'project_goals', 'event_properties', 'project_property_keys', 'analytics_sessions', 'events', 'project_repositories', 'project_vercel', 'vercel_connections', 'github_connections', 'projects', 'clerk_profiles'): db.execute(text('DELETE FROM '+table))
 
     def tearDown(self):
         self._verifier_patch.stop()

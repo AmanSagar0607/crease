@@ -9,6 +9,7 @@ import { RotateKeyDialog } from '../ai-traffic/CrawlerSetupPanel';
 import RequestLogDrawer from '../ai-traffic/RequestLogDrawer';
 import ProviderIconScope from '../ai-traffic/ProviderIconScope';
 import CopyValue from './CopyValue';
+import {developerHref} from './navigation';
 import { endpoints, endpointCurl } from './endpoints';
 import s from './developers.module.css';
 import dashboard from '../dashboard.module.css';
@@ -16,6 +17,7 @@ import dashboard from '../dashboard.module.css';
 type Props={project:Project;state:ReturnType<typeof useOverviewReport>;apiOrigin?:string;logs?:boolean;start:string;end:string};
 export default function DeveloperApis({project,state,apiOrigin,logs=false,start,end}:Props) {
   const params=useSearchParams();const tab=params.get('tab')==='endpoints'?'endpoints':'keys';
+  useEffect(()=>{if(tab==='keys'&&typeof window!=='undefined'&&window.location.pathname.includes('/developers/apis')){const hash=window.location.hash;if(hash!=='#crawler-key'&&hash!=='#project-id')window.location.replace(developerHref(project.id,'api-keys'));}},[tab,project.id]);
   const [generated,setGenerated]=useState(false),[logOpen,setLogOpen]=useState(false),[origin,setOrigin]=useState('');
   useEffect(()=>{setOrigin(window.location.origin);},[]);
   useEffect(()=>setGenerated(false),[project.id]);

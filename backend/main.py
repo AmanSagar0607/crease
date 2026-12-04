@@ -40,6 +40,7 @@ from github_install import create_install_pr, enable_tracking_pr, installation_s
 from payment_adapters import StripeAdapter
 import overview_reporting
 import ai_traffic
+from api_keys import ApiKeys
 import ai_traffic_reporting
 from crawler_discovery import provider_profile
 from favicons import fetch_project_favicon
@@ -476,6 +477,15 @@ def owned(db, project_id, user_id):
     if not row: raise HTTPException(404, 'Project not found')
     return row
 
+api_credentials = ApiKeys(engine, limiter)
+api_credentials.install(app, session_user, owned)
+
+async def analytics_user(request: Request):
+    credential = api_credentials.optional(request, 'analytics:read', request.path_params.get('project_id'))
+    if credential:
+        return {'id': credential['created_by'], 'api_key_id': credential['id']}
+    return await session_user(request, request.cookies.get('__session'))
+
 @app.post('/api/clerk-webhook')
 async def clerk_webhook(request: Request):
     """Verify Clerk/Svix delivery; tombstone deleted identities without deleting data."""
@@ -865,9 +875,10 @@ async def ingest_ai_crawlers(request: Request):
     key = request.headers.get('x-zappa-crawler-key', '')
     if not isinstance(project_id, str) or not isinstance(key, str) or len(key) > 128:
         raise HTTPException(401, 'Invalid credentials')
+    api_access = api_credentials.optional(request, 'crawlers:write', project_id)
     with engine.begin() as db:
         project = db.execute(text('SELECT domain,ai_crawler_key_hash FROM projects WHERE id=:id'), {'id':project_id}).mappings().first()
-        if not project or not project['ai_crawler_key_hash'] or not secrets.compare_digest(digest(key), project['ai_crawler_key_hash']):
+        if not project or (not api_access and (not project['ai_crawler_key_hash'] or not secrets.compare_digest(digest(key), project['ai_crawler_key_hash']))):
             raise HTTPException(401, 'Invalid credentials')
         accepted = 0
         for item in payload['requests']:
@@ -903,6 +914,9 @@ async def limits(request: Request, call_next):
         return Response(status_code=204, headers={'Access-Control-Allow-Origin': origin or 'null', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-Zappa-Key', 'Vary': 'Origin'})
     if request.method in ('POST', 'PUT', 'PATCH', 'DELETE') and request.url.path not in ('/api/events', '/api/ai-crawlers', '/internal/events', '/internal/events/geo', '/internal/retention', '/api/clerk-webhook') and not payment_webhook and origin != FRONTEND_URL:
         return Response(status_code=403)
+    if request.url.path.startswith('/api/projects/') and request.url.path.endswith('/api-keys') and request.method == 'POST':
+        peer = request.client.host if request.client else 'unknown'
+        if not limiter.consume('api-key-create-peer:' + digest(peer), 30): return Response(status_code=429)
     if request.url.path == '/api/ai-crawlers' and request.method == 'POST':
         peer = request.client.host if request.client else 'unknown'
         if not limiter.consume('ai-crawler-peer:' + peer, RATE_LIMIT_IP_PER_MINUTE): return Response(status_code=429)
@@ -1040,6 +1054,7 @@ async def ingest(data: Batch, request: Request):
     geo = normalized_geo_envelope(request, data)
     country = geo['country'] if geo else geoip_country(client_ip)
     origin = request.headers.get('origin', '')
+    api_access = api_credentials.optional(request, 'events:write', data.projectId)
     with engine.begin() as db:
         if geo:
             if geo_replay_cleanup_due():
@@ -1053,7 +1068,7 @@ async def ingest(data: Batch, request: Request):
         supplied = request.headers.get('x-Zappa-key', '')
         if not supplied and request.headers.get('authorization', '').lower().startswith('bearer '):
             supplied = request.headers['authorization'][7:].strip()
-        if not project['write_key_hash'] or not supplied or not secrets.compare_digest(digest(supplied), project['write_key_hash']):
+        if not api_access and (not project['write_key_hash'] or not supplied or not secrets.compare_digest(digest(supplied), project['write_key_hash'])):
             raise HTTPException(401, 'Invalid project write key')
         if not project['verified_at']:
             raise HTTPException(403, 'Project domain is not verified')
@@ -1402,7 +1417,7 @@ async def ai_crawler_details(project_id: str, start: date, end: date,
                              method: str | None = Query(default=None, pattern='^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$'),
                              status: int | None = Query(default=None, ge=0, le=599),
                              order: str = Query(default='newest', pattern='^(newest|oldest)$'),
-                             user=Depends(session_user)):
+                             user=Depends(analytics_user)):
     if end < start or (end-start).days >= 90: raise HTTPException(422, 'Date range must cover 1 to 90 days')
     if end > now().date(): raise HTTPException(422, 'End date cannot be in the future')
     if status is not None and 0 < status < 100: raise HTTPException(422, 'Status must be 0 or an HTTP status code')
@@ -1413,7 +1428,7 @@ async def ai_crawler_details(project_id: str, start: date, end: date,
 
 
 @app.get('/api/projects/{project_id}/overview')
-async def overview(project_id: str, start: date, end: date, model: str = 'first_touch', conversion_event: str | None = Query(default=None, min_length=1, max_length=64), user=Depends(session_user)):
+async def overview(project_id: str, start: date, end: date, model: str = 'first_touch', conversion_event: str | None = Query(default=None, min_length=1, max_length=64), user=Depends(analytics_user)):
     if end < start or (end - start).days >= 90: raise HTTPException(422, 'Date range must cover 1 to 90 days')
     if end > now().date(): raise HTTPException(422, 'End date cannot be in the future')
     if model not in overview_reporting.MODELS: raise HTTPException(422, 'Unsupported attribution model')

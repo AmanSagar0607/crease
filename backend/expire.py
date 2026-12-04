@@ -30,6 +30,10 @@ def enforce_retention(db_engine=engine, log=logger):
     """Delete expired events and session summaries, logging counts per project."""
     totals = {'projects': 0, 'events': 0, 'sessions': 0}
     with db_engine.begin() as db:
+        if table_exists(db, 'api_keys'):
+            db.execute(text('DELETE FROM api_keys WHERE revoked_at<:cutoff'), {'cutoff':now()-timedelta(days=30)})
+        if table_exists(db, 'api_key_audit'):
+            db.execute(text('DELETE FROM api_key_audit WHERE created_at<:cutoff'), {'cutoff':now()-timedelta(days=90)})
         # The deployable API can run without the payment foundation migration, and a
         # self-hosted database may lag behind. Only touch tables that actually exist.
         present = {
