@@ -3,7 +3,7 @@ import { DashboardSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Info } from 'lucide-react';
+import { Info, Users, Activity, Files, Target } from 'lucide-react';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
@@ -199,9 +199,9 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
           <>
             <div className={`${s.kpis} ${conversionEvent ? s.kpisWithConversion : ''}`} aria-label="Primary metrics" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               {PRIMARY_METRICS.filter((metric) => metric.key !== 'conversion_rate' || Boolean(conversionEvent)).map((metric, index) => (
-                <div className={s.kpi} key={metric.key}>
+                <div className={s.kpi} key={metric.key} data-metric={metric.key}>
                   <span title={metric.description}>
-                    {metric.label}{' '}
+                    <span className={s.metricIcon} aria-hidden="true">{metric.key === 'visitors' ? <Users size={15} /> : metric.key === 'sessions' ? <Activity size={15} /> : metric.key === 'pageviews' ? <Files size={15} /> : <Target size={15} />}</span>{metric.label}{' '}
                     <span className={s.info} aria-label={metric.description}>
                       <Info size={13} aria-hidden="true" />
                     </span>
@@ -224,6 +224,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                           ? report.series.map((point) => ({ date: point.date, value: point[metric.key as 'visitors' | 'sessions'] }))
                           : undefined}
                       />
+                      {metric.key === 'pageviews' && <small className={s.metricContext}>Total page loads in this period</small>}
                       {metric.key === 'visitors' && <small className={s.audienceNote}><span>{display(report.metrics.new_visitors)} new</span><span aria-hidden="true">&middot;</span><span>{display(report.metrics.returning_visitors)} returning</span></small>}
 
                     </>

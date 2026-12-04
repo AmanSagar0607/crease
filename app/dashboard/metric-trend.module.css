@@ -11,3 +11,6 @@
 .comparison svg { width: 13px; height: 13px; flex-shrink: 0; }
 .sparkline { height: 48px; margin-top: 6px; }
 .note { margin-top: 8px; font-size: 11px; }
+
+.comparison { display: inline-flex; align-items: center; padding: 3px 6px; border-radius: 5px; background: color-mix(in srgb, var(--trend-color) 8%, transparent); font-size: 11px; }
+.sparkline { height: 42px; margin-top: 12px; }
