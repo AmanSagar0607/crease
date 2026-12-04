@@ -231,3 +231,12 @@
   .rangeHeader .rangeValue { grid-column: 1 / -1; justify-self: start; text-align: start; }
   .chartTile .rangeOverview { padding-inline: 12px; }
 }
+
+.root .rangeOverview .rangeHandle:focus,
+.root .rangeOverview .rangeWindow:focus { outline: none; }
+.root .rangeOverview .rangeHandle:focus-visible > i,
+.root .rangeOverview .rangeWindow:focus-visible {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: 2px;
+  box-shadow: none;
+}
