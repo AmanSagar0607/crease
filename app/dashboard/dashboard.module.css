@@ -4914,7 +4914,7 @@
 .dashboard .header,.analyticsDashboard .analyticsHeader,.analyticsDashboard .sidebar16,.analyticsDashboard .sidebar16 .sidebarInner{background:var(--app-chrome-background);box-shadow:none;backdrop-filter:none}
 
 .dashboard .deviceTab:focus:not(:focus-visible) { outline: none; }
-.dashboard .deviceTab:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: -2px; }
+.dashboard .deviceTab:focus-visible { outline: 2px solid color-mix(in srgb, var(--muted-foreground) 28%, transparent); outline-offset: 1px; box-shadow: 0 1px 4px color-mix(in srgb, var(--foreground) 10%, transparent); }
 .dashboard .deviceTab {
   transition: background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out;
 }
