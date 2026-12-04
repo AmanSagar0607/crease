@@ -15,6 +15,8 @@ export const DEFAULT_VIEW: ViewState = { tab: 'crawlers', category: 'all', group
 // https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
 // https://docs.perplexity.ai/docs/resources/perplexity-crawlers
 const CATEGORY_MAP: Record<string, Category> = { ai_assistant_fetcher: 'answers', ai_search_crawler: 'indexing', ai_training_crawler: 'training', general_search_crawler: 'search' };
+// Friendly display only; raw crawler IDs retain filtering and diagnostic meaning.
+export function agentLabel(name: string) { return name.replace(/-User$/i, ''); }
 export function categoryOf(category: string): Category { return CATEGORY_MAP[category] || 'other'; }
 export function seriesColor(id: string) { let hash = 0; for (const char of id) hash = ((hash * 31) + char.charCodeAt(0)) >>> 0; return `var(--ai-series-${hash % 8})`; }
 export function percentChange(now: number, before: number) { return before ? `${now >= before ? '+' : ''}${Math.round((now - before) / before * 100)}%` : now ? 'New in comparison' : 'No change'; }
@@ -57,7 +59,7 @@ export function shapeTraffic(explorer: Explorer, state: ViewState, start: string
   const length = Math.ceil(span / width);
   const group = (rows: Item[]) => { const map = new Map<string, Item[]>(); for (const row of rows) { const id = sourceId(row); const list = map.get(id) || []; list.push(row); map.set(id, list); } return map; };
   const currentGroups = group(current), previousGroups = group(previous);
-  const rankings: Ranking[] = [...currentGroups.entries()].map(([id, rows]) => ({ id, label: id, count: measure(rows, metric), previous: measure(previousGroups.get(id) || [], metric), first: rows.reduce<string | null>((a, r) => !a || r.first < a ? r.first : a, null), last: rows.reduce<string | null>((a, r) => !a || r.last > a ? r.last : a, null), verified: rows.every(row => row.verified), color: seriesColor(id), sparkline: Array.from({ length: Math.min(7, length) }, (_, i) => measure(rows.filter(row => bucket(row) === Math.max(0, length - 7) + i), metric)) })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+  const rankings: Ranking[] = [...currentGroups.entries()].map(([id, rows]) => ({ id, label: state.grouping === 'sources' && state.tab === 'crawlers' ? agentLabel(id) : id, count: measure(rows, metric), previous: measure(previousGroups.get(id) || [], metric), first: rows.reduce<string | null>((a, r) => !a || r.first < a ? r.first : a, null), last: rows.reduce<string | null>((a, r) => !a || r.last > a ? r.last : a, null), verified: rows.every(row => row.verified), color: seriesColor(id), sparkline: Array.from({ length: Math.min(7, length) }, (_, i) => measure(rows.filter(row => bucket(row) === Math.max(0, length - 7) + i), metric)) })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
   const top = rankings.slice(0, 8);
   const overflow = rankings.length > 8;
   const series = top.map((row, index) => ({ id: row.id, name: row.label, key: `s${index}`, color: row.color }));
@@ -68,7 +70,7 @@ export function shapeTraffic(explorer: Explorer, state: ViewState, start: string
   const topIds = new Set(top.map(row=>row.id));
   dates.forEach((point,index)=>{const rows=currentBuckets.get(index)||[];const groups=group(rows);series.forEach(seriesRow=>{point[seriesRow.key]=measure(seriesRow.id==='__other'?rows.filter(row=>!topIds.has(sourceId(row))):groups.get(seriesRow.id)||[],metric);});});
   const spikes = spikeIndices(dates.map(row => row.total)); dates.forEach((point, i) => { point.spike = spikes[i]; });
-  const options = [...group(allCurrent).entries()].map(([id, rows]) => ({ id, label: id, count: measure(rows, metric), color: seriesColor(id) })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+  const options = [...group(allCurrent).entries()].map(([id, rows]) => ({ id, label: state.grouping === 'sources' && state.tab === 'crawlers' ? agentLabel(id) : id, count: measure(rows, metric), color: seriesColor(id) })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
   const categories = Object.fromEntries((Object.keys(CATEGORY_LABELS) as Category[]).map(category => [category, explorer.current.crawler_buckets.filter(row => (category === 'all' || categoryOf(row.category) === category) && (state.verification === 'all' || row.verification_status === state.verification)).filter(row => state.selected === null ? !state.excluded.includes(state.grouping === 'pages' ? row.path : row.crawler) : state.selected.includes(state.grouping === 'pages' ? row.path : row.crawler)).reduce((sum, row) => sum + row.requests, 0)])) as Record<Category, number>;
   return { rankings, points: dates, series, options, total: measure(current, metric), previous: measure(previous, metric), categories, metric, granularity: width === 3_600_000 ? 'hour' : width === 7 * 86_400_000 ? 'week' : 'day', hasOther: explorer.current.crawler_buckets.some(row => categoryOf(row.category) === 'other'), truncated: explorer.current.truncated || explorer.previous.truncated };
 }
