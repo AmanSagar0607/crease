@@ -14,3 +14,14 @@
 
 .comparison { display: inline-flex; align-items: center; padding: 3px 6px; border-radius: 5px; background: color-mix(in srgb, var(--trend-color) 8%, transparent); font-size: 11px; }
 .sparkline { height: 42px; margin-top: 12px; }
+
+.sparkline { height: 48px; margin-top: 12px; }
+.insight { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.insight strong { color: var(--ink); font-weight: 600; }
+.insight > span { display: block; opacity: .8; }
+.sparkline :global(.recharts-bar-rectangle) { transition: opacity 120ms ease; }
+.sparkline:hover :global(.recharts-bar-rectangle) { opacity: .7; }
+.sparkline :global(.recharts-bar-rectangle:hover) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .sparkline :global(.recharts-bar-rectangle) { transition: none; }
+}
