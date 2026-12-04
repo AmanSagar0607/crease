@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, type PointerEvent } from 'react';
 import { Area, AreaChart, ResponsiveContainer, XAxis } from 'recharts';
+import { Badge } from '@/components/ui/badge';
 import { overviewWindow, type WindowRange } from './chart-model';
 import { bucketLabel } from './AiTrafficChart';
 import type { PlotPoint } from './data';
@@ -28,6 +29,7 @@ export default function OverviewRange({ points, full, range, minimum, step, time
   };
   const cancel = () => {
     const current = gesture.current; gesture.current = null; cancelAnimationFrame(frame.current);
+    if (track.current) delete track.current.dataset.dragging;
     if (current && track.current?.hasPointerCapture(current.pointerId)) track.current.releasePointerCapture(current.pointerId);
     paint(range);
   };
@@ -40,6 +42,7 @@ export default function OverviewRange({ points, full, range, minimum, step, time
     const kind = (target?.dataset.overviewDrag ?? 'select') as Drag['kind'];
     target?.focus();
     gesture.current = { kind, pointerId: event.pointerId, x: event.clientX, origin: at(event.clientX), start: range, next: range, moved: false };
+    event.currentTarget.dataset.dragging = kind;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const move = (event: PointerEvent<HTMLDivElement>) => {
@@ -54,6 +57,7 @@ export default function OverviewRange({ points, full, range, minimum, step, time
     const current = gesture.current;
     if (!current || current.pointerId !== event.pointerId) return;
     gesture.current = null; cancelAnimationFrame(frame.current);
+    delete event.currentTarget.dataset.dragging;
     if (current.moved) current.next = overviewWindow(current.start, full, current.kind, current.origin, at(event.clientX), min);
     else if (current.kind === 'select') {
       const center = at(event.clientX);
@@ -63,10 +67,11 @@ export default function OverviewRange({ points, full, range, minimum, step, time
     paint(current.next); onCommit(current.next);
   };
   return <div className={s.rangeOverview}>
+    <div className={s.rangeHeader}><span>Activity overview</span><Badge variant="outline" asChild><output ref={status} className={s.rangeValue} aria-live="off">{format(range.from)} – {format(range.to - 1)}</output></Badge></div>
     <div ref={track} className={s.rangeTrack} aria-label="Full range overview. Drag handles to resize, drag selection to move, or drag the background to select a range." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={() => { if (gesture.current) cancel(); }} onKeyDown={event => {
       if (event.key === 'Escape') { event.preventDefault(); cancel(); }
     }}>
-      <div className={s.rangePreview} aria-hidden="true"><ResponsiveContainer width="100%" height={40}><AreaChart data={data} margin={{ top: 4, right: 0, bottom: 2, left: 0 }} accessibilityLayer={false}><XAxis dataKey="timestamp" type="number" domain={[full.from, full.to]} hide allowDataOverflow /><Area dataKey="total" type="linear" stroke="var(--ai-muted)" fill="var(--ai-muted)" fillOpacity={.12} isAnimationActive={false} /></AreaChart></ResponsiveContainer></div>
+      <div className={s.rangePreview} aria-hidden="true"><ResponsiveContainer width="100%" height={48}><AreaChart data={data} margin={{ top: 6, right: 0, bottom: 4, left: 0 }} accessibilityLayer={false}><XAxis dataKey="timestamp" type="number" domain={[full.from, full.to]} hide allowDataOverflow /><Area dataKey="total" type="linear" stroke="var(--primary)" strokeWidth={1.5} fill="var(--primary)" fillOpacity={.22} isAnimationActive={false} /></AreaChart></ResponsiveContainer></div>
       <div ref={windowRef} data-overview-drag="pan" className={s.rangeWindow} tabIndex={0} role="group" aria-label={`Move visible window: ${format(range.from)} – ${format(range.to - 1)}. Use arrow keys, Home or End.`} onKeyDown={event => {
         if (event.target !== event.currentTarget) return;
         if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
@@ -83,6 +88,6 @@ export default function OverviewRange({ points, full, range, minimum, step, time
         }}><i aria-hidden="true" /></span>)}
       </div>
     </div>
-    <div className={s.rangeCaption}><span>{bucketLabel(new Date(full.from).toISOString(), false, timezone)}</span><output ref={status} aria-live="off">{format(range.from)} – {format(range.to - 1)}</output><span>{bucketLabel(new Date(full.to - 1).toISOString(), false, timezone)}</span></div>
+    <div className={s.rangeCaption}><span>{bucketLabel(new Date(full.from).toISOString(), false, timezone)}</span><span>Drag edges to resize · Drag selection to move</span><span>{bucketLabel(new Date(full.to - 1).toISOString(), false, timezone)}</span></div>
   </div>;
 }
