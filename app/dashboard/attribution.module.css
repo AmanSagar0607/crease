@@ -1,8 +1,7 @@
-.sourceDetails { min-width: 0; font-size: .875rem; }
-.sourceDetails summary { cursor: pointer; width: fit-content; line-height: 1.5; }
-.sourceDetails summary:focus-visible, .builder summary:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 4px; }
+.sourceDetails { display: block; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: start; white-space: normal; cursor: pointer; font: inherit; font-size: .875rem; line-height: 1.5; }
+.sourceDetails:focus-visible, .builder summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .hint { display: block; font-size: .75rem; color: var(--muted); font-weight: 400; }
-.evidence { max-width: 28rem; margin-top: 10px; padding: 14px; border: 1px solid var(--line, var(--border)); border-radius: 8px; white-space: normal; font-weight: 400; }
+.evidence { z-index: 60; width: min(24rem, var(--radix-popover-content-available-width)); max-height: var(--radix-popover-content-available-height); overflow: auto; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--popover); color: var(--popover-foreground); box-shadow: 0 8px 24px rgb(0 0 0 / 12%); white-space: normal; font-size: .875rem; font-weight: 400; }
 .evidence p { margin: 8px 0; line-height: 1.6; }
 .evidence dl { margin: 12px 0; }
 .evidence dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
