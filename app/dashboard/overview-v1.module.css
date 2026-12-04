@@ -843,3 +843,4 @@
 
 .overview .insightBarRow > .sourceDetailWrap { position: relative; z-index: 1; display: grid; min-width: 0; gap: 4px; }
 .overview .insightBarRow:has(details[open]) { overflow: visible; align-items: flex-start; }
+.overview > [data-slot="loading-boundary"] { grid-column: 1 / -1; }

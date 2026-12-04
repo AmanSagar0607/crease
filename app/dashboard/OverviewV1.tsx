@@ -185,7 +185,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
   return (
     <section ref={overviewRef} className={`${s.overview}${previewMotion ? ` ${s.previewMotion}` : ''}`} id="overview" tabIndex={-1} aria-label="Business overview" aria-busy={loading}>
       {loading && !report ? (
-        <DashboardSkeleton conversion={Boolean(conversionEvent)} audience={audience} />
+        <DashboardSkeleton conversion={Boolean(conversionEvent)} />
       ) : error && !report ? (
         <div className={s.error} role="alert">
           <strong>Could not load overview</strong>

@@ -9,8 +9,8 @@ import chart from './traffic-chart.module.css';
 import ai from './ai-traffic/ai-traffic.module.css';
 import s from './loading-ui.module.css';
 
-export function PageContentSkeleton({ children, className, label = 'Loading content' }: { children: ReactNode; className?: string; label?: string }) {
-  return <div className={cn(s.loading, className)} data-slot="loading-boundary" role="status" aria-busy="true"><span className="sr-only">{label}</span><div aria-hidden="true" inert>{children}</div></div>;
+export function PageContentSkeleton({ children, className, contentClassName, label = 'Loading content' }: { children: ReactNode; className?: string; contentClassName?: string; label?: string }) {
+  return <div className={cn(s.loading, className)} data-slot="loading-boundary" role="status" aria-busy="true"><span className="sr-only">{label}</span><div className={contentClassName} aria-hidden="true" inert>{children}</div></div>;
 }
 
 export function ChartSkeleton({ compact = false, fill = false, className }: { compact?: boolean; fill?: boolean; className?: string }) {
@@ -33,8 +33,8 @@ export function TableSkeleton({ columns = 4, rows = 5, label = 'Loading table', 
   return <PageContentSkeleton label={label} className={className}><Table><TableHeader><TableRow>{Array.from({ length: columns }, (_, index) => <TableHead key={index}><Skeleton className={s.label} /></TableHead>)}</TableRow></TableHeader><TableBody>{Array.from({ length: rows }, (_, row) => <TableRow key={row}>{Array.from({ length: columns }, (_, column) => <TableCell key={column}><Skeleton className={column ? s.line : s.label} /></TableCell>)}</TableRow>)}</TableBody></Table></PageContentSkeleton>;
 }
 
-export function DashboardSkeleton({ conversion = false, audience }: { conversion?: boolean; audience?: ReactNode }) {
-  return <PageContentSkeleton label="Loading dashboard"><div className={cn(o.kpis, conversion && o.kpisWithConversion)}>{Array.from({ length: conversion ? 4 : 3 }, (_, index) => <StatCardSkeleton key={index} />)}</div>{audience ? <div className={o.audience}>{audience}</div> : <div className={cn(d.breakdownGrid, d.overviewAudience, s.audience)}>{[0, 1].map(index => <div className={d.breakdownCard} key={index}><Skeleton className={s.label} /><div className={s.audiencePlot}><Skeleton className={s.chartInk} /></div></div>)}</div>}<section className={o.chart}><div className={o.sectionHead}><div><Skeleton className={s.shortLabel} /><Skeleton className={s.heading} /><Skeleton className={s.line} /></div></div><ChartSkeleton /></section><section className={o.panel}><Skeleton className={s.heading} /><TableSkeleton /></section></PageContentSkeleton>;
+export function DashboardSkeleton({ conversion = false }: { conversion?: boolean }) {
+  return <PageContentSkeleton label="Loading dashboard" contentClassName={o.overview}><div className={cn(o.kpis, conversion && o.kpisWithConversion)}>{Array.from({ length: conversion ? 4 : 3 }, (_, index) => <StatCardSkeleton key={index} />)}</div><div className={o.audience}><div className={cn(d.breakdownGrid, d.overviewAudience, s.audience)}>{[0, 1].map(index => <div className={d.breakdownCard} key={index}><Skeleton className={s.label} /><div className={s.audiencePlot}><Skeleton className={s.chartInk} /></div></div>)}</div></div><section className={o.chart}><div className={o.sectionHead}><div><Skeleton className={s.shortLabel} /><Skeleton className={s.heading} /><Skeleton className={s.line} /></div></div><ChartSkeleton /></section>{[4, 5].map(columns => <section key={columns} className={o.panel}><Skeleton className={s.heading} /><TableSkeleton columns={columns} /></section>)}</PageContentSkeleton>;
 }
 
 export function AiTrafficSkeleton() {
