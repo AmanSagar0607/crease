@@ -4,3 +4,5 @@
 :global([data-theme='dark']) .themed { background: var(--card, #1d1b18); }
 :global([data-theme='dark']) .light { display: none; }
 :global([data-theme='dark']) .dark { display: block; }
+
+.monogram { font-size: calc(var(--icon-size, 20px) * .5); font-weight: 650; line-height: 1; letter-spacing: -.03em; }

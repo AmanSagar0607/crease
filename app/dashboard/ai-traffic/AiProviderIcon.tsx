@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Bot } from 'lucide-react';
-import { providerIcon } from './provider-icons';
+import { providerIcon, providerMonogram } from './provider-icons';
 import s from './provider-icon.module.css';
 import { useProviderProject } from './ProviderIconScope';
 import { discoverProviderIcon } from './discover-provider-icon';
@@ -25,6 +24,6 @@ export default function AiProviderIcon({ name, organization, size = 20 }: { name
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" width={size} height={size} className={icon?.darkFile ? s.light : undefined} onError={() => setFailed(src)} />
       {icon?.darkFile && <img src={`/icons/ai-providers/${icon.darkFile}`} alt="" width={size} height={size} className={s.dark} onError={() => setFailed(src)} />}
-    </> : <Bot size={Math.max(12, size - 4)} />}
+    </> : <span className={s.monogram}>{providerMonogram(name)}</span>}
   </span>;
 }

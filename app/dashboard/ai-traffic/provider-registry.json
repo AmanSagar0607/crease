@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "providers": {
+    "openai": {
+      "label": "OpenAI",
+      "file": "openai.svg",
+      "darkFile": "openai-dark.svg"
+    },
+    "claude": {
+      "label": "Claude",
+      "file": "claude.svg"
+    },
+    "perplexity": {
+      "label": "Perplexity",
+      "file": "perplexity.svg"
+    },
+    "google": {
+      "label": "Google",
+      "file": "google.svg"
+    },
+    "gemini": {
+      "label": "Gemini",
+      "file": "gemini.svg"
+    },
+    "microsoft": {
+      "label": "Microsoft",
+      "file": "microsoft.svg"
+    },
+    "bing": {
+      "label": "Bing",
+      "file": "microsoft-bing.svg"
+    },
+    "copilot": {
+      "label": "Microsoft Copilot",
+      "file": "microsoft-copilot.svg"
+    },
+    "apple": {
+      "label": "Apple",
+      "file": "apple.svg",
+      "darkFile": "apple-dark.svg"
+    },
+    "amazon": {
+      "label": "Amazon",
+      "file": "amazon.svg"
+    },
+    "meta": {
+      "label": "Meta",
+      "file": "meta.svg"
+    },
+    "bytedance": {
+      "label": "ByteDance",
+      "file": "bytedance.svg"
+    },
+    "duckduckgo": {
+      "label": "DuckDuckGo",
+      "file": "duckduckgo.svg"
+    },
+    "commoncrawl": {
+      "label": "Common Crawl",
+      "file": "common-crawl.png"
+    },
+    "you": {
+      "label": "You.com",
+      "file": "you-com.ico"
+    },
+    "phind": {
+      "label": "Phind",
+      "file": "phind.svg"
+    },
+    "poe": {
+      "label": "Poe",
+      "file": "poe.svg"
+    }
+  },
+  "aliases": {
+    "openai": "openai",
+    "chatgpt": "openai",
+    "oai-searchbot": "openai",
+    "chatgpt-user": "openai",
+    "gptbot": "openai",
+    "anthropic": "claude",
+    "claude": "claude",
+    "claude-searchbot": "claude",
+    "claude-user": "claude",
+    "claude-agent": "claude",
+    "claudebot": "claude",
+    "perplexity": "perplexity",
+    "perplexitybot": "perplexity",
+    "perplexity-user": "perplexity",
+    "google": "google",
+    "google-extended": "google",
+    "googleother": "google",
+    "googlebot": "google",
+    "gemini": "gemini",
+    "microsoft": "microsoft",
+    "bing": "bing",
+    "bingbot": "bing",
+    "microsoft copilot": "copilot",
+    "copilot": "copilot",
+    "apple": "apple",
+    "applebot": "apple",
+    "amazon": "amazon",
+    "amazonbot": "amazon",
+    "meta": "meta",
+    "meta-externalagent": "meta",
+    "meta-webindexer": "meta",
+    "bytedance": "bytedance",
+    "bytespider": "bytedance",
+    "duckduckgo": "duckduckgo",
+    "duckduckgo ai": "duckduckgo",
+    "duckassistbot": "duckduckgo",
+    "common crawl": "commoncrawl",
+    "ccbot": "commoncrawl",
+    "you.com": "you",
+    "phind": "phind",
+    "poe": "poe"
+  }
+}

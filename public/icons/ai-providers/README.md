@@ -30,3 +30,7 @@ Official favicon fallbacks for marks absent from the registry:
 - Common Crawl: https://cdn.prod.website-files.com/6479b8d98bf5dcb4a69c4f31/648962712d8394e5aa35ead4_Common_Crawl_Rev3_LPX_White%20Icon%20(1).png (linked by https://commoncrawl.org/)
 
 Unknown providers and image failures use a generic bot icon. Mapping is centralized in `app/dashboard/ai-traffic/provider-icons.ts`.
+
+## Future providers
+
+Reviewed local asset mappings and aliases live in `app/dashboard/ai-traffic/provider-registry.json`. Add providers there without editing components. Unknown observed providers use the cached server-side theSVG manifest, then the favicon of an explicit homepage in their User-Agent. The manifest refreshes every six hours; unavailable icons display initials. Never infer identity, category or verification from a logo. The 1000logos chatbot article is a visual reference, not a maintained crawler feed.
