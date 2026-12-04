@@ -113,7 +113,7 @@
   align-items: stretch;
   gap: 10px;
   padding: 10px 16px;
-  background: var(--ai-soft);
+  background: var(--ai-paper);
 }
 .chartTile, .root .rankingPanel {
   min-width: 0;
