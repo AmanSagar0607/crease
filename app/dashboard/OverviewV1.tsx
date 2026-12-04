@@ -4,6 +4,7 @@ import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Info, Users, Activity, Files, Target } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
@@ -201,11 +202,16 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             <div className={`${s.kpis} ${conversionEvent ? s.kpisWithConversion : ''}`} aria-label="Primary metrics" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               {PRIMARY_METRICS.filter((metric) => metric.key !== 'conversion_rate' || Boolean(conversionEvent)).map((metric, index) => (
                 <div className={s.kpi} key={metric.key} data-metric={metric.key}>
-                  <span title={metric.description}>
+                  <span>
                     <span className={s.metricIcon} aria-hidden="true">{metric.key === 'visitors' ? <Users size={15} /> : metric.key === 'sessions' ? <Activity size={15} /> : metric.key === 'pageviews' ? <Files size={15} /> : <Target size={15} />}</span>{metric.label}{' '}
-                    <span className={s.info} aria-label={metric.description}>
-                      <Info size={13} aria-hidden="true" />
-                    </span>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button type="button" className={s.info} aria-label={`About ${metric.label.toLowerCase()}`}>
+                          <Info size={13} aria-hidden="true" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent sideOffset={6}>{metric.description}</TooltipContent>
+                    </Tooltip>
                   </span>
                   {metric.key === 'conversion_rate' && !conversionEvent ? (
                     <div className={s.unconfigured}>
@@ -237,7 +243,16 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             {conversionEvent && <div className={s.secondaryStats} aria-label="Audience metrics" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               {SECONDARY_METRICS.filter((metric) => metric.key === 'conversions').map((metric, index) => (
                 <div className={s.secondaryStat} key={metric.key}>
-                  <span title={metric.description}>{metric.label}</span>
+                  <span>{metric.label}{' '}
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button type="button" className={s.info} aria-label={`About ${metric.label.toLowerCase()}`}>
+                          <Info size={13} aria-hidden="true" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent sideOffset={6}>{metric.description}</TooltipContent>
+                    </Tooltip>
+                  </span>
                   {metric.key === 'conversions' && !conversionEvent ? (
                     <div className={s.unconfigured}>
                       <strong>Not configured</strong>

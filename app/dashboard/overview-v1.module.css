@@ -882,3 +882,20 @@
 .metricContext { padding-top: 10px; }
 
 .overview .panel.fullWidthPanel { grid-column: 1 / -1; }
+
+.overview button.info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-foreground);
+  vertical-align: middle;
+  cursor: help;
+}
+.overview button.info:focus-visible {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: 2px;
+}
