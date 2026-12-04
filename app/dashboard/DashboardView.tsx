@@ -642,7 +642,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
   const theme = resolvedTheme === 'dark' ? 'dark' : 'light';
   const world = useWorldData();
   const [hover, setHover] = useState<{ name: string; visitors: number } | null>(null);
-  const [view, setView] = useState('map');
+  const [view, setView] = useState('country');
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [geoRows, setGeoRows] = useState<GeographyRow[]>([]);
@@ -759,12 +759,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
         <span className={s.cardCount}>{rows.length ? `${compact(total)} VISITORS` : 'NO DATA'}</span>
       </div>
       <Tabs unstyled value={view} onValueChange={changeGeoView} className={s.countryTabs}>
-        <TabsList unstyled className={s.countryTabsList} aria-label="Visitor geography view">
-          <TabsTrigger unstyled className={s.countryTab} value="map">Map</TabsTrigger>
-          <TabsTrigger unstyled className={s.countryTab} value="country">Country</TabsTrigger>
-          <TabsTrigger unstyled className={s.countryTab} value="region">Region</TabsTrigger>
-          <TabsTrigger unstyled className={s.countryTab} value="city">City</TabsTrigger>
-        </TabsList>
+
         {loading && !rows.length ? (
           <div className={s.demographicMap}><ChartSkeleton fill /></div>
         ) : rows.length ? (
@@ -808,6 +803,11 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
             {unknown && <span className={s.countryMapNote}>Unknown locations · {compact(unknown.count)}</span>}
           </div>
           <div className={s.countryMapDetails}>
+        <TabsList unstyled className={s.countryTabsList} aria-label="Visitor geography view">
+          <TabsTrigger unstyled className={s.countryTab} value="country">Country</TabsTrigger>
+          <TabsTrigger unstyled className={s.countryTab} value="region">Region</TabsTrigger>
+          <TabsTrigger unstyled className={s.countryTab} value="city">City</TabsTrigger>
+        </TabsList>
           <TabsContent unstyled value="map" className={s.countryTabPanel}>
           <ul className={s.countryLegend} aria-label="Top countries by visitors">
             {visible.map((row) => {
@@ -825,8 +825,8 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
               );
             })}
           </ul>
-          <p className={s.countryMapAttribution}>Locations are approximate. Legacy country data may include GeoLite Data created by <a href="https://www.maxmind.com/" target="_blank" rel="noreferrer">MaxMind</a>.</p>
-          {unknown && <p className={s.countryDataNote}>Unknown means a country could not be resolved when those events arrived; older events aren’t backfilled.</p>}
+
+
           </TabsContent>
           <TabsContent unstyled value="country" className={s.countryTabPanel}>
             <ul className={s.countryFullList} aria-label="Visitors by country">
@@ -858,6 +858,8 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('region'); setSelectedRegion(null); setGeoRows([]); setGeoPage(1); }} backLabel={selectedRegion} />
             </>}
           </TabsContent>
+          <p className={s.countryMapAttribution}>Locations are approximate. Legacy country data may include GeoLite Data created by <a href="https://www.maxmind.com/" target="_blank" rel="noreferrer">MaxMind</a>.</p>
+          {unknown && <p className={s.countryDataNote}>Unknown means a country could not be resolved when those events arrived; older events aren’t backfilled.</p>}
           </div>
           </div>
           </>
