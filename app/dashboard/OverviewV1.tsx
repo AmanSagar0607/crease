@@ -312,6 +312,91 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
 
 
             <div className={s.twoCol}>
+              <section className={s.panel} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+                <div className={s.sectionHead}>
+                  <div>
+                    <span className={s.eyebrow}>LANDING PAGES</span>
+                    <h3>First pages visited</h3>
+                    <p>Entry pages for observed sessions</p>
+                  </div>
+                  <a
+                    href="#pages"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onNavigate('pages');
+                    }}
+                  >
+                    Page analytics →
+                  </a>
+                </div>
+                {report.landing_pages.length ? (
+                  <div className={s.scroll}>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead scope="col">Page</TableHead>
+                          <TableHead scope="col">Visitors</TableHead>
+                          <TableHead scope="col">Sessions</TableHead>
+                          <TableHead scope="col">Conversions</TableHead>
+                          <TableHead scope="col">Rate</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {report.landing_pages.slice(0, 8).map((row) => (
+                          <TableRow key={row.path}>
+                            <TableCell>{row.path}</TableCell>
+                            <TableCell>{display(row.visitors)}</TableCell>
+                            <TableCell>{display(row.sessions)}</TableCell>
+                            <TableCell>{display(row.conversions)}</TableCell>
+                            <TableCell>{display(row.conversion_rate, true)}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <TableEmpty>Landing pages appear after page views arrive.</TableEmpty>
+                )}
+              </section>
+
+              <section className={s.panel} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+                <div className={s.sectionHead}>
+                  <div>
+                    <span className={s.eyebrow}>RECENT ACTIVITY</span>
+                    <h3>Latest events</h3>
+                    <p>Event names and paths only</p>
+                  </div>
+                  <a
+                    href="#events"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onNavigate('events');
+                    }}
+                  >
+                    Open events →
+                  </a>
+                </div>
+                {report.recent_activity.length ? (
+                  <ul className={s.activity}>
+                    {report.recent_activity.slice(0, 6).map((event, index) => (
+                      <li key={`${event.occurred_at}-${index}`}>
+                        <div>
+                          <strong>{eventLabel(event.name)}</strong>
+                          <span>{displayPagePath(event.path)}</span>
+                        </div>
+                        <time dateTime={event.occurred_at}>
+                          {formatIstStamp(event.occurred_at)}
+                        </time>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty className={s.empty}><EmptyHeader><EmptyDescription>No events in this period.</EmptyDescription></EmptyHeader></Empty>
+                )}
+              </section>
+            </div>
+
+            <div className={s.twoCol}>
               <section className={s.panel} id="acquisition" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
                   <div>
@@ -414,91 +499,6 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   </div>
                 ) : null}
               </section>}
-            </div>
-
-            <div className={s.twoCol}>
-              <section className={s.panel} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-                <div className={s.sectionHead}>
-                  <div>
-                    <span className={s.eyebrow}>LANDING PAGES</span>
-                    <h3>First pages visited</h3>
-                    <p>Entry pages for observed sessions</p>
-                  </div>
-                  <a
-                    href="#pages"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      onNavigate('pages');
-                    }}
-                  >
-                    Page analytics →
-                  </a>
-                </div>
-                {report.landing_pages.length ? (
-                  <div className={s.scroll}>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead scope="col">Page</TableHead>
-                          <TableHead scope="col">Visitors</TableHead>
-                          <TableHead scope="col">Sessions</TableHead>
-                          <TableHead scope="col">Conversions</TableHead>
-                          <TableHead scope="col">Rate</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {report.landing_pages.slice(0, 8).map((row) => (
-                          <TableRow key={row.path}>
-                            <TableCell>{row.path}</TableCell>
-                            <TableCell>{display(row.visitors)}</TableCell>
-                            <TableCell>{display(row.sessions)}</TableCell>
-                            <TableCell>{display(row.conversions)}</TableCell>
-                            <TableCell>{display(row.conversion_rate, true)}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                ) : (
-                  <TableEmpty>Landing pages appear after page views arrive.</TableEmpty>
-                )}
-              </section>
-
-              <section className={s.panel} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-                <div className={s.sectionHead}>
-                  <div>
-                    <span className={s.eyebrow}>RECENT ACTIVITY</span>
-                    <h3>Latest events</h3>
-                    <p>Event names and paths only</p>
-                  </div>
-                  <a
-                    href="#events"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      onNavigate('events');
-                    }}
-                  >
-                    Open events →
-                  </a>
-                </div>
-                {report.recent_activity.length ? (
-                  <ul className={s.activity}>
-                    {report.recent_activity.slice(0, 6).map((event, index) => (
-                      <li key={`${event.occurred_at}-${index}`}>
-                        <div>
-                          <strong>{eventLabel(event.name)}</strong>
-                          <span>{displayPagePath(event.path)}</span>
-                        </div>
-                        <time dateTime={event.occurred_at}>
-                          {formatIstStamp(event.occurred_at)}
-                        </time>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <Empty className={s.empty}><EmptyHeader><EmptyDescription>No events in this period.</EmptyDescription></EmptyHeader></Empty>
-                )}
-              </section>
             </div>
 
             <section className={s.inactiveSection} aria-label="Not active yet" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
