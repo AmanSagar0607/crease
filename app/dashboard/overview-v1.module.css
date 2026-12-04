@@ -875,3 +875,8 @@
 .overview .kpi .audienceNote > span:not([aria-hidden]) { padding: 3px 6px; background: var(--soft); border-radius: 5px; }
 .overview .kpi .audienceNote > span[aria-hidden] { display: none; }
 .metricContext { margin-top: auto; padding-top: 20px; color: var(--muted); font-size: 11px; }
+
+.overview > .kpis .kpi:nth-child(n) { min-height: 156px; padding: 14px 16px; }
+.overview > .kpis .kpi:nth-child(n) > strong { margin-top: 8px; font-size: 32px; }
+.overview .kpi .audienceNote { padding-top: 4px; }
+.metricContext { padding-top: 10px; }
