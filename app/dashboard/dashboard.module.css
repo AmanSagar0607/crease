@@ -5062,3 +5062,17 @@
 @media (max-width: 550px) {
   .countryMapLayout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
+
+.countryMapLayout { align-items: start; }
+.countryMapDetails .geoListWrap { min-width: 0; gap: 12px; }
+.countryMapDetails .geoListWrap .countryFullList > li {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  padding: 10px 0;
+}
+.countryMapDetails .geoRowHead { align-items: baseline; gap: 10px; }
+.countryMapDetails .geoNameButton { white-space: normal; overflow: visible; overflow-wrap: anywhere; text-overflow: clip; flex: 1; }
+.countryMapDetails .countryFullCount { flex: none; white-space: nowrap; }
+.countryMapDetails .geoMetrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 5px 8px; }
+.countryMapDetails .geoMetrics > span { overflow-wrap: anywhere; }
+.countryMapDetails .countryFullTrack { width: 100%; }
