@@ -151,6 +151,9 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
   );
   const acquisitionMax = Math.max(1, ...(report?.acquisition.slice(0, 5).map((row) => row.visitors) ?? []));
   const landingPageMax = Math.max(1, ...(report?.landing_pages.slice(0, 5).map((row) => row.visitors) ?? []));
+  const insightTabs = ([['acquisition', 'Acquisition'], ['pages', 'Landing pages'], ['activity', 'Recent activity']] as const)
+    .filter(([key]) => key === 'acquisition' ? report?.acquisition.length : key === 'pages' ? report?.landing_pages.length : report?.recent_activity.length);
+  const activeOverviewTab = insightTabs.some(([key]) => key === overviewTab) ? overviewTab : insightTabs[0]?.[0];
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -271,7 +274,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} />
             {devices && <div className={s.audience}>{devices}</div>}
 
-            <section ref={chartRef} className={s.chart} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+            {report.series.some(point => point.visitors || point.sessions || point.previous_visitors || point.previous_sessions) && <section ref={chartRef} className={s.chart} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <div className={s.sectionHead}>
                 <div>
                   <span className={s.eyebrow}>TRAFFIC</span>
@@ -286,15 +289,15 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 animationActive={chartVisible}
                 reducedMotion={reducedMotion}
               />
-            </section>
+            </section>}
 
-              <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
+              {(report.acquisition.length > 0 || report.landing_pages.length > 0 || report.recent_activity.length > 0) && <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
                 <div className={s.sectionHead}>
                   <div><span className={s.eyebrow}>EXPLORE</span><h3 id="quick-insights-title">Traffic details</h3><p>Switch between your top sources, entry pages, and latest activity.</p></div>
                 </div>
                 <div className={s.insightTabs} data-reui-tabs role="tablist" aria-label="Traffic details" onKeyDown={(event) => {
-                  const tabs = ['acquisition', 'pages', 'activity'] as const;
-                  const current = tabs.indexOf(overviewTab);
+                  const tabs = insightTabs.map(([key]) => key);
+                  const current = tabs.indexOf(activeOverviewTab!);
                   const next = event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length : -1;
                   if (next >= 0) {
                     event.preventDefault();
@@ -302,32 +305,32 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
                   }
                 }}>
-                  {([['acquisition', 'Acquisition'], ['pages', 'Landing pages'], ['activity', 'Recent activity']] as const).map(([key, label]) => (
-                    <button key={key} type="button" role="tab" id={`insight-tab-${key}`} aria-controls="insight-tab-panel" aria-selected={overviewTab === key} tabIndex={overviewTab === key ? 0 : -1} onClick={() => setOverviewTab(key)}>{label}</button>
+                  {insightTabs.map(([key, label]) => (
+                    <button key={key} type="button" role="tab" id={`insight-tab-${key}`} aria-controls="insight-tab-panel" aria-selected={activeOverviewTab === key} tabIndex={activeOverviewTab === key ? 0 : -1} onClick={() => setOverviewTab(key)}>{label}</button>
                   ))}
                 </div>
-                <div className={s.insightRows} role="tabpanel" id="insight-tab-panel" aria-labelledby={`insight-tab-${overviewTab}`}>
-                  {overviewTab === 'acquisition' && (report.acquisition.length ? report.acquisition.slice(0, 5).map((row, index) => (
+                <div className={s.insightRows} role="tabpanel" id="insight-tab-panel" aria-labelledby={`insight-tab-${activeOverviewTab}`}>
+                  {activeOverviewTab === 'acquisition' && (report.acquisition.length ? report.acquisition.slice(0, 5).map((row, index) => (
                     <div className={`${s.insightRow} ${s.insightBarRow}`} key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
                       <span className={s.insightBar} aria-hidden="true"><i style={{ width: `${Math.max(2, (row.visitors / acquisitionMax) * 100)}%` }} /></span>
                       <div className={s.sourceDetailWrap}><SourceDetails row={row} model={model} /><small>{sourceDescription(row)}</small></div><b>{display(row.visitors)}<small>visitors</small></b>
                     </div>
                   )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No acquisition data for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
-                  {overviewTab === 'pages' && (report.landing_pages.length ? report.landing_pages.slice(0, 5).map((row) => (
+                  {activeOverviewTab === 'pages' && (report.landing_pages.length ? report.landing_pages.slice(0, 5).map((row) => (
                     <div className={`${s.insightRow} ${s.insightBarRow}`} key={row.path}>
                       <span className={s.insightBar} aria-hidden="true"><i style={{ width: `${Math.max(2, (row.visitors / landingPageMax) * 100)}%` }} /></span>
                       <span><strong>{displayPagePath(row.path)}</strong><small>Landing page</small></span><b>{display(row.visitors)}<small>visitors</small></b>
                     </div>
                   )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No landing page data for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
-                  {overviewTab === 'activity' && (report.recent_activity.length ? report.recent_activity.slice(0, 5).map((row, index) => (
+                  {activeOverviewTab === 'activity' && (report.recent_activity.length ? report.recent_activity.slice(0, 5).map((row, index) => (
                     <div className={s.insightRow} key={`${row.occurred_at}-${row.path}-${index}`}><span><strong>{row.name || 'Page view'}</strong><small>{displayPagePath(row.path)}</small></span><b className={s.insightTime}>{formatIstStamp(row.occurred_at)}</b></div>
                   )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No recent activity for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
                 </div>
-              </section>
+              </section>}
 
 
-            <div className={s.twoCol}>
-              <section className={`${s.panel} ${s.fullWidthPanel}`} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+            {(report.landing_pages.length > 0 || report.recent_activity.length > 0) && <div className={s.twoCol}>
+              {report.landing_pages.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>LANDING PAGES</span>
@@ -372,9 +375,9 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 ) : (
                   <TableEmpty>Landing pages appear after page views arrive.</TableEmpty>
                 )}
-              </section>
+              </section>}
 
-              <section className={`${s.panel} ${s.fullWidthPanel}`} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+              {report.recent_activity.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>RECENT ACTIVITY</span>
@@ -408,11 +411,11 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 ) : (
                   <Empty className={s.empty}><EmptyHeader><EmptyDescription>No events in this period.</EmptyDescription></EmptyHeader></Empty>
                 )}
-              </section>
-            </div>
+              </section>}
+            </div>}
 
-            <div className={s.twoCol}>
-              <section className={`${s.panel} ${s.fullWidthPanel}`} id="acquisition" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+            {(report.acquisition.length > 0 || report.campaigns.length > 0) && <div className={s.twoCol}>
+              {report.acquisition.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="acquisition" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>ACQUISITION</span>
@@ -472,7 +475,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     {sourceSearch ? 'No acquisition sources match this search.' : 'No acquisition sources in this period.'}
                   </TableEmpty>
                 )}
-              </section>
+              </section>}
 
               {report.campaigns.length > 0 && <section className={s.panel} id="campaigns" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
@@ -514,7 +517,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   </div>
                 ) : null}
               </section>}
-            </div>
+            </div>}
 
             <section className={s.inactiveSection} aria-label="Not active yet" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <div className={s.inactiveHeading}>

@@ -1859,12 +1859,12 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                             model={model}
                             conversionEvent={conversionEvent}
                             filtered={Boolean(activeFilter)}
-                            audience={(
+                            audience={(summaryBusy || (summary?.country_visitors ?? summary?.countries ?? []).some(row => row.count > 0)) && (
                               <div className={`${s.breakdownGrid} ${s.overviewAudience}`} aria-label="Audience breakdowns">
                                 <CountryDemographicCard rows={summary?.country_visitors ?? summary?.countries ?? []} loading={summaryBusy} projectId={selected} range={reportRange} />
                               </div>
                             )}
-                            devices={(
+                            devices={(summaryBusy || [...(summary?.devices ?? []), ...(summary?.browsers ?? []), ...(summary?.operating_systems ?? [])].some(row => row.count > 0)) && (
                                 <BreakdownCard
                                   id="devices"
                                   title="Devices"
