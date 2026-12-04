@@ -880,3 +880,6 @@
 .overview > .kpis .kpi:nth-child(n) > strong { margin-top: 8px; font-size: 32px; }
 .overview .kpi .audienceNote { padding-top: 4px; }
 .metricContext { padding-top: 10px; }
+
+.overview #pages,
+.overview #events { grid-column: 1 / -1; }
