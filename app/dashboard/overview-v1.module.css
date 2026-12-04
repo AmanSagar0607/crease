@@ -881,5 +881,4 @@
 .overview .kpi .audienceNote { padding-top: 4px; }
 .metricContext { padding-top: 10px; }
 
-.overview #pages,
-.overview #events { grid-column: 1 / -1; }
+.overview .panel.fullWidthPanel { grid-column: 1 / -1; }

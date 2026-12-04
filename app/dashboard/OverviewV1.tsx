@@ -312,7 +312,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
 
 
             <div className={s.twoCol}>
-              <section className={s.panel} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+              <section className={`${s.panel} ${s.fullWidthPanel}`} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>LANDING PAGES</span>
@@ -359,7 +359,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 )}
               </section>
 
-              <section className={s.panel} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+              <section className={`${s.panel} ${s.fullWidthPanel}`} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>RECENT ACTIVITY</span>
