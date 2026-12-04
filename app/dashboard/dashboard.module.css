@@ -4993,3 +4993,8 @@
 .dashboard .deviceTabsList .deviceTab { border-radius: 9px; }
 
 .dashboard .deviceTabsList .deviceTab { min-height: 36px; padding-block: 4px; }
+
+.dashboard .deviceTabsList[data-pointer-focus] .deviceTab:focus {
+  outline: none;
+  box-shadow: none;
+}

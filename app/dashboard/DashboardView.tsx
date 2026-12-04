@@ -448,7 +448,12 @@ function BreakdownCard({
         <span className={s.cardCount}>{activeRows.length ? `${activeRows.length} SOURCES` : 'NO DATA'}</span>
       </div>
       {deviceFacets && <Tabs unstyled value={deviceFacet} onValueChange={setDeviceFacet} className={s.deviceTabs}>
-        <TabsList unstyled className={s.deviceTabsList} aria-label="Device breakdown type">
+        <TabsList unstyled className={s.deviceTabsList} aria-label="Device breakdown type"
+          onPointerDownCapture={event => { event.currentTarget.dataset.pointerFocus = 'true'; }}
+          onKeyDownCapture={event => { delete event.currentTarget.dataset.pointerFocus; }}
+          onBlurCapture={event => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) delete event.currentTarget.dataset.pointerFocus;
+          }}>
           <TabsTrigger unstyled className={s.deviceTab} value="browser"><PanelsTopLeft aria-hidden="true" />Browser</TabsTrigger>
           <TabsTrigger unstyled className={s.deviceTab} value="os"><AppWindow aria-hidden="true" />OS</TabsTrigger>
           <TabsTrigger unstyled className={s.deviceTab} value="device"><Monitor aria-hidden="true" />Device</TabsTrigger>
