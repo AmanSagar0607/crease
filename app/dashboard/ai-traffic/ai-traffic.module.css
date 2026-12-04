@@ -251,3 +251,6 @@
   outline: 2px solid var(--muted-foreground);
   outline-offset: 3px;
 }
+
+.root .body { grid-template-columns: minmax(0, 1fr); }
+.root .body > .rankingPanel { height: 240px; }
