@@ -131,3 +131,10 @@ test('unknown bot token falls back to a known recorded organization',()=>{
  const bot=shapeTraffic(data,DEFAULT_VIEW,'2026-12-01','2026-12-01');assert.equal(bot.rankings[0].color,'#a4472c');
  const vendor=shapeTraffic(data,{...DEFAULT_VIEW,grouping:'vendor'},'2026-12-01','2026-12-01');assert.equal(vendor.series[0].id,'anthropic');
 });
+
+test('source details count only matching pages in the visible window', () => {
+ const data=explorer();
+ data.current.crawler_buckets=[bucket('Claude','/docs',6),bucket('Claude','/',2),bucket('Bingbot','/',20),{...bucket('Claude','/old',9),date:'2026-11-30T12:00:00Z'}];
+ const range={from:Date.parse('2026-12-01T00:00:00Z'),to:Date.parse('2026-12-02T00:00:00Z')};
+ assert.deepEqual(mod.exports.sourcePages(data,DEFAULT_VIEW,'claude',range),[{path:'/docs',count:6},{path:'/',count:2}]);
+});

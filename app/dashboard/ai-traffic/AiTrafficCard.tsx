@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { AiTrafficReport, AttributionModel } from '../reporting';
 import { csvRows } from '../csv';
 import geography from '../dashboard.module.css';
-import { CATEGORY_LABELS, DEFAULT_VIEW, getExplorer, type Category, type ViewState } from './data';
+import { CATEGORY_LABELS, DEFAULT_VIEW, getExplorer, sourcePages, type Category, type ViewState } from './data';
 import useAiTrafficView from './useAiTrafficView';
 import ExplorerChart from './ExplorerChart';
 import AiTrafficToolbar from './AiTrafficToolbar';
@@ -33,6 +33,8 @@ export default function AiTrafficCard({projectId,report,start,end,model,loading=
   useEffect(()=>{if(report){setUpdated(Date.now());setAge(0);}},[report]);
   useEffect(()=>{if(!updated)return;const timer=setInterval(()=>setAge(Math.round((Date.now()-updated)/1000)),15000);return()=>clearInterval(timer);},[updated]);
   useEffect(()=>{setHovered(null);setNotice('');},[view.tab,view.category,view.grouping,projectId]);
+  const pages = useMemo(() => explorer && view.pinned && view.grouping !== 'pages'
+    ? sourcePages(explorer, view, view.pinned, chartWindow) : [], [explorer, view, chartWindow]);
   const rawHighlight=view.pinned||hovered;
   const highlighted=rawHighlight&&shaped&&!shaped.series.some(row=>row.id===rawHighlight)&&shaped.series.some(row=>row.id==='__other')?'__other':rawHighlight;
   const facts=useMemo(()=>{if(!shaped?.rankings.length)return[];const top=shaped.rankings[0];const output:{text:string;onClick:()=>void;color?:string;id?:string}[]=[{id:top.id,color:top.color,text:`${top.label} · ${top.count.toLocaleString()} ${shaped.metric}`,onClick:()=>update({selected:[top.id],pinned:top.id})}];if(shaped.rankings.length>1)output.push({text:`${shaped.rankings.length} ${view.grouping==='pages'?'pages':'sources'} observed`,onClick:()=>update({selected:null,pinned:null})});return output;},[shaped,update,view.grouping]);
@@ -53,7 +55,7 @@ export default function AiTrafficCard({projectId,report,start,end,model,loading=
       <div className={s.body}><div className={s.chartTile}>
       <div className={s.metricLine}><strong>{shaped.total.toLocaleString()}</strong><span>{shaped.metric==='requests'?'requests':shaped.metric==='pages'?'unique pages':shaped.metric==='crawlers'?'unique crawlers':shaped.metric==='sessions'?'sessions':'visitors'}</span>{(view.selected!==null||view.excluded.length>0)&&<button type="button" onClick={()=>update({selected:null,pinned:null})}>Clear filters <X size={12}/></button>}</div>
       <InsightsStrip facts={facts}/>
-      <ExplorerChart points={shaped.points} overview={daily?.points??[]} series={shaped.series} sourceBuckets={shaped.sourceBuckets} highlighted={highlighted} onHighlight={setHovered} metric={shaped.metric} granularity={shaped.granularity} chartRef={chartRef} view={view} update={update} full={full} fitted={fitted} window={chartWindow} onWidth={setPixels}/></div><RankedList rows={shaped.rankings} total={shaped.total} grouping={view.grouping} highlighted={highlighted} pinned={view.pinned} onHighlight={setHovered} onPin={pinned=>update({pinned})} compare={view.compare} crawlerView={view.tab==='crawlers'}/></div>
+      <ExplorerChart points={shaped.points} overview={daily?.points??[]} series={shaped.series} sourceBuckets={shaped.sourceBuckets} highlighted={highlighted} onHighlight={setHovered} metric={shaped.metric} granularity={shaped.granularity} chartRef={chartRef} view={view} update={update} full={full} fitted={fitted} window={chartWindow} onWidth={setPixels}/></div><RankedList pages={pages} referralMetric={view.metric === 'sessions' ? 'Sessions' : 'Visitors'} rows={shaped.rankings} total={shaped.total} grouping={view.grouping} highlighted={highlighted} pinned={view.pinned} onHighlight={setHovered} onPin={pinned=>update({pinned})} compare={view.compare} crawlerView={view.tab==='crawlers'}/></div>
     </>}
     </div>
     {process.env.NODE_ENV!=='production'&&<ColorDiagnostics rootRef={rootRef} series={shaped?.series??[]} grouping={view.grouping} preferences={colorPreferences}/>}

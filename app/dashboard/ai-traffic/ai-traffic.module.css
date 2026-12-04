@@ -179,3 +179,35 @@
   .root .toolbarControls { justify-content: flex-start; }
 }
 .timelineControls { margin: 6px auto 0; }
+
+.root .toolbar .segmented, .root .toolbarControls {
+  background: var(--ai-paper);
+  border: 1px solid var(--ai-line);
+  border-radius: 8px;
+}
+.root .toolbar .segmented { gap: 0 !important; padding: 0; }
+.root .toolbarControls { gap: 0; flex-wrap: nowrap; }
+.root .toolbar .segmented > button,
+.root .toolbarControls > button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.root .toolbar .segmented > button + button,
+.root .toolbarControls > button + button { border-inline-start: 1px solid var(--ai-line); }
+.root .toolbar .segmented > button:is(:hover,[data-state='active']),
+.root .toolbarControls > button:is(:hover,[aria-expanded='true']) { background: var(--app-nav-hover); }
+.root .toolbar :is(.segmented,.toolbarControls) > button:focus-visible { outline-offset: -2px; }
+.timelineControls > button:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; }
+.timelineControls > button:last-child { border-start-end-radius: 999px !important; border-end-end-radius: 999px !important; }
+.agentHeading { display: flex; align-items: center; gap: 8px; padding: 4px 4px 10px; }
+.agentHeading > div { flex: 1; min-width: 0; }
+.agentHeading strong { display: block; overflow-wrap: anywhere; }
+.agentHeading small { display: block; color: var(--ai-muted); font-size: 11px; }
+.agentSearch { width: 100%; min-height: 32px; margin-bottom: 6px; padding: 4px 8px; border: 1px solid var(--ai-line); border-radius: 6px; background: var(--ai-paper); color: var(--ai-ink); font-size: 12px; }
+.agentPages { list-style: none; margin: 0; padding: 0; }
+.agentPages > li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 6px; border-bottom: 1px solid var(--ai-line); font-size: 12px; }
+.agentPages > li > span { min-width: 0; overflow-wrap: anywhere; }
+@container (max-width: 600px) {
+  .root .toolbarControls { flex: 0 1 auto; max-width: 100%; }
+}

@@ -56,6 +56,21 @@ function measure(rows: Item[], metric: ViewState['metric']) {
   if (metric === 'sessions') return new Set(rows.map(row => row.session).filter(Boolean)).size;
   return rows.reduce((sum, row) => sum + row.count, 0);
 }
+export function sourcePages(explorer: Explorer, state: ViewState, id: string, range: WindowRange) {
+  const grouping = state.grouping === 'vendor' ? 'vendor' : 'bot';
+  const metric = state.tab === 'crawlers' ? 'requests' : state.metric === 'sessions' ? 'sessions' : 'visitors';
+  const pages = new Map<string, Item[]>();
+  for (const row of items(explorer.current, state)) {
+    const timestamp = Date.parse(row.date);
+    if (timestamp < range.from || timestamp >= range.to || canonicalSeriesKey(row.source, grouping, row.organization) !== id) continue;
+    const bucket = pages.get(row.path);
+    if (bucket) bucket.push(row);
+    else pages.set(row.path, [row]);
+  }
+  return [...pages].map(([path, rows]) => ({ path, count: measure(rows, metric) }))
+    .sort((a, b) => b.count - a.count || a.path.localeCompare(b.path));
+}
+
 export function shapeTraffic(explorer: Explorer, state: ViewState, start: string, end: string, styleContext: StyleContext = {}, visible?: WindowRange, pixels = 720) {
   const metric = state.tab === 'referrals' ? (state.metric === 'sessions' ? 'sessions' : 'visitors') : (['requests', 'pages', 'crawlers'].includes(state.metric) ? state.metric : 'requests');
   const lo = asDate(start), hi = asDate(end) + 86_400_000, span = hi - lo;
