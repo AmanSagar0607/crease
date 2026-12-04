@@ -4986,3 +4986,6 @@
   background: color-mix(in srgb, var(--paper) 35%, transparent);
   color: var(--ink);
 }
+
+.dashboard .deviceTab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.deviceTab > svg { width: 14px; height: 14px; flex: none; }

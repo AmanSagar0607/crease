@@ -13,7 +13,7 @@ import { useTheme } from '@/app/theme-provider';
 import { alpha2ToAlpha3, alpha3ToAlpha2, alpha2ToNumeric, getName, registerLocale } from 'i18n-iso-countries';
 import englishLocale from 'i18n-iso-countries/langs/en.json';
 import type * as GeoJSON from 'geojson';
-import { Compass, Flame, Globe, Monitor, Smartphone, Tablet, UserRound, LogOut, SlidersHorizontal, ExternalLink, Sun, Moon } from 'lucide-react';
+import { AppWindow, PanelsTopLeft, Compass, Flame, Globe, Monitor, Smartphone, Tablet, UserRound, LogOut, SlidersHorizontal, ExternalLink, Sun, Moon } from 'lucide-react';
 import { Map as InteractiveMap, MapControls, MapGeoJSON, MapMarker, MarkerContent, MarkerTooltip, useMap } from '@/components/ui/map';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useWorldData } from '@/lib/use-world-data';
@@ -449,9 +449,9 @@ function BreakdownCard({
       </div>
       {deviceFacets && <Tabs unstyled value={deviceFacet} onValueChange={setDeviceFacet} className={s.deviceTabs}>
         <TabsList unstyled className={s.deviceTabsList} aria-label="Device breakdown type">
-          <TabsTrigger unstyled className={s.deviceTab} value="browser">Browser</TabsTrigger>
-          <TabsTrigger unstyled className={s.deviceTab} value="os">OS</TabsTrigger>
-          <TabsTrigger unstyled className={s.deviceTab} value="device">Device</TabsTrigger>
+          <TabsTrigger unstyled className={s.deviceTab} value="browser"><PanelsTopLeft aria-hidden="true" />Browser</TabsTrigger>
+          <TabsTrigger unstyled className={s.deviceTab} value="os"><AppWindow aria-hidden="true" />OS</TabsTrigger>
+          <TabsTrigger unstyled className={s.deviceTab} value="device"><Monitor aria-hidden="true" />Device</TabsTrigger>
         </TabsList>
       </Tabs>}
       {shown.length ? (
