@@ -5033,3 +5033,14 @@
 @container overview (max-width: 650px) {
   .embeddedDashboard .overviewAudience { grid-template-columns: minmax(0, 1fr); }
 }
+
+@media (max-width: 700px) {
+  .embeddedDashboard.dashboard .main {
+    width: min(360px, calc(100% - 64px));
+  }
+}
+@media (max-width: 560px) {
+  .embeddedDashboard.dashboard .main {
+    width: min(360px, calc(100% - 32px));
+  }
+}
