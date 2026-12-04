@@ -1,4 +1,5 @@
 'use client';
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell, TableEmptyRow } from '@/components/ui/table';
 
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -21,6 +22,7 @@ type Tab = typeof tabs[number]['id'];
 export default function LandingProductPreview() {
   const [active, setActive] = useState<Tab>('overview');
   const [search, setSearch] = useState('');
+  const acquisition = report.acquisition.filter(row => row.source.toLowerCase().includes(search.toLowerCase()));
   const [chartVisible, setChartVisible] = useState(false);
   const chartRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -51,10 +53,10 @@ export default function LandingProductPreview() {
           <div className={h.previewChrome}><span aria-hidden="true">● ● ●</span><span>sample-site.example / {active}</span><span>Sample data</span></div>
           <div id="sample-panel" className={h.previewContent} role="tabpanel" aria-labelledby={`sample-tab-${active}`} tabIndex={0} key={active}>
             {active === 'overview' && <><div className={h.previewMetrics}>{[['Unique visitors', '1,284'], ['Sessions', '1,742'], ['Page views', '3,906'], ['Conversion rate', '4.9%']].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><p>Converted visitors: <strong>63</strong></p><h3>Visitors &amp; sessions</h3><p>Daily activity compared with the preceding period.</p><div ref={chartRef}>{chartVisible ? <TrafficChart data={report.series} /> : <div className={h.previewChartPlaceholder}>Sample traffic over seven days: 1,284 visitors and 1,742 sessions.</div>}</div><p>AI traffic: 0 visitors · 0 sessions · 0 page views</p><p>Revenue: Not active yet</p></>}
-            {active === 'acquisition' && <><h3>Where visitors find you</h3><label className={h.previewSearch}>Search sources<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Source, medium or campaign" /></label><table><thead><tr><th>Source</th><th>Visitors</th><th>Sessions</th></tr></thead><tbody>{report.acquisition.filter((row) => row.source.toLowerCase().includes(search.toLowerCase())).map((row) => <tr key={row.source}><td>{row.source}</td><td>{row.visitors}</td><td>{row.sessions}</td></tr>)}</tbody></table></>}
-            {active === 'campaigns' && <><h3>Campaign performance</h3><table><thead><tr><th>Campaign</th><th>Source</th><th>Visitors</th></tr></thead><tbody>{report.campaigns.map((row) => <tr key={row.campaign}><td>{row.campaign}</td><td>{row.source}</td><td>{row.visitors}</td></tr>)}</tbody></table></>}
-            {active === 'pages' && <><h3>First pages visited</h3><table><thead><tr><th>Page</th><th>Visitors</th><th>Sessions</th></tr></thead><tbody>{report.landing_pages.map((row) => <tr key={row.path}><td>{row.path}</td><td>{row.visitors}</td><td>{row.sessions}</td></tr>)}</tbody></table></>}
-            {active === 'events' && <><h3>Latest events</h3><table><thead><tr><th>Event</th><th>Page</th><th>Time</th></tr></thead><tbody>{report.recent_activity.map((row, index) => <tr key={`${row.name}-${index}`}><td>{row.name}</td><td>{row.path}</td><td>{row.occurred_at.slice(0, 16).replace('T', ' ')} UTC</td></tr>)}</tbody></table></>}
+            {active === 'acquisition' && <><h3>Where visitors find you</h3><label className={h.previewSearch}>Search sources<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Source, medium or campaign" /></label><Table><TableHeader><TableRow><TableHead>Source</TableHead><TableHead>Visitors</TableHead><TableHead>Sessions</TableHead></TableRow></TableHeader><TableBody>{acquisition.length ? acquisition.map((row) => <TableRow key={row.source}><TableCell>{row.source}</TableCell><TableCell>{row.visitors}</TableCell><TableCell>{row.sessions}</TableCell></TableRow>) : <TableEmptyRow colSpan={3}>No acquisition sources match this search.</TableEmptyRow>}</TableBody></Table></>}
+            {active === 'campaigns' && <><h3>Campaign performance</h3><Table><TableHeader><TableRow><TableHead>Campaign</TableHead><TableHead>Source</TableHead><TableHead>Visitors</TableHead></TableRow></TableHeader><TableBody>{report.campaigns.map((row) => <TableRow key={row.campaign}><TableCell>{row.campaign}</TableCell><TableCell>{row.source}</TableCell><TableCell>{row.visitors}</TableCell></TableRow>)}</TableBody></Table></>}
+            {active === 'pages' && <><h3>First pages visited</h3><Table><TableHeader><TableRow><TableHead>Page</TableHead><TableHead>Visitors</TableHead><TableHead>Sessions</TableHead></TableRow></TableHeader><TableBody>{report.landing_pages.map((row) => <TableRow key={row.path}><TableCell>{row.path}</TableCell><TableCell>{row.visitors}</TableCell><TableCell>{row.sessions}</TableCell></TableRow>)}</TableBody></Table></>}
+            {active === 'events' && <><h3>Latest events</h3><Table><TableHeader><TableRow><TableHead>Event</TableHead><TableHead>Page</TableHead><TableHead>Time</TableHead></TableRow></TableHeader><TableBody>{report.recent_activity.map((row, index) => <TableRow key={`${row.name}-${index}`}><TableCell>{row.name}</TableCell><TableCell>{row.path}</TableCell><TableCell>{row.occurred_at.slice(0, 16).replace('T', ' ')} UTC</TableCell></TableRow>)}</TableBody></Table></>}
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@ import AnalyticsCharts from './AnalyticsCharts';
 import { csvRows } from './csv';
 import { display, type LandingRow, type Range, type Report } from './reporting';
 import s from './sections.module.css';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type BreakdownRow = { label: string; count: number };
 type SeriesPoint = { date: string; events: number; pageviews: number; visitors: number; sessions: number };
@@ -155,9 +155,9 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
                   </Table>
                 </div>
               ) : (
-                <div className={s.empty}>
+                <TableEmpty>
                   {pageQuery ? `No pages match “${pageQuery}”.` : 'Page views appear once the tracker records pageviews.'}
-                </div>
+                </TableEmpty>
               )}
               <p className={s.note}>
                 Unique visitors per page are not computed by the current API, so only page-view counts are shown here.
@@ -190,9 +190,9 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
                   ))}
                 </div>
               ) : !landing.length ? (
-                <div className={s.empty}>Landing pages appear after sessions are recorded.</div>
+                <TableEmpty>Landing pages appear after sessions are recorded.</TableEmpty>
               ) : !filteredLanding.length ? (
-                <div className={s.empty}>No landing pages match “{landingQuery}”.</div>
+                <TableEmpty>No landing pages match “{landingQuery}”.</TableEmpty>
               ) : (
                 <div className={s.scroll}>
                   <Table className={s.table}>

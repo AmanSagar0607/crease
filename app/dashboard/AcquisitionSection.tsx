@@ -1,6 +1,5 @@
 'use client';
 import { Spinner } from '@/components/ui/spinner';
-import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 
 import { useEffect, useMemo, useState } from 'react';
@@ -11,7 +10,7 @@ import CampaignLinkBuilder from './CampaignLinkBuilder';
 import { compareLabel, display, type AcquisitionRow, type AttributionModel, type Range, type Report } from './reporting';
 import useOverviewReport from './useOverviewReport';
 import s from './sections.module.css';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type SortKey = 'source' | 'medium' | 'campaign' | 'visitors' | 'sessions' | 'conversions' | 'conversion_rate';
 type SortDir = 'asc' | 'desc';
@@ -225,11 +224,11 @@ export default function AcquisitionSection({
           </button>
         </div>
       ) : !rows.length ? (
-        <Empty className={s.empty}><EmptyHeader><EmptyDescription>
+        <TableEmpty>
           No visits recorded in this report for the selected period. Visits without a referring site can also appear here as Direct / unattributed.
-        </EmptyDescription></EmptyHeader></Empty>
+        </TableEmpty>
       ) : !filtered.length ? (
-        <Empty className={s.empty}><EmptyHeader><EmptyDescription>No source groups match “{query}”. Clear the search to see every group.</EmptyDescription></EmptyHeader></Empty>
+        <TableEmpty>No source groups match “{query}”. Clear the search to see every group.</TableEmpty>
       ) : (
         <>
           <div className={s.scroll}>

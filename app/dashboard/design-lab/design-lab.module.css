@@ -306,16 +306,14 @@
 .searchBox svg { width: 9px; height: 9px; flex: none; }
 .searchBox input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: #aaa; font-size: 8px !important; }
 .searchBox input::placeholder { color: #777; opacity: 1; }
-.tableScroll { width: 100%; overflow-x: auto; }
-.journeyTable { width: 100%; min-width: 420px; border-collapse: collapse; table-layout: fixed; }
-.journeyTable th { height: 25px; padding: 0 6px; color: #969696; font-size: 8px; font-weight: 500; text-align: left; white-space: nowrap; }
+.tableScroll { width: 100%; }
+.journeyTable { width: 100%; min-width: 420px; table-layout: fixed; }
+.journeyTable th { text-align: left; white-space: nowrap; }
 .journeyTable th:first-child { width: 31%; }
 .journeyTable th:nth-child(2) { width: 17%; }
 .journeyTable th:nth-child(3) { width: 12%; }
 .journeyTable th:nth-child(4) { width: 18%; }
 .journeyTable th:nth-child(5) { width: 22%; }
-.journeyTable td { height: 124px; padding: 0; border-top: 1px solid #2e2e2e; }
-.journeyTable td .emptyState { min-height: 120px; }
 
 .aiCard { margin-top: 0; }
 .aiColumns { display: grid; min-height: 174px; grid-template-columns: minmax(0, 1.7fr) minmax(120px, 1fr); }

@@ -1,6 +1,5 @@
 'use client';
 import { Spinner } from '@/components/ui/spinner';
-import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 
 import { useMemo, useState } from 'react';
@@ -10,7 +9,7 @@ import { MissingAttribution } from './SourceDetails';
 import CampaignLinkBuilder from './CampaignLinkBuilder';
 import { display, type CampaignRow, type Range, type Report } from './reporting';
 import s from './sections.module.css';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type SortKey = 'campaign' | 'source' | 'visitors' | 'conversions' | 'conversion_rate';
 type SortDir = 'asc' | 'desc';
@@ -130,11 +129,11 @@ export default function CampaignsSection({ range, report, loading, error, onRetr
           </button>
         </div>
       ) : !rows.length ? (
-        <Empty className={s.empty}><EmptyHeader><EmptyDescription>
+        <TableEmpty>
           No campaigns in this period. Campaigns appear when visitors arrive with <code>utm_campaign</code> parameters.
-        </EmptyDescription></EmptyHeader></Empty>
+        </TableEmpty>
       ) : !filtered.length ? (
-        <Empty className={s.empty}><EmptyHeader><EmptyDescription>No campaigns match “{query}”.</EmptyDescription></EmptyHeader></Empty>
+        <TableEmpty>No campaigns match “{query}”.</TableEmpty>
       ) : (
         <div className={s.scroll}>
           <Table className={s.table}>

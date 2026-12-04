@@ -624,9 +624,11 @@
 .previewMetrics div { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--divider); border-radius: 12px; }
 .previewMetrics span { color: var(--body-text); font-size: 12px; }
 .previewMetrics strong { font-size: 24px; font-variant-numeric: tabular-nums; }
-.previewContent table { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 13px; }
-.previewContent th, .previewContent td { padding: 12px 8px; border-bottom: 1px solid var(--divider); text-align: start; overflow-wrap: anywhere; }
-.previewContent th:not(:first-child), .previewContent td:not(:first-child) { text-align: end; }
+.previewContent table { width: 100%; }
+.previewContent th { text-align: start; overflow-wrap: anywhere; }
+.previewContent td { text-align: start; overflow-wrap: anywhere; }
+.previewContent th:not(:first-child) { text-align: end; }
+.previewContent td:not(:first-child) { text-align: end; }
 .previewSearch { display: grid; gap: 6px; margin-top: 16px; color: var(--body-text); font-size: 12px; }
 .previewSearch input { min-width: 0; padding: 10px; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--heading); }
 .previewFooter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; border-top: 1px solid var(--divider); }

@@ -196,58 +196,33 @@
 
 .tableWrap {
   margin-top: 26px;
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--card);
 }
 
 .table {
   width: 100%;
   min-width: 620px;
-  border-collapse: collapse;
-  font-size: 13px;
 }
 
-.table th,
+.table th {
+  text-align: left;
+}
 .table td {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--line);
   text-align: left;
 }
 
 .table thead th {
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.table thead th:not(:first-child),
+.table thead th:not(:first-child) {
+  text-align: center;
+}
+
+
 .table tbody td {
   text-align: center;
 }
 
-.table tbody tr:last-child th,
-.table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.table tbody th {
-  color: var(--ink2);
-  font-weight: 400;
-}
-
-.table tbody td {
-  color: var(--muted);
-}
-
-.table tbody tr:hover th,
-.table tbody tr:hover td {
-  background: var(--surface2);
-}
 
 /* ---------- FAQ ---------- */
 
@@ -350,59 +325,6 @@
     margin-top: 80px;
   }
 
-  .tableWrap {
-    overflow: visible;
-    border: 0;
-    background: transparent;
-  }
-
-  .table {
-    display: block;
-    min-width: 0;
-  }
-
-  .table thead {
-    display: none;
-  }
-
-  .table tbody {
-    display: grid;
-    gap: 10px;
-  }
-
-  .table tbody tr {
-    display: block;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--card);
-  }
-
-  .table tbody tr:hover th,
-  .table tbody tr:hover td {
-    background: transparent;
-  }
-
-  .table tbody th,
-  .table tbody td {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 3px 0;
-    border: 0;
-    text-align: left;
-  }
-
-  .table tbody th {
-    padding-bottom: 6px;
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .table tbody td::before {
-    content: attr(data-label);
-    color: var(--muted);
-  }
 
   .cta {
     margin-top: 90px;
@@ -419,10 +341,5 @@
 
   .plan {
     padding: 22px;
-  }
-
-  .table th,
-  .table td {
-    padding: 12px 14px;
   }
 }

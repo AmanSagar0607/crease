@@ -1,4 +1,5 @@
 'use client';
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
@@ -148,7 +149,7 @@ export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
             {slug === 'ai-crawlers' && section.id === 'configure' && <aside className={s.callout}><strong>Keep this key private</strong><p>Never expose ZAPPA_CRAWLER_KEY in browser code or a NEXT_PUBLIC_ environment variable.</p></aside>}
             {slug === 'ai-crawlers' && section.id === 'limits' && <aside className={s.callout}><strong>Crawlers and referrals are different</strong><p>AI referrals require a human click-through from a recognized AI source. Crawler requests do not create referral sessions.</p></aside>}
           </section>)}
-          {slug === 'collector-api' && <div className={s.tableWrap}><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>{[['401','Invalid write key'],['403','Unverified project or rejected origin'],['404','Unknown project'],['413','Payload too large'],['422','Invalid event'],['429','Configured rate limit reached']].map((r) => <tr key={r[0]}><td>{r[0]}</td><td>{r[1]}</td></tr>)}</tbody></table></div>}
+          {slug === 'collector-api' && <div className={s.tableWrap}><Table><TableHeader><TableRow><TableHead>Status</TableHead><TableHead>Meaning</TableHead></TableRow></TableHeader><TableBody>{[['401','Invalid write key'],['403','Unverified project or rejected origin'],['404','Unknown project'],['413','Payload too large'],['422','Invalid event'],['429','Configured rate limit reached']].map((r) => <TableRow key={r[0]}><TableCell>{r[0]}</TableCell><TableCell>{r[1]}</TableCell></TableRow>)}</TableBody></Table></div>}
           {slug === 'custom-events' && <div className={s.callout}><strong>Supported properties</strong><p>Numbers and booleans only, up to 20 properties per event.</p></div>}
         </div>
         <nav className={s.prevNext}>{prev ? <Link href={hrefFor(prev.slug)}><small><ArrowLeft size={12}/> Previous</small><strong>{prev.title}</strong></Link> : <span/>}{next ? <Link href={hrefFor(next.slug)} className={s.next}><small>Next <ArrowRight size={12}/></small><strong>{next.title}</strong></Link> : <span/>}</nav>

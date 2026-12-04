@@ -19,7 +19,7 @@ import { Activity, ArrowLeft, ArrowRight, ChevronDown, CircleHelp, RefreshCw, Se
 import type { Report } from '../reporting';
 import type { Project, Summary } from '../DashboardView';
 import s from './design-lab.module.css';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmptyRow, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type Props = {
   project: Project | null;
@@ -348,11 +348,7 @@ function JourneyCard() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow>
-              <TableCell colSpan={5}>
-                <EmptyState>No journey records available</EmptyState>
-              </TableCell>
-            </TableRow>
+            <TableEmptyRow colSpan={5}>No journey records available</TableEmptyRow>
           </TableBody>
         </Table>
       </div>

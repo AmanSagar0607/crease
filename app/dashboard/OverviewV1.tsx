@@ -13,7 +13,7 @@ import SourceDetails, { MissingAttribution } from './SourceDetails';
 import { attributionValue, sourceDescription, sourceLabel } from './attribution';
 import CampaignLinkBuilder from './CampaignLinkBuilder';
 import MetricTrend from './MetricTrend';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableEmpty, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type Props = {
   projectId?: string;
@@ -369,9 +369,9 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     </Table>
                   </div>
                 ) : (
-                  <div className={s.empty}>
+                  <TableEmpty>
                     {sourceSearch ? 'No acquisition sources match this search.' : 'No acquisition sources in this period.'}
-                  </div>
+                  </TableEmpty>
                 )}
               </section>
 
@@ -461,7 +461,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     </Table>
                   </div>
                 ) : (
-                  <div className={s.empty}>Landing pages appear after page views arrive.</div>
+                  <TableEmpty>Landing pages appear after page views arrive.</TableEmpty>
                 )}
               </section>
 
