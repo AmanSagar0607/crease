@@ -447,11 +447,11 @@ function BreakdownCard({
         </h3>
         <span className={s.cardCount}>{activeRows.length ? `${activeRows.length} SOURCES` : 'NO DATA'}</span>
       </div>
-      {deviceFacets && <Tabs value={deviceFacet} onValueChange={setDeviceFacet} className={s.deviceTabs}>
-        <TabsList className={s.deviceTabsList} aria-label="Device breakdown type">
-          <TabsTrigger className={s.deviceTab} value="browser">Browser</TabsTrigger>
-          <TabsTrigger className={s.deviceTab} value="os">OS</TabsTrigger>
-          <TabsTrigger className={s.deviceTab} value="device">Device</TabsTrigger>
+      {deviceFacets && <Tabs unstyled value={deviceFacet} onValueChange={setDeviceFacet} className={s.deviceTabs}>
+        <TabsList unstyled className={s.deviceTabsList} aria-label="Device breakdown type">
+          <TabsTrigger unstyled className={s.deviceTab} value="browser">Browser</TabsTrigger>
+          <TabsTrigger unstyled className={s.deviceTab} value="os">OS</TabsTrigger>
+          <TabsTrigger unstyled className={s.deviceTab} value="device">Device</TabsTrigger>
         </TabsList>
       </Tabs>}
       {shown.length ? (
@@ -753,18 +753,18 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
         <h3 id="country-demographic-title"><GlobeIcon />Customers by country</h3>
         <span className={s.cardCount}>{rows.length ? `${compact(total)} VISITORS` : 'NO DATA'}</span>
       </div>
-      <Tabs value={view} onValueChange={changeGeoView} className={s.countryTabs}>
-        <TabsList className={s.countryTabsList} aria-label="Visitor geography view">
-          <TabsTrigger className={s.countryTab} value="map">Map</TabsTrigger>
-          <TabsTrigger className={s.countryTab} value="country">Country</TabsTrigger>
-          <TabsTrigger className={s.countryTab} value="region">Region</TabsTrigger>
-          <TabsTrigger className={s.countryTab} value="city">City</TabsTrigger>
+      <Tabs unstyled value={view} onValueChange={changeGeoView} className={s.countryTabs}>
+        <TabsList unstyled className={s.countryTabsList} aria-label="Visitor geography view">
+          <TabsTrigger unstyled className={s.countryTab} value="map">Map</TabsTrigger>
+          <TabsTrigger unstyled className={s.countryTab} value="country">Country</TabsTrigger>
+          <TabsTrigger unstyled className={s.countryTab} value="region">Region</TabsTrigger>
+          <TabsTrigger unstyled className={s.countryTab} value="city">City</TabsTrigger>
         </TabsList>
         {loading && !rows.length ? (
           <div className={s.demographicMap}><ChartSkeleton fill /></div>
         ) : rows.length ? (
           <>
-          <TabsContent value="map" className={s.countryTabPanel}>
+          <TabsContent unstyled value="map" className={s.countryTabPanel}>
           <div className={s.demographicMap} role="region" aria-label="Interactive map of visitors by country">
             <InteractiveMap
               blank
@@ -821,7 +821,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
           <p className={s.countryMapAttribution}>Locations are approximate. Legacy country data may include GeoLite Data created by <a href="https://www.maxmind.com/" target="_blank" rel="noreferrer">MaxMind</a>.</p>
           {unknown && <p className={s.countryDataNote}>Unknown means a country could not be resolved when those events arrived; older events aren’t backfilled.</p>}
           </TabsContent>
-          <TabsContent value="country" className={s.countryTabPanel}>
+          <TabsContent unstyled value="country" className={s.countryTabPanel}>
             <ul className={s.countryFullList} aria-label="Visitors by country">
               {rows.map((row) => {
                 const countryCode = /^[A-Z]{2}$/i.test(row.label) ? row.label.toLowerCase() : null;
@@ -839,13 +839,13 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
               })}
             </ul>
           </TabsContent>
-          <TabsContent value="region" className={s.countryTabPanel}>
+          <TabsContent unstyled value="region" className={s.countryTabPanel}>
             {!selectedCountry ? <div className={s.geoLevelEmpty}><strong>Select a country to view regions</strong><span>Choose a country from the map or Country tab.</span><button type="button" className={s.geoBackButton} onClick={() => setView('country')}>Browse countries</button></div> : <>
               {geoRows.some((row) => !row.region_code) && <p className={s.countryDataNote}>Some visits include only a country. Their region and city are unavailable for this period.</p>}
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('country'); setSelectedCountry(null); setSelectedRegion(null); }} backLabel={getName(selectedCountry, 'en') ?? selectedCountry} onChoose={(row) => chooseRegion(row.region_code)} />
             </>}
           </TabsContent>
-          <TabsContent value="city" className={s.countryTabPanel}>
+          <TabsContent unstyled value="city" className={s.countryTabPanel}>
             {!selectedCountry || !selectedRegion ? <div className={s.geoLevelEmpty}><strong>Select a region to view cities</strong><span>{selectedCountry ? 'Choose a region with location data from the Region tab. Country-only visits cannot be divided into cities.' : 'Drill down from a country to a region.'}</span><button type="button" className={s.geoBackButton} onClick={() => setView(selectedCountry ? 'region' : 'country')}>Back to {selectedCountry ? 'regions' : 'countries'}</button></div> : <>
               {!geoLoading && !geoError && <CityMapBoundary key={`${selectedCountry}-${selectedRegion}`}><CityLocationMap theme={theme} countries={countries} countryFeature={selectedCountryFeature} rows={geoRows} /></CityMapBoundary>}
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('region'); setSelectedRegion(null); setGeoRows([]); setGeoPage(1); }} backLabel={selectedRegion} />
