@@ -10,9 +10,11 @@
   border: 0 !important;
   border-radius: 8px !important;
   background: var(--secondary) !important;
-  overflow-x: auto;
+  height: auto !important;
+  flex-wrap: wrap !important;
+  overflow: visible !important;
 }
-[data-slot="tabs-list"] > [role="tab"], [data-reui-tabs] > button {
+[data-slot="tabs-list"] > [role="tab"], [data-reui-tabs] > button, [data-reui-tabs] > details > summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -36,12 +38,12 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 8%) !important;
 }
 [data-slot="tabs-list"] > [role="tab"]:focus-visible,
-[data-reui-tabs] > button:focus-visible {
+[data-reui-tabs] > button:focus-visible, [data-reui-tabs] > details > summary:focus-visible {
   outline: 2px solid var(--muted-foreground) !important;
   outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="tabs-list"] > [role="tab"], [data-reui-tabs] > button { transition: none; }
+  [data-slot="tabs-list"] > [role="tab"], [data-reui-tabs] > button, [data-reui-tabs] > details > summary { transition: none; }
 }
 
 /* Previous tab styling retained as requested:
@@ -65,3 +67,14 @@
 .tabStrip {
 .tabStrip > button { flex-shrink: 0; white-space: nowrap; }
 */
+
+[data-slot="tabs-list"] > [role="tab"]:focus-visible,
+[data-reui-tabs] > button:focus-visible,
+[data-reui-tabs] > details > summary:focus-visible {
+  --ring: var(--muted-foreground);
+  outline: 2px solid var(--muted-foreground) !important;
+  box-shadow: none !important;
+}
+[data-slot="tabs-list"] > [role="tab"]:focus:not(:focus-visible),
+[data-reui-tabs] > button:focus:not(:focus-visible),
+[data-reui-tabs] > details > summary:focus:not(:focus-visible) { outline: none !important; }
