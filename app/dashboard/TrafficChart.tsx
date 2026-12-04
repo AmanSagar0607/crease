@@ -53,7 +53,7 @@ export default function TrafficChart({
           config={chartConfig}
           className={styles.chartContainer}
           role="group"
-          aria-label="Daily visitors and sessions compared with the previous period. Use the arrow keys to inspect each day."
+          aria-label="Visitors and sessions compared with the previous period. Hourly for a single day, daily for longer ranges. Times in UTC."
         >
           <ComposedChart
             accessibilityLayer
@@ -75,7 +75,7 @@ export default function TrafficChart({
               dataKey="date"
               interval={Math.max(0, Math.ceil(data.length / 6) - 1)}
               tick={{ fill: 'var(--muted)', fontSize: 12 }}
-              tickFormatter={(date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', timeZone: 'UTC' })}
+              tickFormatter={(date: string) => date.includes('T') ? new Date(date).toLocaleTimeString('en-US', {hour:'2-digit',hour12:false,timeZone:'UTC'}) : new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', timeZone: 'UTC' })}
               tickLine={false}
               axisLine={false}
               tickMargin={10}

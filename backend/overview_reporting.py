@@ -46,6 +46,23 @@ def report(db, project_id, start_date, end_date, model, conversion_event=None):
         point, old = by_day.get(day, {}), by_day.get(prior, {})
         series.append({'date':day, 'visitors':point.get('visitors',0), 'sessions':point.get('sessions',0),
                        'previous_visitors':old.get('visitors',0), 'previous_sessions':old.get('sessions',0)})
+    if length == 1:
+        hourly = db.execute(text("""WITH e AS (
+          SELECT substr(occurred_at,1,13) AS bucket,COUNT(DISTINCT visitor_id) AS visitors
+          FROM events WHERE project_id=:project AND occurred_at>=:previous_start AND occurred_at<:end GROUP BY 1
+        ), s AS (
+          SELECT substr(started_at,1,13) AS bucket,COUNT(*) AS sessions FROM analytics_sessions
+          WHERE project_id=:project AND started_at>=:previous_start AND started_at<:end GROUP BY 1
+        ) SELECT COALESCE(e.bucket,s.bucket) AS bucket,COALESCE(e.visitors,0) AS visitors,
+          COALESCE(s.sessions,0) AS sessions FROM e FULL OUTER JOIN s ON e.bucket=s.bucket"""),p).mappings().all()
+        buckets = {row['bucket']:row for row in hourly}
+        series = []
+        for hour in range(24):
+            at = start + timedelta(hours=hour)
+            point = buckets.get(at.isoformat()[:13],{})
+            old = buckets.get((at-timedelta(days=1)).isoformat()[:13],{})
+            series.append({'date':at.isoformat(),'visitors':point.get('visitors',0),'sessions':point.get('sessions',0),
+                           'previous_visitors':old.get('visitors',0),'previous_sessions':old.get('sessions',0)})
     order = {'first_touch':'occurred_at ASC, event_id ASC', 'last_touch':'occurred_at DESC, event_id DESC',
              'last_non_direct':"CASE WHEN utm_source IS NULL AND utm_medium IS NULL AND utm_campaign IS NULL AND utm_content IS NULL AND utm_term IS NULL AND referrer_domain IS NULL THEN 1 ELSE 0 END, occurred_at DESC, event_id DESC"}[model]
     attribution = db.execute(text(f'''WITH active AS (
