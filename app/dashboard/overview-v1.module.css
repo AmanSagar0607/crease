@@ -844,3 +844,18 @@
 .overview .insightBarRow > .sourceDetailWrap { position: relative; z-index: 1; display: grid; min-width: 0; gap: 4px; }
 .overview .insightBarRow:has(details[open]) { overflow: visible; align-items: flex-start; }
 .overview > [data-slot="loading-boundary"] { grid-column: 1 / -1; }
+
+/* Overview bento follows the report's available width. */
+.overview { container: overview / inline-size; gap: 14px; align-items: start; }
+.overview > .kpis { gap: 12px; }
+.overview > .kpis .kpi:nth-child(n) { min-height: 160px; padding: 16px; }
+.overview .panel, .overview .chart { padding: 16px; min-width: 0; }
+.overview .insightsBento { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.overview .inactiveCards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+@container overview (max-width: 650px) {
+  .overview > .kpis, .overview > .kpisWithConversion { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview .panel { grid-column: 1 / -1; }
+}
+@container overview (max-width: 420px) {
+  .overview > .kpis, .overview > .kpisWithConversion { grid-template-columns: minmax(0, 1fr); }
+}
