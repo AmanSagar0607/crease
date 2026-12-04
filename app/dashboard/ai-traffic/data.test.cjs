@@ -22,7 +22,7 @@ test('explicit empty selection and exclusions produce honest empty totals',()=>{
 test('All defaults include search and unknown bots',()=>{const data=explorer();data.current.crawler_buckets=[bucket('ChatGPT'),{...bucket('Bingbot'),category:'general_search_crawler'},{...bucket('FutureBot'),category:'unknown_bot'}];assert.equal(DEFAULT_VIEW.category,'all');assert.equal(shapeTraffic(data,DEFAULT_VIEW,'2026-12-01','2026-12-01').total,3);assert.equal(shapeTraffic(data,{...DEFAULT_VIEW,category:'search'},'2026-12-01','2026-12-01').total,1);});
 
 const {canonicalSeriesKey,resolveSeriesStyle}=require('./series-theme.ts');
-const {DAY,HOUR,fitWindow,clampWindow,zoomWindow,panWindow,autoGranularity,niceDomain,trimSeries,downsample,scaleValue,summarySentence}=require('./chart-model.ts');
+const {DAY,HOUR,fitWindow,clampWindow,zoomWindow,panWindow,overviewWindow,autoGranularity,niceDomain,trimSeries,downsample,scaleValue,summarySentence}=require('./chart-model.ts');
 const point=(day,total=0)=>({date:new Date(Date.UTC(2026,10,7)+day*DAY).toISOString(),total,previous:0,spike:false,s0:total});
 test('auto fit pads sparse activity to seven days and retains range end',()=>{
  const full={from:Date.parse(point(0).date),to:Date.parse(point(28).date)};
@@ -35,6 +35,21 @@ test('auto fit pads sparse activity to seven days and retains range end',()=>{
 test('granularity follows visible span and chart pixel budget',()=>{
  assert.equal(autoGranularity(48*HOUR),'hour');assert.equal(autoGranularity(49*HOUR),'day');assert.equal(autoGranularity(14*DAY,100),'day');
  assert.equal(autoGranularity(60*DAY,720),'day');assert.equal(autoGranularity(90*DAY,720),'week');assert.equal(autoGranularity(121*DAY),'week');assert.equal(autoGranularity(366*DAY),'month');
+});
+test('overview handles keep the opposite edge fixed and clamp at range and minimum limits',()=>{
+ const full={from:0,to:30*DAY},range={from:20*DAY,to:27*DAY};
+ assert.deepEqual(overviewWindow(range,full,'left',20*DAY,29*DAY),{from:27*DAY-6*HOUR,to:27*DAY});
+ assert.deepEqual(overviewWindow(range,full,'left',20*DAY,-DAY),{from:0,to:27*DAY});
+ assert.deepEqual(overviewWindow(range,full,'right',27*DAY,DAY),{from:20*DAY,to:20*DAY+6*HOUR});
+ assert.deepEqual(overviewWindow(range,full,'right',27*DAY,40*DAY),{from:20*DAY,to:30*DAY});
+ assert.deepEqual(overviewWindow(range,full,'pan',22*DAY,29*DAY),{from:23*DAY,to:30*DAY});
+});
+test('overview background selects in either direction, snaps to hours and clamps narrow selections',()=>{
+ const full={from:0,to:30*DAY},range={from:20*DAY,to:27*DAY};
+ assert.deepEqual(overviewWindow(range,full,'select',12*DAY,9*DAY),{from:9*DAY,to:12*DAY});
+ assert.deepEqual(overviewWindow(range,full,'select',9*DAY,12*DAY),{from:9*DAY,to:12*DAY});
+ assert.deepEqual(overviewWindow(range,full,'select',30*DAY-HOUR,30*DAY),{from:30*DAY-6*HOUR,to:30*DAY});
+ assert.deepEqual(overviewWindow(range,full,'left',20*DAY,20*DAY+HOUR*.6),{from:20*DAY+HOUR,to:27*DAY});
 });
 test('zoom preserves pointer ratio, minimum, full limit; pan clamps without shrinking',()=>{
  const full={from:0,to:30*DAY},range={from:10*DAY,to:20*DAY};

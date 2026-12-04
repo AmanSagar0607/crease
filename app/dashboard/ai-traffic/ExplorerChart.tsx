@@ -5,6 +5,7 @@ import { ChartTooltip, bucketLabel, type ChartSeries } from './AiTrafficChart';
 import type { PlotPoint, ViewState } from './data';
 import { clampWindow, DAY, downsample, HOUR, niceDomain, panWindow, scaleValue, summarySentence, trimSeries, zoomWindow, type WindowRange } from './chart-model';
 import s from './ai-traffic.module.css';
+import OverviewRange from './OverviewRange';
 
 type Props = {
   points: PlotPoint[]; overview: PlotPoint[]; series: ChartSeries[]; sourceBuckets: {id:string;dates:number[]}[]; highlighted: string | null; onHighlight: (id: string | null) => void;
@@ -46,9 +47,9 @@ function CanvasPlot({ points, series, max, type, stacked, highlighted }: { point
 
 export default function ExplorerChart({ points, overview, series, sourceBuckets, highlighted, onHighlight, metric, granularity, chartRef, view, update, full, fitted, window: range, onWidth }: Props) {
   const [keyboard, setKeyboard] = useState<number | null>(null), [reduced, setReduced] = useState(false), [pixels, setPixels] = useState(720), [announcement, setAnnouncement] = useState(''), [tablePage, setTablePage] = useState(0);
-  const root = useRef<HTMLDivElement>(null), plot = useRef<HTMLDivElement>(null), minimap = useRef<HTMLDivElement>(null), selection = useRef<HTMLDivElement>(null), hover = useRef<HTMLDivElement>(null), crosshair = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null), plot = useRef<HTMLDivElement>(null), selection = useRef<HTMLDivElement>(null), hover = useRef<HTMLDivElement>(null), crosshair = useRef<HTMLDivElement>(null);
   const hovered = useRef<number | null>(null), frame = useRef(0), draft = useRef(range), pointers = useRef(new Map<number, number>());
-  const drag = useRef<{ x: number; start: WindowRange; kind: 'pan' | 'box' | 'left' | 'right' | 'overview'; distance?: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; start: WindowRange; kind: 'pan' | 'box'; distance?: number; moved: boolean } | null>(null);
   const timezone = view.timezone === 'UTC' ? 'UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone;
   const hourly = granularity === 'hour', bucket = hourly ? HOUR : granularity === 'week' ? 7 * DAY : granularity === 'month' ? 31 * DAY : DAY;
   const minimum = 6 * (view.granularity === 'day' ? DAY : view.granularity === 'week' ? 7 * DAY : HOUR);
@@ -95,7 +96,7 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
     const x = 40 + index / Math.max(1, visible.length - 1) * (rect.width - 58); crosshair.current.style.left = `${x}px`; crosshair.current.hidden = false;
     if (dense) { hover.current.textContent = `${label(Date.parse(point.date), true)} · ${series.filter(row => Number(point[row.key]) > 0).slice(0, 5).map(row => `${row.name}: ${point[row.key]}`).join(' · ')} · Total ${point.total}`; hover.current.style.left = `${Math.max(0, Math.min(rect.width - 230, x + 12))}px`; hover.current.hidden = false; }
   };
-  const start = (event: Pointer<HTMLDivElement>, kind: 'pan' | 'box' | 'left' | 'right' | 'overview') => {
+  const start = (event: Pointer<HTMLDivElement>, kind: 'pan' | 'box') => {
     if (event.button !== 0 || (event.target as HTMLElement).closest('button,a')) return;
     pointers.current.set(event.pointerId, event.clientX); event.currentTarget.setPointerCapture(event.pointerId); const xs = [...pointers.current.values()];
     drag.current = { x: event.clientX, start: draft.current, kind: event.shiftKey && kind === 'pan' ? 'box' : kind, moved: false, distance: xs.length === 2 ? Math.abs(xs[0] - xs[1]) : undefined };
@@ -105,13 +106,12 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
     if (!current) { cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(() => showHover(event.clientX)); return; }
     pointers.current.set(event.pointerId, event.clientX); const dx = event.clientX - current.x;
     if (Math.abs(dx) < 4 && !current.moved) return; current.moved = true;
-    const element = current.kind === 'pan' || current.kind === 'box' ? plot.current : minimap.current; if (!element) return;
-    const rect = element.getBoundingClientRect(), width = Math.max(1, rect.width - (current.kind === 'pan' || current.kind === 'box' ? 58 : 0)), xs = [...pointers.current.values()];
+    const element = plot.current; if (!element) return;
+    const rect = element.getBoundingClientRect(), width = Math.max(1, rect.width - 58), xs = [...pointers.current.values()];
     let next = current.start;
     if (xs.length === 2 && current.distance) next = zoomWindow(current.start, full, current.distance / Math.max(1, Math.abs(xs[0] - xs[1])), undefined, minimum);
     else if (current.kind === 'pan') { next = panWindow(current.start, full, -dx / width * (current.start.to - current.start.from)); if (chartRef.current) chartRef.current.style.transform = `translateX(${dx}px)`; }
     else if (current.kind === 'box') { if (selection.current) { selection.current.hidden = false; selection.current.style.left = `${Math.min(current.x, event.clientX) - rect.left}px`; selection.current.style.width = `${Math.abs(dx)}px`; } return; }
-    else { const delta = dx / width * (full.to - full.from); next = current.kind === 'left' ? clampWindow({ from: Math.min(current.start.to - minimum, current.start.from + delta), to: current.start.to }, full, minimum) : current.kind === 'right' ? clampWindow({ from: current.start.from, to: Math.max(current.start.from + minimum, current.start.to + delta) }, full, minimum) : panWindow(current.start, full, delta); if (minimap.current) { minimap.current.style.setProperty('--window-left', `${(next.from - full.from) / (full.to - full.from) * 100}%`); minimap.current.style.setProperty('--window-width', `${(next.to - next.from) / (full.to - full.from) * 100}%`); } }
     draft.current = next;
   };
   const end = (event: Pointer<HTMLDivElement>, cancelled = false) => {
@@ -120,7 +120,6 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
     if (!current || cancelled) { draft.current = range; return; }
     if (current.kind === 'box' && current.moved && plot.current) { const rect = plot.current.getBoundingClientRect(), width = Math.max(1, rect.width - 58); const at = (x: number) => current.start.from + Math.max(0, Math.min(1, (x - rect.left - 40) / width)) * (current.start.to - current.start.from); commit({ from: at(Math.min(current.x, event.clientX)), to: at(Math.max(current.x, event.clientX)) }); }
     else if (current.moved) commit(draft.current);
-    else if (current.kind === 'overview' && minimap.current) { const rect = minimap.current.getBoundingClientRect(), center = full.from + (event.clientX - rect.left) / rect.width * (full.to - full.from), size = current.start.to - current.start.from; commit({ from: center - size / 2, to: center + size / 2 }); }
   };
   const tick = (value: number) => view.scale === 'sqrt' ? Number((value * value).toFixed(2)).toLocaleString() : view.scale === 'share' ? `${value}%` : value.toLocaleString();
   const bucketEnd = (point: PlotPoint) => points[points.findIndex(row => row.date === point.date) + 1]?.date ?? new Date(Math.min(full.to, Date.parse(point.date) + bucket)).toISOString();
@@ -156,10 +155,7 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
       <div ref={selection} className={s.dragSelection} hidden /><div ref={crosshair} className={s.hoverLine} hidden aria-hidden="true" /><div ref={hover} className={`${s.denseTooltip} ${s.chartTooltip}`} hidden />
       {!nonempty && <div className={s.emptyChart}><strong>No {metric === 'requests' ? 'crawler requests' : 'activity'} in this window.</strong><span>Try the full range or clear your filters.</span></div>}{active && <div className={s.keyboardTooltip}><ChartTooltip active payload={[{ payload: active }]} series={series} hourly={hourly} timezone={timezone} bucketEnd={bucketEnd(active)} onSeeAll={seeAll} /></div>}
     </div>
-    {(overview.length > 14 || range.from > full.from || range.to < full.to) && <div ref={minimap} className={s.overview} style={{ '--window-left': `${(range.from - full.from) / (full.to - full.from) * 100}%`, '--window-width': `${(range.to - range.from) / (full.to - full.from) * 100}%` } as React.CSSProperties} aria-label="Full range overview" onPointerDown={event => { const handle = (event.target as HTMLElement).dataset.handle; start(event, handle === 'left' ? 'left' : handle === 'right' ? 'right' : 'overview'); }} onPointerMove={move} onPointerUp={end} onPointerCancel={event => end(event, true)}>
-      <ResponsiveContainer width="100%" height={40}><AreaChart data={overview} accessibilityLayer={false}><Area dataKey="total" type="linear" stroke="var(--ai-muted)" fill="var(--ai-muted)" fillOpacity={.15} isAnimationActive={false} /></AreaChart></ResponsiveContainer>
-      <div className={s.overviewWindow}>{(['left', 'right'] as const).map(side => <span key={side} data-handle={side} className={s.overviewHandle} role="slider" tabIndex={0} aria-label={`Visible window ${side === 'left' ? 'start' : 'end'}`} aria-valuemin={side === 'left' ? full.from : range.from + minimum} aria-valuemax={side === 'left' ? range.to - minimum : full.to} aria-valuenow={side === 'left' ? range.from : range.to} aria-valuetext={label(side === 'left' ? range.from : range.to - 1, true)} onKeyDown={event => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); const delta = (event.key === 'ArrowRight' ? 1 : -1) * bucket; commit(side === 'left' ? { ...range, from: Math.min(range.to - minimum, range.from + delta) } : { ...range, to: Math.max(range.from + minimum, range.to + delta) }); } }} />)}</div>
-    </div>}
+    {(overview.length > 14 || range.from > full.from || range.to < full.to) && <OverviewRange points={overview} full={full} range={range} minimum={minimum} step={bucket} timezone={timezone} onCommit={commit} />}
     <div className={s.chartFooter}><p className={s.lowData}>{nonempty > 0 && nonempty < 3 ? `Only ${nonempty} ${granularity}${nonempty === 1 ? '' : 's'} of activity so far. Showing the ${granularity}s with data. Trends appear after about a week.` : 'Drag to pan · Shift+drag to zoom · Ctrl/⌘+wheel to zoom · Shift+arrows to inspect'}</p>{series.some(row => row.id === '__other') && <button type="button" onClick={seeAll}>Expand Other</button>}{view.expandOther && <button type="button" onClick={() => update({ expandOther: false })}>Group other sources</button>}</div>
     {view.timezone === 'local' && <p className={s.lowData}>Local days group available UTC hour buckets by their start time. Hour boundaries remain UTC; partial hours cannot be split.</p>}
     {view.smallMultiples && <div className={s.smallMultiples}>{series.filter(row => row.id !== '__other').slice(0, 9).map(row => <button type="button" key={row.id} aria-pressed={view.pinned === row.id} onClick={() => update({ pinned: view.pinned === row.id ? null : row.id })}><span>{row.name}</span><ResponsiveContainer width="100%" height={100}><AreaChart data={visible} syncId="ai-small-multiples" accessibilityLayer={false}><XAxis dataKey="date" hide /><YAxis domain={[0, 'auto']} hide /><Area type="linear" dataKey={row.key} stroke={row.color} fill={row.color} fillOpacity={.15} isAnimationActive={false} /></AreaChart></ResponsiveContainer></button>)}</div>}

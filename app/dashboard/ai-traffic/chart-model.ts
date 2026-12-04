@@ -29,6 +29,16 @@ export function panWindow(window: WindowRange, full: WindowRange, delta: number)
   return clampWindow({ from: window.from + delta, to: window.to + delta }, full);
 }
 
+export function overviewWindow(start: WindowRange, full: WindowRange, kind: 'left' | 'right' | 'pan' | 'select', origin: number, position: number, minimum = 6 * HOUR) {
+  const min = Math.min(minimum, full.to - full.from);
+  const snap = (value: number) => Math.max(full.from, Math.min(full.to, full.from + Math.round((value - full.from) / HOUR) * HOUR));
+  const delta = snap(position) - snap(origin);
+  if (kind === 'left') return { from: Math.max(full.from, Math.min(start.to - min, snap(start.from + delta))), to: start.to };
+  if (kind === 'right') return { from: start.from, to: Math.min(full.to, Math.max(start.from + min, snap(start.to + delta))) };
+  if (kind === 'pan') return clampWindow({ from: start.from + delta, to: start.to + delta }, full, min);
+  return clampWindow({ from: snap(Math.min(origin, position)), to: snap(Math.max(origin, position)) }, full, min);
+}
+
 export function autoGranularity(span: number, pixels = 720): Granularity {
   if (span <= 2 * DAY) return 'hour';
   if (span <= 14 * DAY) return 'day';
