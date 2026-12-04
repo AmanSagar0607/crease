@@ -213,3 +213,21 @@
 .tabStrip > button { flex-shrink: 0; white-space: nowrap; }
 .root .tabStrip > button:focus-visible { outline-color: var(--ring); outline-offset: -2px; }
 .mainTabs > [data-slot='tabs'] { min-width: 0; max-width: 100%; }
+
+.chartTile .rangeOverview { margin-top: 10px; padding: 10px 16px 8px; }
+.rangeHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.rangeHeader > :first-child { justify-self: start; }
+.rangeHeader .rangeValue { justify-self: end; }
+.rangeHeader .timelineControls { margin: 0; }
+.timelineStandalone { display: flex; justify-content: center; padding-top: 8px; }
+.chartFooter .lowData { margin: 6px 0 0; }
+@container (max-width: 600px) {
+  .rangeHeader { grid-template-columns: minmax(0, 1fr) auto; }
+  .rangeHeader .rangeValue { grid-column: 1 / -1; justify-self: start; text-align: start; }
+  .chartTile .rangeOverview { padding-inline: 12px; }
+}

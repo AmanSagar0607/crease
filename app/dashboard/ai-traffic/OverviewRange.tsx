@@ -1,15 +1,15 @@
 'use client';
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type ReactNode, type PointerEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { DAY, HOUR, overviewWindow, type WindowRange } from './chart-model';
 import { bucketLabel } from './AiTrafficChart';
 import s from './ai-traffic.module.css';
 
-type Props = { full: WindowRange; range: WindowRange; minimum: number; step: number; timezone: string; onPreview: (range: WindowRange | null) => void; onCommit: (range: WindowRange) => void };
+type Props = { controls: ReactNode; full: WindowRange; range: WindowRange; minimum: number; step: number; timezone: string; onPreview: (range: WindowRange | null) => void; onCommit: (range: WindowRange) => void };
 type Drag = { kind: 'left' | 'right' | 'pan' | 'select'; pointerId: number; x: number; origin: number; start: WindowRange; next: WindowRange; moved: boolean };
 
-export default function OverviewRange({ full, range, minimum, step, timezone, onPreview, onCommit }: Props) {
+export default function OverviewRange({ controls, full, range, minimum, step, timezone, onPreview, onCommit }: Props) {
   const track = useRef<HTMLDivElement>(null), windowRef = useRef<HTMLDivElement>(null), status = useRef<HTMLOutputElement>(null);
   const gesture = useRef<Drag | null>(null), frame = useRef(0);
   const min = Math.min(minimum, full.to - full.from);
@@ -80,6 +80,7 @@ export default function OverviewRange({ full, range, minimum, step, timezone, on
   return <div className={s.rangeOverview}>
     <div className={s.rangeHeader}>
       <span>Activity overview <span className={s.rangeDuration} aria-hidden="true">· <AnimatedCounter value={duration / (unit === 'd' ? DAY : HOUR)} decimals={1} />{unit}</span></span>
+      {controls}
       <Badge variant="outline" asChild><output ref={status} className={s.rangeValue} aria-live="off">{format(range.from)} – {format(range.to - 1)}</output></Badge>
     </div>
     <div ref={track} className={s.rangeTrack} aria-label="Full range overview. Drag handles to resize, drag selection to move, or drag the background to select a range." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={() => { if (gesture.current) cancel(); }} onKeyDown={event => {

@@ -140,6 +140,14 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
   };
   const tick = (value: number) => view.scale === 'sqrt' ? Number((value * value).toFixed(2)).toLocaleString() : view.scale === 'share' ? `${value}%` : value.toLocaleString();
   const bucketEnd = (point: PlotPoint) => points[points.findIndex(row => row.date === point.date) + 1]?.date ?? new Date(Math.min(full.to, Date.parse(point.date) + bucket)).toISOString();
+  const timelineControls = (
+    <ButtonGroup className={s.timelineControls} aria-label="Timeline range and zoom">
+      <Button type="button" variant="outline" size="sm" disabled={range.from === full.from && range.to === full.to} onClick={() => update({ windowMode: 'full', from: null, to: null })}>Full range</Button>
+      <Button type="button" variant="outline" size="icon-sm" title="Zoom out" aria-label="Zoom out" disabled={range.to - range.from >= full.to - full.from} onClick={() => zoom(2)}>−</Button>
+      <Button type="button" variant="outline" size="icon-sm" title="Zoom in" aria-label="Zoom in" disabled={range.to - range.from <= minimum} onClick={() => zoom(.5)}>+</Button>
+      <Button type="button" variant="outline" size="sm" title="Fit to activity" onClick={fit}>Fit</Button>
+    </ButtonGroup>
+  );
   return <div ref={root} className={s.chartColumn}>
     <p className={s.viewSummary}>{summary}</p>
     <div className={s.chartCaption}><span>{view.scale === 'share' ? 'Share of total (%)' : `${metric === 'requests' ? 'Requests' : metric} per ${granularity}`}{view.scale === 'sqrt' && ' · sqrt scale'}</span><span>{hourly ? 'Hourly' : granularity === 'week' ? 'Weekly' : granularity === 'month' ? 'Monthly' : 'Daily'} · {timezone}</span></div>
@@ -168,14 +176,8 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
       <div ref={selection} className={s.dragSelection} hidden /><div ref={crosshair} className={s.hoverLine} hidden aria-hidden="true" /><div ref={hover} className={`${s.denseTooltip} ${s.chartTooltip}`} hidden />
       {!nonempty && <div className={s.emptyChart}><strong>No {metric === 'requests' ? 'crawler requests' : 'activity'} in this window.</strong><span>Try the full range or clear your filters.</span></div>}{active && <div className={s.keyboardTooltip}><ChartTooltip active payload={[{ payload: active }]} series={series} hourly={hourly} timezone={timezone} bucketEnd={bucketEnd(active)} onSeeAll={seeAll} /></div>}
     </div>
-    <ButtonGroup className={s.timelineControls} aria-label="Timeline range and zoom">
-      <Button type="button" variant="outline" size="sm" disabled={range.from === full.from && range.to === full.to} onClick={() => update({ windowMode: 'full', from: null, to: null })}>Full range</Button>
-      <Button type="button" variant="outline" size="icon-sm" title="Zoom out" aria-label="Zoom out" disabled={range.to - range.from >= full.to - full.from} onClick={() => zoom(2)}>−</Button>
-      <Button type="button" variant="outline" size="icon-sm" title="Zoom in" aria-label="Zoom in" disabled={range.to - range.from <= minimum} onClick={() => zoom(.5)}>+</Button>
-      <Button type="button" variant="outline" size="sm" title="Fit to activity" onClick={fit}>Fit</Button>
-    </ButtonGroup>
-    {(overview.length > 14 || range.from > full.from || range.to < full.to) && <OverviewRange full={full} range={range} minimum={minimum} step={bucket} timezone={timezone} onPreview={setPreviewRange} onCommit={next => { commit(next); setPreviewRange(null); }} />}
-    <div className={s.chartFooter}><p className={s.lowData}>{nonempty > 0 && nonempty < 3 ? `Only ${nonempty} ${granularity}${nonempty === 1 ? '' : 's'} of activity so far. Showing the ${granularity}s with data. Trends appear after about a week.` : 'Drag to pan · Shift+drag to zoom · Ctrl/⌘+wheel to zoom · Shift+arrows to inspect'}</p>{series.some(row => row.id === '__other') && <button type="button" onClick={seeAll}>Expand Other</button>}{view.expandOther && <button type="button" onClick={() => update({ expandOther: false })}>Group other sources</button>}</div>
+    {(overview.length > 14 || range.from > full.from || range.to < full.to) ? <OverviewRange controls={timelineControls} full={full} range={range} minimum={minimum} step={bucket} timezone={timezone} onPreview={setPreviewRange} onCommit={next => { commit(next); setPreviewRange(null); }} /> : <div className={s.timelineStandalone}>{timelineControls}</div>}
+    <div className={s.chartFooter}><p className={s.lowData}>{nonempty > 0 && nonempty < 3 ? `Only ${nonempty} ${granularity}${nonempty === 1 ? '' : 's'} of activity so far. Showing the ${granularity}s with data. Trends appear after about a week.` : 'Drag to pan · Shift+drag to zoom · Ctrl/⌘+wheel to zoom · Shift+arrows to inspect'}</p></div>
     {view.timezone === 'local' && <p className={s.lowData}>Local days group available UTC hour buckets by their start time. Hour boundaries remain UTC; partial hours cannot be split.</p>}
     {view.smallMultiples && <div className={s.smallMultiples}>{series.filter(row => row.id !== '__other').slice(0, 9).map(row => <button type="button" key={row.id} aria-pressed={view.pinned === row.id} onClick={() => update({ pinned: view.pinned === row.id ? null : row.id })}><span>{row.name}</span><ResponsiveContainer width="100%" height={100}><AreaChart data={visible} syncId="ai-small-multiples" accessibilityLayer={false}><XAxis dataKey="date" hide /><YAxis domain={[0, 'auto']} hide /><Area type="monotone" dataKey={row.key} stroke={row.color} fill={row.color} fillOpacity={.15} isAnimationActive={false} /></AreaChart></ResponsiveContainer></button>)}</div>}
     <span className={s.srOnly} role="status" aria-live="polite">{announcement}{active ? ` ${bucketLabel(active.date, hourly, timezone)}, total ${active.total}.` : ''}</span>
