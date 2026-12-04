@@ -950,3 +950,46 @@
   border-start-end-radius: 8px;
   border-end-end-radius: 8px;
 }
+
+/* Match report chips to the shared tab surfaces; avoid stacked browser/Radix rings. */
+.toolbar [data-slot='filter-chip'] {
+  background: var(--secondary);
+  border: 0;
+  border-radius: 6px;
+}
+.toolbar [data-slot='filter-chip'] > :not([data-slot='dropdown-menu-trigger']) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 4px !important;
+}
+.toolbar [data-slot='filter-chip'] > button:hover,
+.toolbar [data-slot='filter-chip'] > button[data-state='open'] {
+  background: var(--background) !important;
+}
+.toolbar [data-slot='filter-chip']:focus:not(:focus-visible),
+.toolbar :is(button, input):focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.toolbar :is(button, input):focus-visible,
+.toolbar [data-slot='filter-chip']:focus-visible {
+  outline: 2px solid var(--muted-foreground) !important;
+  outline-offset: -2px;
+  box-shadow: none !important;
+}
+.reportFilterEditor {
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --ring: var(--muted-foreground);
+}
+.reportFilterEditor input {
+  border: 1px solid var(--border) !important;
+  border-radius: 6px !important;
+  background: var(--background) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.reportFilterEditor input:focus-visible {
+  border-color: var(--muted-foreground) !important;
+}

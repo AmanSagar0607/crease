@@ -24,9 +24,9 @@ const models = [
   {value:'last_non_direct',label:'Last non-direct'},
 ];
 const fields: FilterField[] = [
-  {id:'period',label:'Period',type:'select',options:periods,operators:[{value:'is',label:'is'}]},
-  {id:'model',label:'Model',type:'select',options:models,operators:[{value:'is',label:'is'}]},
-  {id:'conversion',label:'Conversion event',type:'text',operators:[{value:'is',label:'is'}]},
+  {id:'period',label:'Period',type:'select',className:s.reportFilterEditor,options:periods,operators:[{value:'is',label:'is'}]},
+  {id:'model',label:'Model',type:'select',className:s.reportFilterEditor,options:models,operators:[{value:'is',label:'is'}]},
+  {id:'conversion',label:'Conversion event',type:'text',className:s.reportFilterEditor,operators:[{value:'is',label:'is'}]},
 ];
 const scalar = (value: unknown) => Array.isArray(value) ? String(value[0] ?? '') : String(value ?? '');
 
