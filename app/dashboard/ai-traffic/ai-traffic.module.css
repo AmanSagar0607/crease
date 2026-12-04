@@ -78,3 +78,47 @@
 @media (prefers-reduced-motion: reduce) {
   .rangeWindow { transition: none; }
 }
+
+.root { container-type: inline-size; }
+.root .header { padding: 12px 16px 8px; }
+.root .title h3 { font-size: 17px; }
+.root .mainTabs { padding: 0 16px 8px; }
+.root .toolbar { padding: 8px 16px; gap: 8px; }
+.root .toolbarControls { margin-inline-start: auto; }
+.root .toolbarControls .iconButton,
+.root .toolbarControls .outlineButton { min-height: 32px; }
+.root .toolbarControls .iconButton { min-width: 32px; }
+.root .body {
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 28%);
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--ai-soft);
+}
+.chartTile, .root .rankingPanel {
+  min-width: 0;
+  border: 1px solid var(--ai-line);
+  border-radius: 10px;
+  background: var(--ai-paper);
+}
+.chartTile { padding: 10px 12px; }
+.chartTile .metricLine { margin: 0; }
+.chartTile .insights { padding: 4px 0 0; gap: 4px; }
+.chartTile .chartColumn { margin-top: 6px; }
+.chartTile .viewSummary { margin-bottom: 4px; }
+.chartTile .chartControls { margin-bottom: 4px; }
+.chartTile .chartCaption { padding-bottom: 4px; }
+.chartTile .chart { height: clamp(210px, 25cqi, 290px); }
+.chartTile .rangeOverview { margin-top: 4px; }
+.chartTile .lowData { margin: 4px 0 0; }
+.root .rankingPanel { height: auto; min-height: 0; padding: 8px; }
+.root .rankingHead { padding: 4px 6px 8px; }
+.root .rankingScroll { flex: 1 1 0; min-height: 0; }
+.root .rankedButton { height: 34px; }
+.root .collectorFooter { padding-inline-end: 16px; }
+.root .collectorFooter .health { padding-block: 8px; }
+@container (max-width: 600px) {
+  .root .body { grid-template-columns: minmax(0, 1fr); padding-inline: 10px; }
+  .root .rankingPanel { height: 220px; }
+  .root .toolbarControls { margin-inline-start: 0; }
+}
