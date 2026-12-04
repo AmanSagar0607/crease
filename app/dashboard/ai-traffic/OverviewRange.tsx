@@ -5,10 +5,10 @@ import { overviewWindow, type WindowRange } from './chart-model';
 import { bucketLabel } from './AiTrafficChart';
 import s from './ai-traffic.module.css';
 
-type Props = { full: WindowRange; range: WindowRange; minimum: number; step: number; timezone: string; onCommit: (range: WindowRange) => void };
+type Props = { full: WindowRange; range: WindowRange; minimum: number; step: number; timezone: string; onPreview: (range: WindowRange | null) => void; onCommit: (range: WindowRange) => void };
 type Drag = { kind: 'left' | 'right' | 'pan' | 'select'; pointerId: number; x: number; origin: number; start: WindowRange; next: WindowRange; moved: boolean };
 
-export default function OverviewRange({ full, range, minimum, step, timezone, onCommit }: Props) {
+export default function OverviewRange({ full, range, minimum, step, timezone, onPreview, onCommit }: Props) {
   const track = useRef<HTMLDivElement>(null), windowRef = useRef<HTMLDivElement>(null), status = useRef<HTMLOutputElement>(null);
   const gesture = useRef<Drag | null>(null), frame = useRef(0);
   const min = Math.min(minimum, full.to - full.from);
@@ -25,10 +25,11 @@ export default function OverviewRange({ full, range, minimum, step, timezone, on
     return full.from + Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width))) * (full.to - full.from);
   };
   const cancel = () => {
-    const current = gesture.current; gesture.current = null; cancelAnimationFrame(frame.current);
+    const current = gesture.current; gesture.current = null; cancelAnimationFrame(frame.current); frame.current = 0;
     if (track.current) delete track.current.dataset.dragging;
     if (current && track.current?.hasPointerCapture(current.pointerId)) track.current.releasePointerCapture(current.pointerId);
     paint(range);
+    onPreview(null);
   };
   useEffect(() => { paint(range); }, [range, full, timezone]);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
@@ -48,12 +49,18 @@ export default function OverviewRange({ full, range, minimum, step, timezone, on
     if (!current.moved && Math.abs(event.clientX - current.x) < 3) return;
     current.moved = true;
     current.next = overviewWindow(current.start, full, current.kind, current.origin, at(event.clientX), min);
-    cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(() => paint(current.next));
+    if (!frame.current) {
+      frame.current = requestAnimationFrame(() => {
+        frame.current = 0;
+        paint(current.next);
+        onPreview(current.next);
+      });
+    }
   };
   const up = (event: PointerEvent<HTMLDivElement>) => {
     const current = gesture.current;
     if (!current || current.pointerId !== event.pointerId) return;
-    gesture.current = null; cancelAnimationFrame(frame.current);
+    gesture.current = null; cancelAnimationFrame(frame.current); frame.current = 0;
     delete event.currentTarget.dataset.dragging;
     if (current.moved) current.next = overviewWindow(current.start, full, current.kind, current.origin, at(event.clientX), min);
     else if (current.kind === 'select') {
