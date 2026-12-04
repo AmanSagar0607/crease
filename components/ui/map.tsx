@@ -908,14 +908,15 @@ function ControlButton({
 }) {
   return (
     <button
+      data-slot="map-control-button"
       onClick={onClick}
       aria-label={label}
       type="button"
       className={cn(
         "flex size-8 items-center justify-center transition-colors",
         "first:rounded-t-md last:rounded-b-md",
-        "hover:bg-accent dark:hover:bg-accent/40",
-        "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+        "text-foreground hover:bg-secondary active:bg-secondary",
+        "focus-visible:ring-muted-foreground focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
         "disabled:pointer-events-none disabled:opacity-50",
       )}
       disabled={disabled}

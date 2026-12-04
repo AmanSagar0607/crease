@@ -464,3 +464,18 @@ html[data-theme='dark'] .analyticsDashboard.dashboard { color-scheme: dark; }
 .auth-entry-form .auth-intro { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Map controls use neutral interaction feedback in both themes. */
+button[data-slot='map-control-button']:is(:hover, :active) {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+button[data-slot='map-control-button']:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+button[data-slot='map-control-button']:focus-visible {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: -2px;
+  box-shadow: none;
+}
