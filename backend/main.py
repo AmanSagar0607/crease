@@ -41,6 +41,7 @@ from payment_adapters import StripeAdapter
 import overview_reporting
 import ai_traffic
 import ai_traffic_reporting
+from crawler_discovery import provider_profile
 from favicons import fetch_project_favicon
 from project_domains import normalize_project_domain
 from cryptography.fernet import Fernet, InvalidToken
@@ -1376,6 +1377,20 @@ async def geography(
         'verified_revenue_available': False, 'page': page, 'page_size': page_size,
         'total_rows': int(count_row), 'rows': results,
     }
+
+@app.get('/api/projects/{project_id}/crawler-provider')
+async def crawler_provider(project_id: str, name: str = Query(min_length=1, max_length=64), user=Depends(session_user)):
+    if not limiter.consume('crawler-provider:' + user['id'], 120):
+        raise HTTPException(429, 'Too many icon lookups')
+    with engine.connect() as db:
+        owned(db, project_id, user['id'])
+        row = db.execute(text(ai_traffic.crawler_read_sql('''SELECT user_agent,organization FROM ai_crawler_requests
+            WHERE project_id=:project AND crawler_name=:name ORDER BY requested_at DESC LIMIT 1''')),
+            {'project': project_id, 'name': name}).mappings().first()
+    if not row:
+        raise HTTPException(404, 'Crawler has not been observed in this project')
+    return await provider_profile(project_id, name, row['organization'], row['user_agent'])
+
 
 @app.get('/api/projects/{project_id}/ai-crawlers')
 async def ai_crawler_details(project_id: str, start: date, end: date,

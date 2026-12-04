@@ -3,7 +3,11 @@ from datetime import datetime, time, timedelta, timezone
 
 from sqlalchemy import text
 
-from ai_traffic import ai_referrer_case_sql
+from ai_traffic import ai_referrer_case_sql, crawler_read_sql
+
+
+def _read(sql):
+    return text(crawler_read_sql(sql))
 
 
 MODEL_ORDER = {
@@ -27,7 +31,7 @@ def _iso_utc(value):
 
 def _explorer_period(db, project_id, start_date, end_date, model):
     params = {**_campaign_params(project_id, start_date, end_date), 'snapshot_limit': EXPLORER_LIMIT + 1}
-    crawler_rows = db.execute(text("""SELECT
+    crawler_rows = db.execute(_read("""SELECT
         date_trunc('hour', requested_at AT TIME ZONE 'UTC') AS date,
         crawler_name AS crawler,organization,category,path,verification_status,
         COUNT(*) AS requests,MIN(requested_at) AS first_seen,MAX(requested_at) AS last_seen
@@ -39,7 +43,7 @@ def _explorer_period(db, project_id, start_date, end_date, model):
     # Opaque visitor/session identifiers support exact distinct counts after local
     # source/page filtering. These are existing pseudonymous identifiers, not new
     # collection fields; no IP, URL query, raw user agent or account identity is sent.
-    session_rows = db.execute(text(f"""{_attribution_cte(model)}
+    session_rows = db.execute(_read(f"""{_attribution_cte(model)}
       SELECT s.session_id,s.visitor_id,a.ai_platform AS platform,
         s.entry_page AS path,s.started_at
       FROM analytics_sessions s JOIN ai_visitors a ON a.visitor_id=s.visitor_id
@@ -49,7 +53,7 @@ def _explorer_period(db, project_id, start_date, end_date, model):
     # Visitors are an activity cohort, not merely sessions that started inside
     # the window. Use the same selected attribution cohort as the existing report
     # and retain hourly event activity even for a session that began earlier.
-    visitor_rows = db.execute(text(f"""{_attribution_cte(model)}
+    visitor_rows = db.execute(_read(f"""{_attribution_cte(model)}
       SELECT date_trunc('hour', CAST(e.occurred_at AS timestamptz) AT TIME ZONE 'UTC') AS occurred_at,
         e.visitor_id,a.ai_platform AS platform,e.path
       FROM events e JOIN ai_visitors a ON a.visitor_id=e.visitor_id
@@ -85,7 +89,7 @@ def _explorer_period(db, project_id, start_date, end_date, model):
 def explorer_snapshot(db, project_id, start_date, end_date, model):
     """Read-only, bounded dimensions for local filters and hourly/day/week charts."""
     length = (end_date - start_date).days + 1
-    latest = db.execute(text('SELECT MAX(requested_at) FROM ai_crawler_requests WHERE project_id=:project'),
+    latest = db.execute(_read('SELECT MAX(requested_at) FROM ai_crawler_requests WHERE project_id=:project'),
                         {'project': project_id}).scalar_one()
     return {
         'current': _explorer_period(db, project_id, start_date, end_date, model),
@@ -144,7 +148,7 @@ def report(db, project_id, start_date, end_date, model, conversion_event=None, c
     attribution = _attribution_cte(model)
     conversion = conversion_event or ''
 
-    metrics = db.execute(text(f"""{attribution}
+    metrics = db.execute(_read(f"""{attribution}
       SELECT COUNT(DISTINCT a.visitor_id) AS visitors,
         COUNT(DISTINCT s.session_id) AS sessions,
         COUNT(DISTINCT CASE WHEN e.name='pageview' THEN e.id END) AS pageviews,
@@ -163,7 +167,7 @@ def report(db, project_id, start_date, end_date, model, conversion_event=None, c
         'conversion_rate': (converted / visitor_count if visitor_count else 0) if conversion_event else None,
     }
 
-    platforms = db.execute(text(f"""{attribution}
+    platforms = db.execute(_read(f"""{attribution}
       SELECT a.ai_platform AS platform, a.referrer_domain AS referrer_hostname,
         a.utm_source, a.utm_medium, a.utm_campaign,
         COUNT(DISTINCT a.visitor_id) AS visitors,
@@ -189,7 +193,7 @@ def report(db, project_id, start_date, end_date, model, conversion_event=None, c
         )
         referral_rows.append(data)
 
-    landing = db.execute(text(f"""{attribution}
+    landing = db.execute(_read(f"""{attribution}
       SELECT s.entry_page AS path, COUNT(DISTINCT s.visitor_id) AS visitors,
         COUNT(DISTINCT s.session_id) AS sessions,
         COUNT(DISTINCT CASE WHEN c.visitor_id IS NOT NULL THEN s.visitor_id END) AS converted
@@ -213,7 +217,7 @@ def report(db, project_id, start_date, end_date, model, conversion_event=None, c
         )
         landing_pages.append(data)
 
-    referral_daily = db.execute(text(f"""{attribution},
+    referral_daily = db.execute(_read(f"""{attribution},
       e AS (
         SELECT CAST(e.occurred_at AT TIME ZONE 'UTC' AS date) AS day, COUNT(DISTINCT e.visitor_id) AS visitors,
           COUNT(*) FILTER (WHERE e.name='pageview') AS pageviews
@@ -242,13 +246,13 @@ def report(db, project_id, start_date, end_date, model, conversion_event=None, c
             'crawler_requests': 0,
         })
 
-    crawler_totals = db.execute(text("""SELECT COUNT(*) AS requests,
+    crawler_totals = db.execute(_read("""SELECT COUNT(*) AS requests,
         COUNT(DISTINCT crawler_name) AS unique_crawlers,
         COUNT(DISTINCT path) AS pages, MAX(requested_at) AS latest_at
       FROM ai_crawler_requests
       WHERE project_id=:project AND requested_at>=:crawler_start AND requested_at<:crawler_end
     """), params).mappings().one()
-    crawler_platforms = db.execute(text("""SELECT crawler_name AS crawler,organization,category,
+    crawler_platforms = db.execute(_read("""SELECT crawler_name AS crawler,organization,category,
         COUNT(*) AS requests,COUNT(DISTINCT path) AS pages,MAX(requested_at) AS last_seen,
         MIN(verification_status) AS verification_status,
         MIN(detection_method) AS detection_method
@@ -257,19 +261,19 @@ def report(db, project_id, start_date, end_date, model, conversion_event=None, c
       GROUP BY crawler_name,organization,category
       ORDER BY requests DESC,crawler LIMIT 20
     """), params).mappings().all()
-    crawler_pages = db.execute(text("""SELECT path,COUNT(*) AS requests,
+    crawler_pages = db.execute(_read("""SELECT path,COUNT(*) AS requests,
         COUNT(DISTINCT crawler_name) AS crawlers,MAX(requested_at) AS last_seen
       FROM ai_crawler_requests
       WHERE project_id=:project AND requested_at>=:crawler_start AND requested_at<:crawler_end
       GROUP BY path ORDER BY requests DESC,path LIMIT 10
     """), params).mappings().all()
-    recent = db.execute(text("""SELECT request_id,requested_at,crawler_name AS crawler,organization,category,
+    recent = db.execute(_read("""SELECT request_id,requested_at,crawler_name AS crawler,organization,category,
         hostname,path,method,status_code,user_agent,detection_method,verification_status
       FROM ai_crawler_requests
       WHERE project_id=:project AND requested_at>=:crawler_start AND requested_at<:crawler_end
       ORDER BY requested_at DESC,request_id DESC LIMIT 10
     """), params).mappings().all()
-    crawler_daily = db.execute(text("""SELECT CAST(requested_at AT TIME ZONE 'UTC' AS date) AS day,COUNT(*) AS requests
+    crawler_daily = db.execute(_read("""SELECT CAST(requested_at AT TIME ZONE 'UTC' AS date) AS day,COUNT(*) AS requests
       FROM ai_crawler_requests
       WHERE project_id=:project AND requested_at>=:crawler_start AND requested_at<:crawler_end
       GROUP BY 1
@@ -321,8 +325,8 @@ def crawler_details(db, project_id, start_date, end_date, page=1, page_size=50,
             params[name] = value
     where = ' AND '.join(conditions)
     direction = 'ASC' if order == 'oldest' else 'DESC'
-    count = db.execute(text(f'SELECT COUNT(*) FROM ai_crawler_requests WHERE {where}'), params).scalar_one()
-    rows = db.execute(text(f"""SELECT request_id,requested_at,crawler_name AS crawler,organization,category,
+    count = db.execute(_read(f'SELECT COUNT(*) FROM ai_crawler_requests WHERE {where}'), params).scalar_one()
+    rows = db.execute(_read(f"""SELECT request_id,requested_at,crawler_name AS crawler,organization,category,
         hostname,path,method,status_code,user_agent,detection_method,verification_status
       FROM ai_crawler_requests
       WHERE {where}
