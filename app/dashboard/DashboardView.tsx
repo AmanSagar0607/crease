@@ -755,7 +755,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
   return (
     <section className={`${s.breakdownCard} ${s.countryDemographic}`} aria-labelledby="country-demographic-title">
       <div className={s.cardTop}>
-        <h3 id="country-demographic-title"><GlobeIcon />Customers by country</h3>
+        <h3 id="country-demographic-title"><GlobeIcon />Users by country</h3>
         <span className={s.cardCount}>{rows.length ? `${compact(total)} VISITORS` : 'NO DATA'}</span>
       </div>
       <Tabs unstyled value={view} onValueChange={changeGeoView} className={s.countryTabs}>
@@ -769,7 +769,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
           <div className={s.demographicMap}><ChartSkeleton fill /></div>
         ) : rows.length ? (
           <>
-          <TabsContent unstyled value="map" className={`${s.countryTabPanel} ${s.countryMapLayout}`}>
+          <div className={s.countryMapLayout}>
           <div className={s.demographicMap} role="region" aria-label="Interactive map of visitors by country">
             <InteractiveMap
               blank
@@ -808,6 +808,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
             {unknown && <span className={s.countryMapNote}>Unknown locations · {compact(unknown.count)}</span>}
           </div>
           <div className={s.countryMapDetails}>
+          <TabsContent unstyled value="map" className={s.countryTabPanel}>
           <ul className={s.countryLegend} aria-label="Top countries by visitors">
             {visible.map((row) => {
               const countryCode = /^[A-Z]{2}$/i.test(row.label) ? row.label.toLowerCase() : null;
@@ -826,7 +827,6 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
           </ul>
           <p className={s.countryMapAttribution}>Locations are approximate. Legacy country data may include GeoLite Data created by <a href="https://www.maxmind.com/" target="_blank" rel="noreferrer">MaxMind</a>.</p>
           {unknown && <p className={s.countryDataNote}>Unknown means a country could not be resolved when those events arrived; older events aren’t backfilled.</p>}
-          </div>
           </TabsContent>
           <TabsContent unstyled value="country" className={s.countryTabPanel}>
             <ul className={s.countryFullList} aria-label="Visitors by country">
@@ -858,6 +858,8 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('region'); setSelectedRegion(null); setGeoRows([]); setGeoPage(1); }} backLabel={selectedRegion} />
             </>}
           </TabsContent>
+          </div>
+          </div>
           </>
         ) : (
           <Empty className={s.emptyBlock}><EmptyHeader><EmptyMedia variant="icon"><FileIcon aria-hidden="true" /></EmptyMedia><EmptyDescription>No country data yet.</EmptyDescription></EmptyHeader></Empty>

@@ -5046,7 +5046,7 @@
 }
 
 .embeddedDashboard .overviewAudience { grid-template-columns: minmax(0, 1fr); }
-.countryMapLayout[data-state='active'] {
+.countryMapLayout {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 20px;
@@ -5057,8 +5057,8 @@
 .countryMapDetails .countryLegendName { white-space: normal; }
 .countryMapDetails .countryLegendName > span { overflow: visible; }
 @container overview (max-width: 550px) {
-  .countryMapLayout[data-state='active'] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .countryMapLayout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 @media (max-width: 550px) {
-  .countryMapLayout[data-state='active'] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .countryMapLayout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
