@@ -1,6 +1,6 @@
 import type { AiTrafficReport } from '../reporting';
 
-export type Category = 'answers' | 'indexing' | 'training' | 'other';
+export type Category = 'all' | 'answers' | 'indexing' | 'training' | 'search' | 'other';
 export type ViewState = { tab: 'referrals' | 'crawlers'; category: Category; grouping: 'sources' | 'pages'; selected: string[] | null; excluded: string[]; metric: 'requests' | 'pages' | 'crawlers' | 'visitors' | 'sessions'; granularity: 'auto' | 'hour' | 'day' | 'week'; compare: boolean; verification: 'all' | 'verified' | 'unverified'; pinned: string | null };
 export type CrawlerBucket = { date: string; crawler: string; organization: string; category: string; path: string; verification_status: string; requests: number; first_seen: string; last_seen: string };
 export type ReferralSession = { session_id: string; visitor_id: string; platform: string; path: string; started_at: string };
@@ -8,13 +8,13 @@ export type Period = { crawler_buckets: CrawlerBucket[]; referral_sessions: Refe
 export type Explorer = { current: Period; previous: Period; collector_latest_at: string | null; limit: number };
 export type Ranking = { id: string; label: string; count: number; previous: number; first: string | null; last: string | null; verified: boolean; color: string; sparkline: number[] };
 export type PlotPoint = { date: string; total: number; previous: number; spike: boolean; [key: string]: string | number | boolean };
-export const CATEGORY_LABELS: Record<Category, string> = { answers: 'AI answers', indexing: 'Indexing', training: 'Training', other: 'Other' };
-export const DEFAULT_VIEW: ViewState = { tab: 'crawlers', category: 'answers', grouping: 'sources', selected: null, excluded: [], metric: 'requests', granularity: 'auto', compare: false, verification: 'all', pinned: null };
+export const CATEGORY_LABELS: Record<Category, string> = { all: 'All', answers: 'AI answers', indexing: 'AI indexing', training: 'Training', search: 'Search bots', other: 'Other' };
+export const DEFAULT_VIEW: ViewState = { tab: 'crawlers', category: 'all', grouping: 'sources', selected: null, excluded: [], metric: 'requests', granularity: 'auto', compare: false, verification: 'all', pinned: null };
 // Purpose categories are the backend's recorded User-Agent classification, not identity proof.
 // Vendor references: https://developers.openai.com/api/docs/bots
 // https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
 // https://docs.perplexity.ai/docs/resources/perplexity-crawlers
-const CATEGORY_MAP: Record<string, Category> = { ai_assistant_fetcher: 'answers', ai_search_crawler: 'indexing', ai_training_crawler: 'training' };
+const CATEGORY_MAP: Record<string, Category> = { ai_assistant_fetcher: 'answers', ai_search_crawler: 'indexing', ai_training_crawler: 'training', general_search_crawler: 'search' };
 export function categoryOf(category: string): Category { return CATEGORY_MAP[category] || 'other'; }
 export function seriesColor(id: string) { let hash = 0; for (const char of id) hash = ((hash * 31) + char.charCodeAt(0)) >>> 0; return `var(--ai-series-${hash % 8})`; }
 export function percentChange(now: number, before: number) { return before ? `${now >= before ? '+' : ''}${Math.round((now - before) / before * 100)}%` : now ? 'New in comparison' : 'No change'; }
@@ -24,7 +24,7 @@ export function parseView(params: URLSearchParams): ViewState {
   let selected: string[] | null = null; let excluded: string[] = [];
   try { const value=JSON.parse(params.get('ai_exclude')||'[]');if(Array.isArray(value))excluded=value.filter((item): item is string=>typeof item==='string'); }catch{}
   if (params.has('ai_filters')) { try { const value = JSON.parse(params.get('ai_filters') || '[]'); if (Array.isArray(value)) selected = value.filter((item): item is string => typeof item === 'string'); } catch { selected = null; } }
-  return { tab: get('tab', ['referrals', 'crawlers'], DEFAULT_VIEW.tab), category: get('category', ['answers', 'indexing', 'training', 'other'], 'answers'), grouping: get('group', ['sources', 'pages'], 'sources'), selected, excluded, metric: get('metric', ['requests', 'pages', 'crawlers', 'visitors', 'sessions'], 'requests'), granularity: get('bucket', ['auto', 'hour', 'day', 'week'], 'auto'), compare: params.get('ai_compare') === '1', verification: get('verification', ['all', 'verified', 'unverified'], 'all'), pinned: params.get('ai_pin') };
+  return { tab: get('tab', ['referrals', 'crawlers'], DEFAULT_VIEW.tab), category: get('category', ['all', 'answers', 'indexing', 'training', 'search', 'other'], 'all'), grouping: get('group', ['sources', 'pages'], 'sources'), selected, excluded, metric: get('metric', ['requests', 'pages', 'crawlers', 'visitors', 'sessions'], 'requests'), granularity: get('bucket', ['auto', 'hour', 'day', 'week'], 'auto'), compare: params.get('ai_compare') === '1', verification: get('verification', ['all', 'verified', 'unverified'], 'all'), pinned: params.get('ai_pin') };
 }
 export function writeView(params: URLSearchParams, state: ViewState) {
   const next = new URLSearchParams(params);
@@ -35,7 +35,7 @@ const asDate = (value: string) => Date.parse(value.length === 10 ? `${value}T00:
 type Item = { source: string; path: string; date: string; count: number; visitor?: string; session?: string; first: string; last: string; verified: boolean; crawler?: string };
 function items(period: Period, state: ViewState, category = true): Item[] {
   if (state.tab === 'referrals') return state.metric === 'sessions' ? period.referral_sessions.map(row => ({ source: row.platform, path: row.path, date: row.started_at, count: 1, visitor: row.visitor_id, session: row.session_id, first: row.started_at, last: row.started_at, verified: false })) : period.referral_visitors.map(row => ({ source: row.platform, path: row.path, date: row.occurred_at, count: 1, visitor: row.visitor_id, first: row.occurred_at, last: row.occurred_at, verified: false }));
-  return period.crawler_buckets.filter(row => (!category || categoryOf(row.category) === state.category) && (state.verification === 'all' || row.verification_status === state.verification)).map(row => ({ source: row.crawler, crawler: row.crawler, path: row.path, date: row.date, count: row.requests, first: row.first_seen, last: row.last_seen, verified: row.verification_status === 'verified' }));
+  return period.crawler_buckets.filter(row => (!category || state.category === 'all' || categoryOf(row.category) === state.category) && (state.verification === 'all' || row.verification_status === state.verification)).map(row => ({ source: row.crawler, crawler: row.crawler, path: row.path, date: row.date, count: row.requests, first: row.first_seen, last: row.last_seen, verified: row.verification_status === 'verified' }));
 }
 function measure(rows: Item[], metric: ViewState['metric']) {
   if (metric === 'pages') return new Set(rows.map(row => row.path)).size;
@@ -69,7 +69,7 @@ export function shapeTraffic(explorer: Explorer, state: ViewState, start: string
   dates.forEach((point,index)=>{const rows=currentBuckets.get(index)||[];const groups=group(rows);series.forEach(seriesRow=>{point[seriesRow.key]=measure(seriesRow.id==='__other'?rows.filter(row=>!topIds.has(sourceId(row))):groups.get(seriesRow.id)||[],metric);});});
   const spikes = spikeIndices(dates.map(row => row.total)); dates.forEach((point, i) => { point.spike = spikes[i]; });
   const options = [...group(allCurrent).entries()].map(([id, rows]) => ({ id, label: id, count: measure(rows, metric), color: seriesColor(id) })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
-  const categories = Object.fromEntries((Object.keys(CATEGORY_LABELS) as Category[]).map(category => [category, explorer.current.crawler_buckets.filter(row => categoryOf(row.category) === category && (state.verification === 'all' || row.verification_status === state.verification)).filter(row => state.selected === null ? !state.excluded.includes(state.grouping === 'pages' ? row.path : row.crawler) : state.selected.includes(state.grouping === 'pages' ? row.path : row.crawler)).reduce((sum, row) => sum + row.requests, 0)])) as Record<Category, number>;
+  const categories = Object.fromEntries((Object.keys(CATEGORY_LABELS) as Category[]).map(category => [category, explorer.current.crawler_buckets.filter(row => (category === 'all' || categoryOf(row.category) === category) && (state.verification === 'all' || row.verification_status === state.verification)).filter(row => state.selected === null ? !state.excluded.includes(state.grouping === 'pages' ? row.path : row.crawler) : state.selected.includes(state.grouping === 'pages' ? row.path : row.crawler)).reduce((sum, row) => sum + row.requests, 0)])) as Record<Category, number>;
   return { rankings, points: dates, series, options, total: measure(current, metric), previous: measure(previous, metric), categories, metric, granularity: width === 3_600_000 ? 'hour' : width === 7 * 86_400_000 ? 'week' : 'day', hasOther: explorer.current.crawler_buckets.some(row => categoryOf(row.category) === 'other'), truncated: explorer.current.truncated || explorer.previous.truncated };
 }
 export function getExplorer(report: AiTrafficReport | null | undefined): Explorer | null { return (report as (AiTrafficReport & { explorer?: Explorer }) | null)?.explorer ?? null; }

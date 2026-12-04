@@ -27,7 +27,7 @@ for (const [provider, names] of Object.entries({
   google: ['Google', 'Google-Extended', 'GoogleOther', 'Googlebot'],
   gemini: ['Gemini'], microsoft: ['Microsoft'], bing: ['Bing', 'Bingbot'],
   copilot: ['Microsoft Copilot', 'Copilot'], apple: ['Apple', 'Applebot'],
-  amazon: ['Amazon', 'Amazonbot'], meta: ['Meta', 'Meta-ExternalAgent'],
+  amazon: ['Amazon', 'Amazonbot'], meta: ['Meta', 'Meta-ExternalAgent', 'Meta-WebIndexer'],
   bytedance: ['ByteDance', 'Bytespider'], duckduckgo: ['DuckDuckGo', 'DuckDuckGo AI', 'DuckAssistBot'],
   commoncrawl: ['Common Crawl', 'CCBot'], you: ['You.com'], phind: ['Phind'], poe: ['Poe'],
 })) for (const name of names) aliases[name.toLowerCase()] = provider;
