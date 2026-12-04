@@ -50,6 +50,8 @@ export default function ReportToolbar(props: Props) {
   return <section className={s.toolbar} aria-label="Report controls">
     <div className={s.toolbarRow}>
       <Filters fields={fields} query={query} onQueryChange={change}
+        fieldPickerClassName={s.reportFilterEditor}
+        menuClassName={s.reportFilterEditor}
         onBeforeQueryChange={(next, details) => {
           if (details.reason === 'duplicate' || details.reason === 'negate') return false;
           const rules = flattenFilterRules(next);
