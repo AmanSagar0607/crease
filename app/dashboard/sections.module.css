@@ -869,8 +869,8 @@
 .conversionActions { display: flex; flex-wrap: wrap; gap: 7px; }
 .conversionActions input { min-width: 0; height: 42px; flex: 1; padding: 0 10px; border: 1px solid var(--lineStrong); border-radius: 7px; background: var(--page); color: var(--ink); font: inherit; font-size: .875rem; }
 .conversionActions button, .customRange > button { min-height: 42px; padding: 0 12px; border: 1px solid var(--lineStrong); border-radius: 7px; background: var(--soft); color: var(--ink); font: inherit; font-size: .8125rem; cursor: pointer; white-space: nowrap; }
-.conversionActions button[type='submit'], .customRange > button:not(:disabled) { border-color: var(--blue); background: var(--blue); color: #17110f; font-weight: 600; }
-.conversionActions button:hover, .customRange > button:hover:not(:disabled) { filter: brightness(1.08); }
+.conversionActions button[type='submit'] { border-color: var(--blue); background: var(--blue); color: #17110f; font-weight: 600; }
+.conversionActions button:hover { filter: brightness(1.08); }
 .timezone { margin: 0; color: var(--muted); font-size: .8125rem; }
 .refreshIconButton { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--lineStrong); border-radius: 8px; background: var(--paper); color: var(--ink2); cursor: pointer; }
 .refreshIconButton:hover:not(:disabled) { background: var(--soft); color: var(--ink); }
@@ -886,7 +886,9 @@
 .rangeStatus { flex: none; font-variant-numeric: tabular-nums; }
 .customRange { display: flex; align-items: end; flex-wrap: wrap; gap: 9px; padding: 4px 0 2px; }
 .customRange label { display: grid; gap: 5px; color: var(--muted); font-size: .8125rem; }
-.customRange input { height: 42px; padding: 0 10px; border: 1px solid var(--lineStrong); border-radius: 7px; background: var(--paper); color: var(--ink); font: inherit; font-size: .875rem; }
+.customRange input { height: 32px; min-width: 0; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); font: inherit; font-size: .8125rem; }
+.customRange > button { height: 32px; min-height: 32px; border-color: var(--border); border-radius: 6px; background: var(--secondary); color: var(--foreground); font-weight: 500; }
+.customRange > button:hover:not(:disabled) { background: var(--background); }
 .customRange > button:disabled { opacity: .45; cursor: not-allowed; }
 .rangeError { flex-basis: 100%; color: var(--negative); font-size: .8125rem; }
 .toolbar :is(button, summary, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
