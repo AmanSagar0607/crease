@@ -1,5 +1,5 @@
 'use client';
-import { Spinner } from '@/components/ui/spinner';
+import { TableSkeleton } from './loading-ui';
 
 
 import { useMemo, useState } from 'react';
@@ -113,14 +113,10 @@ export default function CampaignsSection({ range, report, loading, error, onRetr
         groups. Open a campaign to inspect every source group behind it.
       </p>
 
-      {loading ? (
-        <div className={s.skeleton} aria-busy="true" role="status">
-          <Spinner aria-hidden="true" /><span className="sr-only">Loading campaigns…</span>
-          {[0, 1, 2, 3].map((item) => (
-            <i key={item} />
-          ))}
-        </div>
-      ) : error ? (
+      {error && report && <div className={s.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry refresh</button></div>}
+      {loading && !report ? (
+        <TableSkeleton columns={columns.length + 1} label="Loading campaigns" />
+      ) : error && !report ? (
         <div className={s.error} role="alert">
           <strong>Could not load campaigns</strong>
           <p>{error}</p>

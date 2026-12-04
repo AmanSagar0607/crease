@@ -1,5 +1,5 @@
 'use client';
-import { Spinner } from '@/components/ui/spinner';
+import { TableSkeleton } from './loading-ui';
 
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
@@ -24,7 +24,7 @@ type Props = {
 };
 
 async function fetcher<T>(url: string): Promise<T> {
-  const response = await fetch(url, { credentials: 'same-origin' });
+  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`Could not load project data (${response.status}).`);
   return response.json() as Promise<T>;
 }
@@ -145,7 +145,7 @@ export default function GoalsSection({ projectId, range }: Props) {
       </form>
 
       {message && <p role="alert" className={s.note}>{message}</p>}
-      {isLoading ? <p className={s.note} role="status"><Spinner aria-hidden="true" /> Loading goals…</p> : error ? (
+      {isLoading ? <TableSkeleton columns={6} rows={4} label="Loading goals" /> : error ? (
         <div className={s.panel} role="alert"><p>{error.message}</p><button className={s.applyButton} type="button" onClick={() => void mutate(key)}>Try again</button></div>
       ) : goals?.length ? (
         <div className={s.panel}>

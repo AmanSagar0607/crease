@@ -1,5 +1,5 @@
 'use client';
-import { Spinner } from '@/components/ui/spinner';
+import { TableSkeleton } from './loading-ui';
 
 
 import { useEffect, useMemo, useState } from 'react';
@@ -208,14 +208,10 @@ export default function AcquisitionSection({
         spreadsheet cells from formula injection. Rates are decimal fractions of attributed visitors.
       </p>
 
-      {loading ? (
-        <div className={s.skeleton} aria-busy="true" role="status">
-          <Spinner aria-hidden="true" /><span className="sr-only">Loading acquisition report…</span>
-          {[0, 1, 2, 3, 4].map((item) => (
-            <i key={item} />
-          ))}
-        </div>
-      ) : error ? (
+      {error && report && <div className={s.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry refresh</button></div>}
+      {loading && !report ? (
+        <TableSkeleton columns={columns.length + (compare ? 1 : 0)} label="Loading acquisition report" />
+      ) : error && !report ? (
         <div className={s.error} role="alert">
           <strong>Could not load acquisition data</strong>
           <p>{error}</p>

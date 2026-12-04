@@ -1,5 +1,3 @@
-import DashboardView from '../../DashboardView';
-import { clerkConfigured } from '@/lib/clerk-config';
 import { redirect } from 'next/navigation';
 
 export default async function ProjectPage({ params, searchParams }: {
@@ -11,5 +9,5 @@ export default async function ProjectPage({ params, searchParams }: {
   if (onboarding !== '1') {
     redirect(`/dashboard/home?projectId=${encodeURIComponent(id)}#overview`);
   }
-  return <DashboardView projectId={id} clerkEnabled={clerkConfigured} />;
+  return null;
 }

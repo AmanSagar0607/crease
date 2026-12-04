@@ -1,5 +1,5 @@
 'use client';
-import { Spinner } from '@/components/ui/spinner';
+import { TableSkeleton } from './loading-ui';
 
 import { useMemo, useState } from 'react';
 import AnalyticsCharts from './AnalyticsCharts';
@@ -87,7 +87,7 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
   ];
 
   return (
-    <section className={s.section} aria-label="Page analytics">
+    <section className={s.section} aria-label="Page analytics" aria-busy={loading}>
       <header className={s.head}>
         <div>
           <span className={s.eyebrow}>PAGES</span>
@@ -99,14 +99,10 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
         </div>
       </header>
 
-      {loading ? (
-        <div className={s.skeleton} aria-busy="true" role="status">
-          <Spinner aria-hidden="true" /><span className="sr-only">Loading pages…</span>
-          {[0, 1, 2, 3].map((item) => (
-            <i key={item} />
-          ))}
-        </div>
-      ) : error ? (
+      {error && report && <div className={s.error} role="alert"><p>{error}</p><button type="button" onClick={onRetry}>Retry refresh</button></div>}
+      {loading && !report ? (
+        <TableSkeleton columns={3} label="Loading pages" />
+      ) : error && !report ? (
         <div className={s.error} role="alert">
           <strong>Could not load page data</strong>
           <p>{error}</p>
@@ -183,12 +179,8 @@ export default function PagesSection({ range, report, loading, error, onRetry, p
                   Export CSV
                 </button>
               </div>
-              {loading ? (
-                <div className={s.skeleton} aria-busy="true">
-                  {[0, 1, 2].map((item) => (
-                    <i key={item} />
-                  ))}
-                </div>
+              {loading && !report ? (
+                <TableSkeleton columns={5} rows={5} label="Loading landing pages" />
               ) : !landing.length ? (
                 <TableEmpty>Landing pages appear after sessions are recorded.</TableEmpty>
               ) : !filteredLanding.length ? (

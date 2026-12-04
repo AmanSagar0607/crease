@@ -1,4 +1,5 @@
 'use client';
+import { ListSkeleton } from './loading-ui';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
@@ -34,7 +35,7 @@ const rows: { key: SettingKey; label: string; description: string }[] = [
 ];
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { credentials: 'same-origin', ...init, headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...init?.headers } });
+  const response = await fetch(url, { credentials: 'same-origin', ...init, signal: init?.signal ?? (!init?.method || init.method === 'GET' ? AbortSignal.timeout(15_000) : undefined), headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...init?.headers } });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     const error = new Error(typeof body.detail === 'string' ? body.detail : `Request failed (${response.status}).`) as Error & { status: number };
@@ -149,7 +150,7 @@ export default function VercelGitSettings({ projectId }: { projectId: string }) 
 
   return <section className="vercel-settings" aria-labelledby="vercel-settings-title">
     <header className="vercel-settings-heading"><div><p className="vercel-settings-kicker">HOSTING INTEGRATIONS / VERCEL</p><h2 id="vercel-settings-title">Vercel Git settings<span className="blue">.</span></h2><p>Manage settings on your connected Vercel project from Zappa.</p></div><span className={`vercel-settings-status ${status?.connected ? 'is-connected' : ''}`}>{loading ? 'Checking' : status?.connected ? 'Connected' : 'Not connected'}</span></header>
-    {loading ? <div className="vercel-settings-state" role="status">Checking your Vercel connection…</div> : status && <>
+    {loading && !status ? <ListSkeleton rows={5} label="Loading Vercel settings" /> : status && <>
       {!status.configured ? <div className="vercel-settings-state"><strong>Vercel integration setup required</strong><p>A Zappa administrator must configure the Vercel integration before you can connect your account.</p></div> : !status.connected ? <div className="vercel-settings-state"><strong>Connect your Vercel account</strong><p>Choose the projects Zappa may access when you authorize the integration on Vercel. The integration requests Project read/write access to manage these settings. This is a broad permission that can also allow project updates and deletion.</p><a className="button primary" href="/api/vercel/connect">Connect Vercel <span aria-hidden="true">↗</span></a></div> : <>
         <div className="vercel-settings-connection"><div className="vercel-settings-provider" aria-hidden="true">▲</div><div><strong>Vercel account connected</strong><p>Choose which Vercel project belongs to this Zappa project. Disconnecting removes the connection in Zappa; it does not uninstall the integration in Vercel.</p></div><button type="button" className="vercel-settings-secondary" disabled={Boolean(busy || hookBusy)} onClick={() => void disconnect()}>{busy === 'disconnect' ? 'Disconnecting…' : 'Disconnect'}</button></div>
         <form className="vercel-settings-select" onSubmit={linkProject}><div><label htmlFor={selectId}>Vercel project</label><p>Only projects available to this integration appear here.</p></div><div className="vercel-settings-select-controls"><select id={selectId} required value={selected} onChange={e => setSelected(e.target.value)} disabled={Boolean(busy || hookBusy)}><option value="">Select a project</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select><button className="button primary" type="submit" disabled={Boolean(busy || hookBusy) || !selected || selected === linked?.project.id}>{busy === 'link' ? 'Connecting…' : linked ? 'Update project' : 'Connect project'}</button></div></form>

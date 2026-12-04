@@ -1,4 +1,5 @@
 'use client';
+import { AiTrafficSkeleton } from '../loading-ui';
 import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Popover } from 'radix-ui';
 import { Bot, Brain, ChevronDown, CircleHelp, RefreshCw, Search, Sparkles, X } from 'lucide-react';
@@ -47,7 +48,7 @@ export default function AiTrafficCard({projectId,report,start,end,model,loading=
     <div id={panelId} role="tabpanel" aria-label={view.tab==='crawlers'?CATEGORY_LABELS[view.category]:'AI referrals'}>
     {loading&&<div className={s.progress} role="status" aria-label="Updating AI traffic"/>}
     {error&&<div className={s.error} role="alert">{error}{onRefresh&&<button type="button" onClick={onRefresh}>Retry</button>}</div>}
-    {loading&&!report?<div className={s.skeleton} aria-label="Loading AI traffic"><div/><div/></div>:!report?<div className={s.unavailable}><Bot size={28}/><strong>AI traffic report unavailable</strong><p>Refresh to try loading this project’s report again.</p></div>:!shaped?<div className={s.unavailable}><Bot size={28}/><strong>Detailed AI series are not available yet</strong><p>This report contains {view.tab==='crawlers'?`${report.crawlers.metrics.requests} crawler requests`:`${report.referrals.metrics.visitors} AI referral visitors`}, but no per-source time buckets. Refresh after the reporting service is updated.</p>{view.tab==='crawlers'&&<button type="button" className={s.outlineButton} onClick={()=>setRequestsOpen(true)}>Open request log</button>}</div>:<>
+    {loading&&!report?<AiTrafficSkeleton />:!report?<div className={s.unavailable}><Bot size={28}/><strong>AI traffic report unavailable</strong><p>Refresh to try loading this project’s report again.</p></div>:!shaped?<div className={s.unavailable}><Bot size={28}/><strong>Detailed AI series are not available yet</strong><p>This report contains {view.tab==='crawlers'?`${report.crawlers.metrics.requests} crawler requests`:`${report.referrals.metrics.visitors} AI referral visitors`}, but no per-source time buckets. Refresh after the reporting service is updated.</p>{view.tab==='crawlers'&&<button type="button" className={s.outlineButton} onClick={()=>setRequestsOpen(true)}>Open request log</button>}</div>:<>
       {shaped.truncated&&<p className={s.dataWarning}>This view reached its reporting limit. Counts and comparisons show the loaded subset, not the complete period. Narrow your date range.</p>}
       <div className={s.metricLine}><strong>{shaped.total.toLocaleString()}</strong><span>{shaped.metric==='requests'?'requests':shaped.metric==='pages'?'unique pages':shaped.metric==='crawlers'?'unique crawlers':shaped.metric==='sessions'?'sessions':'visitors'}</span>{(view.selected!==null||view.excluded.length>0)&&<button type="button" onClick={()=>update({selected:null,pinned:null})}>Clear filters <X size={12}/></button>}</div>
       <InsightsStrip facts={facts}/>

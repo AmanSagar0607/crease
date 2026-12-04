@@ -5,6 +5,9 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyDescription } from '@/components/u
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, useClerk } from '@clerk/nextjs';
+import useSWR from 'swr';
+import dynamic from 'next/dynamic';
+import { ChartSkeleton, DashboardSkeleton } from './loading-ui';
 import { Component, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '@/app/theme-provider';
 import { alpha2ToAlpha3, alpha3ToAlpha2, alpha2ToNumeric, getName, registerLocale } from 'i18n-iso-countries';
@@ -43,7 +46,7 @@ import GoalsSection from './GoalsSection';
 import UnavailableSection from './UnavailableSection';
 import LiveActivity from './LiveActivity';
 import useOverviewReport from './useOverviewReport';
-import DesignLabView from './design-lab/DesignLabView';
+const DesignLabView = dynamic(() => import('./design-lab/DesignLabView'), { loading: () => <DashboardSkeleton /> });
 import HomeDashboard from './HomeDashboard';
 import { useInstallationEvidence } from './useInstallationEvidence';
 import InstallationPanel from './InstallationPanel';
@@ -208,6 +211,7 @@ function saveWriteKey(projectId: string, key: string) {
 
 const SESSION_DEFINITION = 'Sessions end after 30 min idle or at UTC midnight';
 const NO_BREAKDOWNS: Breakdown[] = [];
+const NO_PROJECTS: Project[] = [];
 const COUNTRY_MAP_COLORS = {
   dark: { base: '#1A1A1A', hover: '#FF5A3A', line: '#151412' },
   light: { base: '#F7F6F2', hover: '#EB3514', line: '#fffefa' },
@@ -223,6 +227,8 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
     credentials: 'same-origin',
+    cache: 'no-store',
+    signal: init?.signal ?? (!init?.method || init.method === 'GET' ? AbortSignal.timeout(15_000) : undefined),
     headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...init?.headers },
   });
   if (!response.ok) {
@@ -755,7 +761,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
           <TabsTrigger className={s.countryTab} value="city">City</TabsTrigger>
         </TabsList>
         {loading && !rows.length ? (
-          <div className={s.countryMapEmpty} role="status"><Spinner aria-hidden="true" /> Loading location data</div>
+          <div className={s.demographicMap}><ChartSkeleton fill /></div>
         ) : rows.length ? (
           <>
           <TabsContent value="map" className={s.countryTabPanel}>
@@ -914,14 +920,17 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
         : 'Could not verify your sign-in yet. Refresh after Clerk finishes loading.',
     );
   }, [clerkLoaded, isSignedIn, router]);
-  const [user, setUser] = useState<User | null>(null);
-  const [projects, setProjects] = useState<Project[]>([]);
+  const identity = useSWR<User>(clerkLoaded && isSignedIn ? '/api/me' : null, api, { dedupingInterval: 60_000 });
+  const workspace = useSWR<Project[]>(identity.data ? '/api/projects' : null, api, { dedupingInterval: 15_000 });
+  const user = identity.data ?? null;
+  const projects = workspace.data ?? NO_PROJECTS;
+  const setProjects = useCallback((value: Project[] | ((current: Project[]) => Project[])) => {
+    void workspace.mutate(current => typeof value === 'function' ? value(current ?? []) : value, { revalidate: false });
+  }, [workspace.mutate]);
   const [selected, setSelected] = useState('');
   const [showProjects, setShowProjects] = useState(false);
   const [onboarding, setOnboarding] = useState(false);
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [busy, setBusy] = useState(true);
-  const [summaryBusy, setSummaryBusy] = useState(false);
+  const busy = !clerkLoaded || Boolean(isSignedIn && !identity.error && !workspace.error && (!identity.data || !workspace.data));
   const [acquisitionRefresh, setAcquisitionRefresh] = useState(0);
   const [summaryError, setSummaryError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -969,7 +978,6 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
       : projects.find((item) => item.id === selected);
   const isProjectDashboard = Boolean(projectId || project);
   const projectRef = useRef<Project | undefined>(undefined);
-  const loadVersion = useRef(0);
   projectRef.current = project;
   const activeProperty = properties.find((item) => item.name === propertyKey);
   const activeFilter = propertyKey && propertyValue ? { property: propertyKey, value: propertyValue } : null;
@@ -978,45 +986,45 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
   const filterQuery = activeFilter
     ? `&property=${encodeURIComponent(activeFilter.property)}&value=${encodeURIComponent(activeFilter.value)}`
     : '';
+  const summaryKey = identity.data && (projectId || selected) && !isHome ? `/api/projects/${encodeURIComponent(projectId || selected)}/summary?days=30${rangeQuery}${filterQuery}` : null;
+  const summaryState = useSWR<Summary>(summaryKey, api, { dedupingInterval: 15_000, revalidateOnFocus: true });
+  const summary = summaryState.data ?? null;
+  const summaryBusy = Boolean(summaryKey && (summaryState.isLoading || summaryState.isValidating));
   const eventNames = summary?.event_names ?? NO_BREAKDOWNS;
 
   const overviewReport = useOverviewReport({
-    projectId: selected,
+    projectId: projectId || selected,
     range: reportRange,
     model,
     conversionEvent,
     refresh: acquisitionRefresh,
+    enabled: !isHome && Boolean(identity.data),
   });
 
   const load = useCallback(async () => {
-    const version = ++loadVersion.current;
-    setBusy(true);
     setError('');
     try {
-      const current = await api<User>('/api/me');
-      if (version !== loadVersion.current) return;
-      setUser(current);
-      const list = await api<Project[]>('/api/projects');
-      if (version !== loadVersion.current) return;
-      setProjects(list);
-      const viewingProjects = !projectId && !isDesignLab && (isHome || new URLSearchParams(window.location.search).get('view') === 'projects');
-      setShowProjects(viewingProjects);
-      setSelected(projectId ? (list.some((project) => project.id === projectId) ? projectId : '') : isDesignLab ? (list[0]?.id ?? '') : !viewingProjects && list.length === 1 ? list[0].id : '');
-    } catch (e) {
-      if (version !== loadVersion.current) return;
-      if (e instanceof ApiError && e.status === 401) {
-        handleUnauthorized(setError);
-        return;
-      }
-      setError(e instanceof Error ? e.message : 'Could not load your workspace.');
-    } finally {
-      if (version === loadVersion.current) setBusy(false);
+      await identity.mutate();
+      await workspace.mutate();
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 401) handleUnauthorized(setError);
+      else setError(reason instanceof Error ? reason.message : 'Could not load your workspace.');
     }
-  }, [projectId, handleUnauthorized, isDesignLab, isHome]);
+  }, [identity.mutate, workspace.mutate, handleUnauthorized]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    const failure = identity.error || workspace.error;
+    if (failure instanceof ApiError && failure.status === 401) handleUnauthorized(setError);
+    else if (failure) setError(failure instanceof Error ? failure.message : 'Could not load your workspace.');
+  }, [clerkLoaded, isSignedIn, identity.data, workspace.data, identity.error, workspace.error, handleUnauthorized]);
+
+  useEffect(() => {
+    if (!workspace.data || isHome) return;
+    const list = workspace.data;
+    const viewingProjects = !projectId && !isDesignLab && new URLSearchParams(window.location.search).get('view') === 'projects';
+    setShowProjects(viewingProjects);
+    setSelected(current => projectId ? (list.some(item => item.id === projectId) ? projectId : '') : current && list.some(item => item.id === current) ? current : isDesignLab || !viewingProjects && list.length === 1 ? list[0]?.id ?? '' : '');
+  }, [workspace.data, projectId, isDesignLab, isHome]);
 
   useEffect(() => {
     const syncWorkspaceView = () => {
@@ -1035,34 +1043,21 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
       if (viewingProjects) setSelected('');
       else if (projects.length === 1) setSelected(projects[0].id);
     };
+    syncWorkspaceView();
     window.addEventListener('popstate', syncWorkspaceView);
     return () => window.removeEventListener('popstate', syncWorkspaceView);
   }, [projectId, projects, isHome]);
 
   const loadSummary = useCallback(async () => {
-    if (!selected) {
-      setSummary(null);
-      return;
-    }
-    setSummaryBusy(true);
-    setSummaryError('');
-    try {
-      const result = await api<Summary>(`/api/projects/${encodeURIComponent(selected)}/summary?days=30${rangeQuery}${filterQuery}`);
-      setSummary(result);
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
-        handleUnauthorized(setSummaryError);
-        return;
-      }
-      setSummaryError(e instanceof Error ? e.message : 'Could not load analytics.');
-    } finally {
-      setSummaryBusy(false);
-    }
-  }, [selected, rangeQuery, filterQuery, handleUnauthorized]);
+    try { if (summaryKey) await summaryState.mutate(); }
+    catch { /* SWR exposes this failure through summaryState.error below. */ }
+  }, [summaryKey, summaryState.mutate]);
 
   useEffect(() => {
-    void loadSummary();
-  }, [loadSummary]);
+    const failure = summaryState.error;
+    if (failure instanceof ApiError && failure.status === 401) handleUnauthorized(setSummaryError);
+    else setSummaryError(failure instanceof Error ? failure.message : '');
+  }, [summaryState.error, handleUnauthorized]);
 
   const pollSetup = useCallback(async () => {
     if (!selected) return;
@@ -1257,7 +1252,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
     window.addEventListener('hashchange', read);
     window.addEventListener('popstate', read);
     return () => { window.removeEventListener('hashchange', read); window.removeEventListener('popstate', read); };
-  }, []);
+  }, [initialTab]);
 
   useEffect(() => {
     if (project) setRetention(project.retention_days);
@@ -1689,19 +1684,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
             error={error || summaryError || overviewReport.error}
           />
         ) : busy ? (
-          <div className={s.loadingPage} role="status" aria-label="Loading your workspace"><Spinner className="size-7 mx-auto" aria-hidden="true" />
-            <span className={s.loadingBar} style={{ width: '22%' }} />
-            <span className={s.loadingBar} style={{ width: '46%', height: 34 }} />
-            <div className={s.loadingCards}>
-              {[0, 1, 2, 3].map((item) => (
-                <span className={s.loadingCard} key={item} />
-              ))}
-            </div>
-            <div className={s.loadingCards}>
-              <span className={s.loadingCard} key="a" />
-              <span className={s.loadingCard} key="b" />
-            </div>
-          </div>
+          <DashboardSkeleton />
         ) : !user ? (
           <div className={s.redirecting} role="status">
             <p className={s.eyebrow}>SIGNED OUT</p>
@@ -1776,7 +1759,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                   </div>
                 </section>
 
-                <div className={s.tabPanel} key={`${tab}-${tab === 'analytics' ? activeSection : ''}`}>
+                <div className={s.tabPanel}>
                   {tab === 'analytics' && (
                     <>
                       <ReportToolbar

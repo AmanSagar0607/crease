@@ -17,7 +17,7 @@ type Checked = { verified: boolean; method: string | null; checked_at: string };
 type Props = { projects: Project[]; selected: Project | null; onOpen: (project: Project) => void; onAll: () => void; onAdd: () => void; onVerified: (id: string, verified: boolean) => void };
 
 async function read<T>(url: string, init: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, credentials: 'same-origin', cache: 'no-store' });
+  const response = await fetch(url, { ...init, credentials: 'same-origin', cache: 'no-store', signal: !init.method || init.method === 'GET' ? init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000) : init.signal });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const error = new Error(typeof body?.detail === 'string' ? body.detail : `Verification request failed (${response.status}).`);

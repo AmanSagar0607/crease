@@ -9,7 +9,7 @@
   --paper: #ffffff;
   --soft: #f6f5f2;
   --soft2: #f0efeb;
-  --page: #f0efeb;
+  --page: var(--app-chrome-background);
   --positive: #17603e;
   --positiveBg: #f1faf4;
   --negative: #9b211c;
@@ -19,7 +19,7 @@
   --border: #d9d8d3;
   --focus: #c12c10;
   --blue: #286bdb;
-  --headerBg: rgba(240, 239, 235, 0.94);
+  --headerBg: var(--app-chrome-background);
   --markBg: #111111;
   --markInk: #ffffff;
   --btnQuietHover: #eae8e2;
@@ -4906,3 +4906,8 @@
 .analyticsDashboard .setupNotice .statePanelBody strong { font-size: 13px; font-weight: 500; }
 .analyticsDashboard .setupNotice .statePanelBody p { max-width: 720px; font-size: 12px; line-height: 1.6; }
 @media (max-width: 560px) { .analyticsDashboard .setupNotice { flex-wrap: wrap; padding: 16px; } .analyticsDashboard .setupNotice > button { width: 100%; min-height: 44px; } }
+
+/* Shared workspace chrome matches the sidebar and navbar across dashboard routes. */
+.dashboard,.analyticsDashboard.dashboard{--page:var(--app-chrome-background);--headerBg:var(--app-chrome-background)}
+.dashboard:not(.embeddedDashboard){background:var(--app-chrome-background)}
+.dashboard .header,.analyticsDashboard .analyticsHeader,.analyticsDashboard .sidebar16,.analyticsDashboard .sidebar16 .sidebarInner{background:var(--app-chrome-background);box-shadow:none;backdrop-filter:none}

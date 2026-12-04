@@ -1,0 +1,21 @@
+.loading{min-width:0;animation:loading-pulse 2s ease-in-out infinite}
+.loading .loading,.loading [data-slot=skeleton]{animation:none}
+.loading [data-slot=skeleton]{background:var(--secondary);border-radius:4px}
+.loading>div{min-width:0}
+.line{width:72%;height:14px;min-width:40px}
+.label{width:55%;min-width:64px;height:14px}
+.shortLabel{width:32%;min-width:40px;height:12px}
+.heading{width:180px;max-width:80%;height:24px;margin:8px 0}
+.value{width:80px;height:30px;margin:10px 0 8px}
+.chartPlot{position:relative;overflow:hidden;background:repeating-linear-gradient(to bottom,transparent,transparent calc(25% - 1px),var(--border) 25%)}
+.chartInk{position:absolute;inset:25% 4% 12%;width:92%;border-radius:8px;opacity:.55}
+.audience{margin-top:16px}
+.audiencePlot{position:relative;min-height:280px;margin-top:16px}
+.fill,.fill>div,.fillPlot{height:100%;min-height:0}
+.listRow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:12px 0;border-bottom:1px solid var(--border)}
+.listRow>div{flex:1;display:grid;gap:8px}
+.listRow>div+div{flex:none;width:48px;min-width:0}
+.window{position:relative;display:flex;align-items:center;height:44px;margin:12px 0;border:1px solid var(--border);border-radius:8px;padding:8px 12px;overflow:hidden}
+.control{width:44px;height:44px}
+@keyframes loading-pulse{0%,100%{opacity:1}50%{opacity:.65}}
+@media(prefers-reduced-motion:reduce){.loading{animation:none}}

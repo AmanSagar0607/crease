@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Project } from '../DashboardView';
@@ -16,8 +16,9 @@ import dashboard from '../dashboard.module.css';
 
 type Props={project:Project;state:ReturnType<typeof useOverviewReport>;apiOrigin?:string;logs?:boolean;start:string;end:string};
 export default function DeveloperApis({project,state,apiOrigin,logs=false,start,end}:Props) {
+  const router=useRouter();
   const params=useSearchParams();const tab=params.get('tab')==='endpoints'?'endpoints':'keys';
-  useEffect(()=>{if(tab==='keys'&&typeof window!=='undefined'&&window.location.pathname.includes('/developers/apis')){const hash=window.location.hash;if(hash!=='#crawler-key'&&hash!=='#project-id')window.location.replace(developerHref(project.id,'api-keys'));}},[tab,project.id]);
+  useEffect(()=>{if(tab==='keys'&&typeof window!=='undefined'&&window.location.pathname.includes('/developers/apis')){const hash=window.location.hash;if(hash!=='#crawler-key'&&hash!=='#project-id')router.replace(developerHref(project.id,'api-keys'));}},[tab,project.id,router]);
   const [generated,setGenerated]=useState(false),[logOpen,setLogOpen]=useState(false),[origin,setOrigin]=useState('');
   useEffect(()=>{setOrigin(window.location.origin);},[]);
   useEffect(()=>setGenerated(false),[project.id]);

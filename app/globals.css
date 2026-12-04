@@ -287,6 +287,8 @@ body {
 }
 
 /* Semantic foundations shared by marketing, dashboard, and route fallbacks. */
+:root,html[data-theme='light']{--app-chrome-background:#faf9f8;--app-nav-hover:#f0eeec}
+html[data-theme='dark']{--app-chrome-background:#0b0b0b;--app-nav-hover:var(--surface-hover)}
 :root,
 html[data-theme='light'] {
   --text-primary: #6b6b6b;

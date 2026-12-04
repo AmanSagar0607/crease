@@ -1,5 +1,5 @@
 'use client';
-import { Spinner } from '@/components/ui/spinner';
+import { ListSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 
 
@@ -56,7 +56,7 @@ export default function LiveActivity({ projectId, range }: { projectId: string; 
   const loadHistory = useCallback(async (signal?: AbortSignal) => {
     const params = new URLSearchParams({ days: '30', limit: '100', start: range.start, end: range.end });
     const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/events?${params}`, {
-      credentials: 'same-origin', cache: 'no-store', signal,
+      credentials: 'same-origin', cache: 'no-store', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`Activity unavailable (${res.status}).`);
     const rows = await res.json() as LiveEvent[];
@@ -168,8 +168,8 @@ export default function LiveActivity({ projectId, range }: { projectId: string; 
         <label>Country <input aria-label="Filter country code" value={countryFilter} onChange={(event) => setCountryFilter(event.target.value)} placeholder="Any country" maxLength={2} /></label>
       </div>
 
-      {loading ? (
-        <div className={s.skeleton} aria-busy="true" role="status"><Spinner aria-hidden="true" /><span className="sr-only">Loading live activity…</span>{[0, 1, 2, 3].map((item) => <i key={item} />)}</div>
+      {loading && !events.length ? (
+        <ListSkeleton rows={4} label="Loading live activity" />
       ) : historyError ? (
         <div className={s.error} role="alert"><strong>History unavailable</strong><p>{historyError}</p></div>
       ) : !filteredEvents.length ? (

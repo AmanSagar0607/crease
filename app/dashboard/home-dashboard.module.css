@@ -1,7 +1,8 @@
 .homeDashboard { display: flex; flex-direction: row; min-height: 100vh; font-size: 14px; line-height: 1.45; }
+.homeDashboard{--page:var(--app-chrome-background);background:var(--app-chrome-background)}
 .homeDashboard button, .homeDashboard input { font: inherit; }
 .homeDashboard a:focus-visible, .homeDashboard button:focus-visible, .homeDashboard input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.sidebar { position: fixed; z-index: 30; inset: 0 auto 0 0; display: flex; flex-direction: column; width: 240px; border-right: 1px solid var(--line); background: var(--page); }
+.sidebar { position: fixed; z-index: 30; inset: 0 auto 0 0; display: flex; flex-direction: column; width: 240px; border-right: 1px solid var(--line); background: var(--app-chrome-background); }
 .sidebarHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 58px; padding: 0 16px; border-bottom: 1px solid var(--line); }
 .switcher, .nav button, .account, .projectsHead button, .menuButton, .stepButton, .cardMenu { border: 0; background: transparent; color: var(--ink); cursor: pointer; }
 .switcher { display: flex; align-items: center; gap: 4px; font-size: 13px; }
@@ -11,7 +12,7 @@
 .nav { padding: 12px; }
 .sidebarHead, .account { flex-shrink: 0; }
 .nav > a, .nav > button, .disabled { display: flex; align-items: center; width: 100%; min-height: 34px; gap: 8px; padding: 6px 12px; border-radius: 6px; text-align: start; }
-.nav > a:hover, .nav > button:hover { background: var(--soft2); }
+.nav > a:hover, .nav > button:hover { background: var(--app-nav-hover); }
 .nav svg { width: 16px; height: 16px; flex: none; }
 .nav .chevron { margin-inline-start: auto; transform: rotate(0deg); transition: transform 200ms ease; }
 .nav > button[aria-expanded='true'] .chevron { transform: rotate(180deg); }
@@ -34,7 +35,7 @@
 .account small { color: var(--muted); }
 .avatar, .cardMark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 6px; background: var(--soft2); font-weight: 600; }
 .workspace { min-width: 0; width: calc(100% - 240px); margin-left: 240px; }
-.topbar { position: sticky; z-index: 10; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 58px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--page); }
+.topbar { position: sticky; z-index: 10; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 58px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--app-chrome-background); }
 .topbar > div { display: flex; align-items: center; gap: 12px; }
 .topbar svg { width: 16px; height: 16px; }
 .topbar a, .topbar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
@@ -152,7 +153,7 @@
 .navGroup > p, .nav .projectContext { margin: 24px 12px 6px; color: var(--muted); font-size: 12px; }
 .nav .projectContext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .navGroup > a, .navGroup > span { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 12px; border-radius: 6px; }
-.navGroup > a:hover { background: var(--soft2); }
+.navGroup > a:hover { background: var(--app-nav-hover); }
 .navGroup > .disabled { padding-inline-start: 12px; }
 .embedded { min-width: 0; }
 .navGroup a:focus-visible, .navGroup a:hover { color: var(--ink); }
@@ -172,8 +173,8 @@
 .nav > [aria-current="page"],
 .navGroup > a[aria-current="page"],
 .projectNav > a[aria-current="page"] {
-  border-color: color-mix(in srgb, var(--line) 35%, transparent);
-  background: transparent;
+  border-color: transparent;
+  background: var(--app-nav-hover);
   color: var(--ink);
   font-weight: 500;
 }
@@ -181,7 +182,7 @@
 .nav > [aria-current="page"]:hover,
 .navGroup > a[aria-current="page"]:hover,
 .projectNav > a[aria-current="page"]:hover {
-  background: color-mix(in srgb, var(--soft2) 35%, transparent);
+  background: var(--app-nav-hover);
 }
 @media (min-width: 1024px) {
   .isCollapsed .sidebar { width: 56px; }
@@ -247,6 +248,7 @@
 .emptyTraffic [data-slot='empty-description'] { max-width: 250px; font-size: 11px; line-height: 1.4; color: var(--muted); }
 .chartTotal { margin-top: 14px; color: var(--muted); font-size: 12px; }
 .chartTotal strong { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
+.trafficPlaceholder{display:block;width:52%;height:21px;border-radius:4px;background:var(--secondary)}
 .chartTotal span { padding-inline: 3px; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 

@@ -1,4 +1,5 @@
 'use client';
+import { ListSkeleton } from './loading-ui';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from 'react';
@@ -40,7 +41,7 @@ export default function GitHubInstall({ projectId, writeKey }: { projectId: stri
     if (!savedRepo || !connected) return;
     setCheckingInstall(true);
     try {
-      const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/github-install/status`, { cache: 'no-store' });
+      const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/github-install/status`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not check installation.');
       setInstallStatus(data); setInstallError('');
@@ -58,7 +59,7 @@ export default function GitHubInstall({ projectId, writeKey }: { projectId: stri
     let cancelled = false;
     async function loadSaved() {
       try {
-        const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/git`);
+        const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/git`, { signal: AbortSignal.timeout(15_000) });
         if (!response.ok) throw new Error('Could not load the connected repository.');
         const data = await response.json();
         if (!cancelled) setSavedRepo(data.repository);
@@ -73,13 +74,13 @@ export default function GitHubInstall({ projectId, writeKey }: { projectId: stri
     let cancelled = false;
     async function load() {
       try {
-        const statusResponse = await fetch('/api/github-app/status');
+        const statusResponse = await fetch('/api/github-app/status', { signal: AbortSignal.timeout(15_000) });
         if (!statusResponse.ok) throw new Error('Could not check GitHub connection.');
         const statusData: Status = await statusResponse.json();
         if (cancelled) return;
         setStatus(statusData);
         if (!statusData.configured) return;
-        const response = await fetch('/api/github-app/repositories');
+        const response = await fetch('/api/github-app/repositories', { signal: AbortSignal.timeout(15_000) });
         if (response.ok) {
           const data = await response.json();
           if (!cancelled) { setRepos(data.repositories); setInstallations(data.installation_count); setAppSlugs(data.available_app_slugs); setTruncated(Boolean(data.truncated)); setConnected(true); }
@@ -149,7 +150,7 @@ export default function GitHubInstall({ projectId, writeKey }: { projectId: stri
           {savedLoading ? <p role="status"><Spinner aria-hidden="true" /> Loading repository…</p> : savedError ? <p className="error" role="alert">{savedError}</p> : savedRepo ? <div className="git-connected-repo"><span className="git-repo-icon" aria-hidden="true">↗</span><div><span className="git-small-label">GITHUB</span><a href={`https://github.com/${savedRepo.full_name}`} target="_blank" rel="noreferrer">{savedRepo.full_name}</a><p>Linked to this Zappa project</p></div><button className="git-disconnect" type="button" disabled={savingRepo} onClick={() => void updateConnection(true)}>{savingRepo ? 'Disconnecting…' : 'Disconnect'}</button></div> : <div className="git-connected-empty"><span aria-hidden="true">＋</span><div><strong>No repository connected</strong><p>Select an available repository below to connect it.</p></div></div>}
           {repoNotice && <p className="git-notice" role="status">{repoNotice}</p>}
       </section>
-      {loading ? <p className="repo-loading" role="status">Checking your GitHub connection…</p> : !status ? null : !status.configured ? <div className="repo-note"><strong>GitHub App setup required</strong><p>A Zappa administrator needs to configure the GitHub App before repositories can be connected.</p></div> : <>
+      {loading && !status ? <ListSkeleton rows={3} label="Loading GitHub repositories" /> : !status ? null : !status.configured ? <div className="repo-note"><strong>GitHub App setup required</strong><p>A Zappa administrator needs to configure the GitHub App before repositories can be connected.</p></div> : <>
         <div className="repo-actions">{!connected ? <a className="repo-action" href="/api/github-app/connect">Connect GitHub <span aria-hidden="true">↗</span></a> : <a className="repo-action" href={status.install_url || '#'} target="_blank" rel="noreferrer">{installations === 0 ? 'Choose repositories on GitHub' : 'Manage repository access'} <span aria-hidden="true">↗</span></a>}</div>
         {!status.public_origin_configured && <div className="repo-warning"><span className="repo-warning-icon" aria-hidden="true">!</span><div><strong>Public deployment needed</strong><p>Deploy Zappa over HTTPS to create a pull request. You can still browse your repositories now.</p></div></div>}
         {connected && !savedLoading && !savedError && (savedRepo || repos.length > 0) && <form onSubmit={submit} className="repo-form">
