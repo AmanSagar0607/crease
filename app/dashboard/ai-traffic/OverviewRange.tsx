@@ -38,14 +38,17 @@ export default function OverviewRange({ controls, full, range, minimum, step, ti
     paint(range);
     onPreview(null);
   };
-  useEffect(() => { paint(range); }, [range, full, timezone]);
+  useEffect(() => {
+    if (gesture.current) cancel();
+    else paint(range);
+  }, [range, full, timezone]);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !event.isPrimary || gesture.current) return;
     event.preventDefault();
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-overview-drag]');
     const kind = (target?.dataset.overviewDrag ?? 'select') as Drag['kind'];
-    target?.focus();
+    target?.focus({ preventScroll: true });
     gesture.current = { kind, pointerId: event.pointerId, x: event.clientX, origin: at(event.clientX), start: range, next: range, moved: false };
     event.currentTarget.dataset.dragging = kind;
     event.currentTarget.setPointerCapture(event.pointerId);

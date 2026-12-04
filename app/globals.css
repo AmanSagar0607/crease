@@ -461,3 +461,5 @@ html[data-theme='dark'] .analyticsDashboard.dashboard { color-scheme: dark; }
 .auth-entry-form { position: relative; z-index: 2; width: min(100%, 440px); min-width: 0; text-align: center; }
 .auth-entry-form .cl-rootBox, .auth-entry-form .cl-cardBox { width: 100%; }
 .auth-entry-form .auth-intro { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
