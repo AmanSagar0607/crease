@@ -122,3 +122,30 @@
   .root .rankingPanel { height: 220px; }
   .root .toolbarControls { margin-inline-start: 0; }
 }
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+}
+.root .cardHeader .header { display: contents; }
+.root .cardHeader .updated { order: 2; margin-inline-start: auto; }
+.root .cardHeader .mainTabs { padding: 0; gap: 8px; }
+.cardHeader .attributionNote { font-size: 10px; }
+.root .toolbar { padding: 6px 12px; flex-wrap: nowrap; }
+.root .toolbar > div:first-child { flex: 1 1 auto; width: auto; }
+.root .toolbar .segmented { padding: 3px; gap: 4px !important; }
+.root .toolbarControls { flex: none; gap: 4px; }
+.root .toolbarControls .toolbarLabel { display: none; }
+.root .toolbarControls .iconButton { width: 32px; padding: 4px; }
+.root .toolbarControls .outlineButton,
+.root .toolbarControls .filterPill { padding: 4px 7px; }
+@container (max-width: 600px) {
+  .root .toolbar { flex-wrap: wrap; }
+  .root .toolbar > div:first-child { flex-basis: 100%; }
+  .root .toolbarControls { flex: 1 1 auto; }
+  .root .cardHeader .updated { order: 0; }
+  .root .cardHeader .mainTabs { flex-basis: 100%; }
+}
