@@ -35,14 +35,14 @@ export default function MetricTrend({ label, current, previous, values }: Props)
       </div>
       {values?.length ? (
         <ChartContainer config={{ value: { label, color: 'var(--trend-color)' } }} className={s.sparkline} role="group" aria-label={`${label}: activity by report bucket; use arrow keys to inspect values`}>
-          <ComposedChart accessibilityLayer data={values} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+          <ComposedChart accessibilityLayer data={values.map(point => ({ ...point, tick: 1 }))} barCategoryGap="22%" margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
             <XAxis dataKey="date" hide />
-            <YAxis hide domain={[0, "auto"]} />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />} />
-            <Bar dataKey="value" name={label} radius={[2, 2, 0, 0]} maxBarSize={12}
+            <YAxis hide domain={[0, 1]} />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} formatter={(_value, _name, item) => <span>{label}: {Number(item.payload.value).toLocaleString()}</span>} />} />
+            <Bar dataKey="tick" name={label} radius={[2, 2, 0, 0]} maxBarSize={12}
               isAnimationActive="auto" animationDuration={380} animationEasing="ease-out">
               {values.map(point => <Cell key={point.date}
-                fill={point.date === activity?.peak.date ? 'var(--foreground)' : 'var(--info)'}
+                fill={point.value === 0 ? 'var(--border)' : point.date === activity?.peak.date ? 'var(--destructive)' : 'var(--info)'}
                 fillOpacity={point.value > 0 ? .85 : .12} />)}
             </Bar>
           </ComposedChart>
