@@ -4989,3 +4989,5 @@
 
 .dashboard .deviceTab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .deviceTab > svg { width: 14px; height: 14px; flex: none; }
+
+.dashboard .deviceTabsList .deviceTab { border-radius: 9px; }
