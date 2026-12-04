@@ -25,6 +25,7 @@ type Props = {
   conversionEvent: string;
   filtered: boolean;
   audience?: ReactNode;
+  devices?: ReactNode;
   previewMotion?: boolean;
   onNavigate: (section: AnalyticsSection) => void;
 };
@@ -129,7 +130,7 @@ function AnimatedMetric({ value, rate = false, active, delay = 0 }: {
   return <span ref={counterRef} aria-label={formatMetric(value, rate)}>{formatMetric(value == null ? null : current, rate)}</span>;
 }
 
-export default function OverviewV1({ projectId, report, loading, error, onRetry, model, conversionEvent, audience, previewMotion = false, onNavigate }: Props) {
+export default function OverviewV1({ projectId, report, loading, error, onRetry, model, conversionEvent, audience, devices, previewMotion = false, onNavigate }: Props) {
   const [sourceSearch, setSourceSearch] = useState('');
   const [overviewTab, setOverviewTab] = useState<'acquisition' | 'pages' | 'activity'>('acquisition');
   const [chartVisible, setChartVisible] = useState(false);
@@ -252,6 +253,8 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             </div>}
 
             {audience && <div className={s.audience}>{audience}</div>}
+            <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} />
+            {devices && <div className={s.audience}>{devices}</div>}
 
             <section ref={chartRef} className={s.chart} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <div className={s.sectionHead}>
@@ -306,7 +309,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No recent activity for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
                 </div>
               </section>
-            <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} />
+
 
             <div className={s.twoCol}>
               <section className={s.panel} id="acquisition" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>

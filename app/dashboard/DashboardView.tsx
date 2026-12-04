@@ -1858,6 +1858,9 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                             audience={(
                               <div className={`${s.breakdownGrid} ${s.overviewAudience}`} aria-label="Audience breakdowns">
                                 <CountryDemographicCard rows={summary?.country_visitors ?? summary?.countries ?? []} loading={summaryBusy} projectId={selected} range={reportRange} />
+                              </div>
+                            )}
+                            devices={(
                                 <BreakdownCard
                                   id="devices"
                                   title="Devices"
@@ -1869,7 +1872,6 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                                   empty="No device data yet."
                                   deviceFacets
                                 />
-                              </div>
                             )}
                             onNavigate={selectAnalyticsSection}
                           />
