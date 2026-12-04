@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, LabelList, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartTooltip, bucketLabel, type ChartSeries } from './AiTrafficChart';
 import type { PlotPoint, ViewState } from './data';
-import { clampWindow, DAY, defaultChartType, downsample, HOUR, niceDomain, panWindow, scaleValue, summarySentence, trimSeries, zoomWindow, type WindowRange } from './chart-model';
+import { clampWindow, DAY, downsample, HOUR, niceDomain, panWindow, scaleValue, summarySentence, trimSeries, zoomWindow, type WindowRange } from './chart-model';
 import s from './ai-traffic.module.css';
 
 type Props = {
@@ -53,7 +53,7 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
   const hourly = granularity === 'hour', bucket = hourly ? HOUR : granularity === 'week' ? 7 * DAY : granularity === 'month' ? 31 * DAY : DAY;
   const minimum = 6 * (view.granularity === 'day' ? DAY : view.granularity === 'week' ? 7 * DAY : HOUR);
   const visible = useMemo(() => points.filter((point, index) => Date.parse(point.date) < range.to && (points[index + 1] ? Date.parse(points[index + 1].date) : Date.parse(point.date) + bucket) > range.from), [points, range, bucket]);
-  const type = view.chartType === 'auto' ? defaultChartType(visible) : view.chartType, stacked = (series.length > 3 || type === 'area') && !(view.fitSelection && view.pinned);
+  const type = view.chartType === 'auto' ? 'lines' : view.chartType, stacked = (series.length > 3 || type === 'area') && !(view.fitSelection && view.pinned);
   const rendered = useMemo(() => {
     const trims = new Map(series.map(row => [row.key, trimSeries(visible, row.key)])), totalTrim = trimSeries(visible, 'total');
     return visible.map((point, index) => {

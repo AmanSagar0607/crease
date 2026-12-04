@@ -22,7 +22,7 @@ test('explicit empty selection and exclusions produce honest empty totals',()=>{
 test('All defaults include search and unknown bots',()=>{const data=explorer();data.current.crawler_buckets=[bucket('ChatGPT'),{...bucket('Bingbot'),category:'general_search_crawler'},{...bucket('FutureBot'),category:'unknown_bot'}];assert.equal(DEFAULT_VIEW.category,'all');assert.equal(shapeTraffic(data,DEFAULT_VIEW,'2026-12-01','2026-12-01').total,3);assert.equal(shapeTraffic(data,{...DEFAULT_VIEW,category:'search'},'2026-12-01','2026-12-01').total,1);});
 
 const {canonicalSeriesKey,resolveSeriesStyle}=require('./series-theme.ts');
-const {DAY,HOUR,fitWindow,clampWindow,zoomWindow,panWindow,autoGranularity,niceDomain,trimSeries,downsample,defaultChartType,scaleValue,summarySentence}=require('./chart-model.ts');
+const {DAY,HOUR,fitWindow,clampWindow,zoomWindow,panWindow,autoGranularity,niceDomain,trimSeries,downsample,scaleValue,summarySentence}=require('./chart-model.ts');
 const point=(day,total=0)=>({date:new Date(Date.UTC(2026,10,7)+day*DAY).toISOString(),total,previous:0,spike:false,s0:total});
 test('auto fit pads sparse activity to seven days and retains range end',()=>{
  const full={from:Date.parse(point(0).date),to:Date.parse(point(28).date)};
@@ -49,8 +49,7 @@ test('visible domain uses headroom; trimming retains a zero on each side',()=>{
  assert.deepEqual(trimSeries([point(0),point(1),point(2,3),point(3),point(4)],'s0'),[null,0,3,0,null]);
  assert.deepEqual(trimSeries([point(0),point(1)],'s0'),[null,null]);
 });
-test('sparse bars, square-root and share values retain zero semantics',()=>{
- assert.equal(defaultChartType([point(0,21),point(1,16)]),'bars');assert.equal(defaultChartType(Array.from({length:15},(_,i)=>point(i,1))),'lines');
+test('square-root and share values retain zero semantics',()=>{
  assert.equal(scaleValue(9,20,'sqrt'),3);assert.equal(scaleValue(5,20,'share'),25);assert.equal(scaleValue(0,0,'share'),0);
 });
 test('downsampling 100k points preserves endpoint and independent source extrema',()=>{

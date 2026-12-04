@@ -45,10 +45,6 @@ export function niceDomain(max: number) {
   return { max: top, ticks: Array.from({ length: Math.round(top / step) + 1 }, (_, index) => index * step) };
 }
 
-export function defaultChartType(points: PlotPoint[]) {
-  return points.filter(point => point.total > 0).length <= 14 ? 'bars' : 'lines';
-}
-
 export function trimSeries(points: PlotPoint[], key: string) {
   const first = points.findIndex(point => Number(point[key]) > 0);
   let last = points.length - 1;
