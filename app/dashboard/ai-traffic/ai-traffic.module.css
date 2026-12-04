@@ -149,3 +149,10 @@
   .root .cardHeader .updated { order: 0; }
   .root .cardHeader .mainTabs { flex-basis: 100%; }
 }
+
+.root .toolbar .segmented button { min-height: 30px !important; }
+@container (max-width: 600px) {
+  .root .cardHeader .mainTabs { flex-basis: auto; }
+  .root .cardHeader .attributionNote { display: none; }
+  .root .toolbarControls { justify-content: flex-start; }
+}
