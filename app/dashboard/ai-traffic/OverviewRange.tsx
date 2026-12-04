@@ -1,19 +1,16 @@
 'use client';
-import { useEffect, useMemo, useRef, type PointerEvent } from 'react';
-import { Area, AreaChart, ResponsiveContainer, XAxis } from 'recharts';
+import { useEffect, useRef, type PointerEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { overviewWindow, type WindowRange } from './chart-model';
 import { bucketLabel } from './AiTrafficChart';
-import type { PlotPoint } from './data';
 import s from './ai-traffic.module.css';
 
-type Props = { points: PlotPoint[]; full: WindowRange; range: WindowRange; minimum: number; step: number; timezone: string; onCommit: (range: WindowRange) => void };
+type Props = { full: WindowRange; range: WindowRange; minimum: number; step: number; timezone: string; onCommit: (range: WindowRange) => void };
 type Drag = { kind: 'left' | 'right' | 'pan' | 'select'; pointerId: number; x: number; origin: number; start: WindowRange; next: WindowRange; moved: boolean };
 
-export default function OverviewRange({ points, full, range, minimum, step, timezone, onCommit }: Props) {
+export default function OverviewRange({ full, range, minimum, step, timezone, onCommit }: Props) {
   const track = useRef<HTMLDivElement>(null), windowRef = useRef<HTMLDivElement>(null), status = useRef<HTMLOutputElement>(null);
   const gesture = useRef<Drag | null>(null), frame = useRef(0);
-  const data = useMemo(() => points.map(point => ({ timestamp: Date.parse(point.date), total: point.total })), [points]);
   const min = Math.min(minimum, full.to - full.from);
   const format = (value: number) => bucketLabel(new Date(value).toISOString(), true, timezone);
   const paint = (value: WindowRange) => {
@@ -71,7 +68,7 @@ export default function OverviewRange({ points, full, range, minimum, step, time
     <div ref={track} className={s.rangeTrack} aria-label="Full range overview. Drag handles to resize, drag selection to move, or drag the background to select a range." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={() => { if (gesture.current) cancel(); }} onKeyDown={event => {
       if (event.key === 'Escape') { event.preventDefault(); cancel(); }
     }}>
-      <div className={s.rangePreview} aria-hidden="true"><ResponsiveContainer width="100%" height={48}><AreaChart data={data} margin={{ top: 6, right: 0, bottom: 4, left: 0 }} accessibilityLayer={false}><XAxis dataKey="timestamp" type="number" domain={[full.from, full.to]} hide allowDataOverflow /><Area dataKey="total" type="linear" stroke="var(--primary)" strokeWidth={1.5} fill="var(--primary)" fillOpacity={.22} isAnimationActive={false} /></AreaChart></ResponsiveContainer></div>
+
       <div ref={windowRef} data-overview-drag="pan" className={s.rangeWindow} tabIndex={0} role="group" aria-label={`Move visible window: ${format(range.from)} – ${format(range.to - 1)}. Use arrow keys, Home or End.`} onKeyDown={event => {
         if (event.target !== event.currentTarget) return;
         if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
@@ -88,6 +85,6 @@ export default function OverviewRange({ points, full, range, minimum, step, time
         }}><i aria-hidden="true" /></span>)}
       </div>
     </div>
-    <div className={s.rangeCaption}><span>{bucketLabel(new Date(full.from).toISOString(), false, timezone)}</span><span>Drag edges to resize · Drag selection to move</span><span>{bucketLabel(new Date(full.to - 1).toISOString(), false, timezone)}</span></div>
+    <div className={s.rangeCaption}><span>{bucketLabel(new Date(full.from).toISOString(), false, timezone)}</span><span>Drag to scroll</span><span>{bucketLabel(new Date(full.to - 1).toISOString(), false, timezone)}</span></div>
   </div>;
 }
