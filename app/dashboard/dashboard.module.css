@@ -4912,3 +4912,12 @@
 .dashboard,.analyticsDashboard.dashboard{--page:var(--app-chrome-background);--headerBg:var(--app-chrome-background)}
 .dashboard:not(.embeddedDashboard){background:var(--app-chrome-background)}
 .dashboard .header,.analyticsDashboard .analyticsHeader,.analyticsDashboard .sidebar16,.analyticsDashboard .sidebar16 .sidebarInner{background:var(--app-chrome-background);box-shadow:none;backdrop-filter:none}
+
+.dashboard .deviceTab:focus:not(:focus-visible) { outline: none; }
+.dashboard .deviceTab:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: -2px; }
+.dashboard .deviceTab {
+  transition: background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard .deviceTab { transition: none; }
+}
