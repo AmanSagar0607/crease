@@ -1,0 +1,67 @@
+/* Previous tab visuals remain in the dashboard CSS modules for reference.
+   ReUI c-tabs-1 uses the shared Tabs / TabsList / TabsTrigger composition. */
+[data-slot="tabs-list"], [data-reui-tabs] {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 3px !important;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: var(--secondary) !important;
+  overflow-x: auto;
+}
+[data-slot="tabs-list"] > [role="tab"], [data-reui-tabs] > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--muted-foreground) !important;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+[data-slot="tabs-list"] > [role="tab"][data-state="active"],
+[data-reui-tabs] > button:is([aria-pressed="true"],[aria-checked="true"],[aria-selected="true"]) {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%) !important;
+}
+[data-slot="tabs-list"] > [role="tab"]:focus-visible,
+[data-reui-tabs] > button:focus-visible {
+  outline: 2px solid var(--muted-foreground) !important;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="tabs-list"] > [role="tab"], [data-reui-tabs] > button { transition: none; }
+}
+
+/* Previous tab styling retained as requested:
+.deviceTabs { margin-top: 12px; }
+.deviceTabsList { display: inline-flex; max-width: 100%; align-items: center; gap: 2px; overflow-x: auto; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
+.deviceTab { min-height: 28px; padding: 0 11px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 10px; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
+.deviceTab[data-state='active'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 12%); }
+.deviceTab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.countryTabs { display: block; }
+.countryTabsList { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; flex-wrap: wrap; }
+.countryTab { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--muted); font: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+.countryTab:hover, .countryTab[data-state='active'] { background: var(--app-nav-hover); color: var(--ink); }
+.countryTab[data-state='active'] { border-color: var(--lineStrong); }
+.countryTab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.countryTabPanel { min-height: 300px; padding-top: 10px; outline: none; }
+.deviceTab > svg { width: 14px; height: 14px; flex: none; }
+.insightTabs { display: flex; gap: 4px; max-width: 100%; margin: 4px 0 10px; overflow-x: auto; }
+.insightTabs button { min-height: 32px; padding: 0 11px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; }
+.insightTabs button[aria-selected='true'] { border-color: var(--line); background: var(--soft); color: var(--ink); }
+.insightTabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tabStrip {
+.tabStrip > button { flex-shrink: 0; white-space: nowrap; }
+*/

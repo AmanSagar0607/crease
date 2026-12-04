@@ -273,7 +273,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 <div className={s.sectionHead}>
                   <div><span className={s.eyebrow}>EXPLORE</span><h3 id="quick-insights-title">Traffic details</h3><p>Switch between your top sources, entry pages, and latest activity.</p></div>
                 </div>
-                <div className={s.insightTabs} role="tablist" aria-label="Traffic details" onKeyDown={(event) => {
+                <div className={s.insightTabs} data-reui-tabs role="tablist" aria-label="Traffic details" onKeyDown={(event) => {
                   const tabs = ['acquisition', 'pages', 'activity'] as const;
                   const current = tabs.indexOf(overviewTab);
                   const next = event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length : -1;

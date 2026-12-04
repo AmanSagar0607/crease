@@ -72,7 +72,7 @@ export default function ReportToolbar({
   return (
     <section className={s.toolbar} aria-label="Report controls">
       <div className={s.toolbarRow}>
-        <div className={s.rangeGroup} role="group" aria-label="Reporting period">
+        <div className={s.rangeGroup} data-reui-tabs role="group" aria-label="Reporting period">
           {RANGE_BUTTONS.map(({ key, label }) => (
             <button
               className={s.rangeButton}
@@ -109,7 +109,7 @@ export default function ReportToolbar({
           <div className={s.filterPanel}>
             <fieldset className={s.attributionGroup}>
               <legend>Attribution model</legend>
-              <div role="radiogroup" aria-label="Attribution model">
+              <div data-reui-tabs role="radiogroup" aria-label="Attribution model">
                 {ATTRIBUTION_OPTIONS.map(({ key, label }) => (
                   <button
                     key={key}
