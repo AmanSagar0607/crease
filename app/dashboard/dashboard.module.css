@@ -4998,3 +4998,18 @@
   outline: none;
   box-shadow: none;
 }
+
+.embeddedDashboard.dashboard { background: var(--paper); }
+.embeddedDashboard.dashboard .main {
+  width: min(100%, 1040px);
+  max-width: 1040px;
+  margin-inline: auto;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 24px;
+}
+@media (max-width: 767px) {
+  .embeddedDashboard.dashboard .main { padding: 16px 14px 32px; }
+}

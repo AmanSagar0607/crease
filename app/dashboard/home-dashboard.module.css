@@ -402,3 +402,6 @@
 @media (prefers-reduced-motion: reduce) {
   .nav { animation: none; }
 }
+
+.embedded { background: var(--paper); }
+.main:has(.embedded) { background: var(--paper); }
