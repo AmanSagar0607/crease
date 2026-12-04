@@ -1,5 +1,4 @@
-import type { AiTrafficReport } from '../../dashboard/reporting';
-import type { CrawlerBucket, Explorer } from '../../dashboard/ai-traffic/data';
+import type { AiTrafficReport, AiCrawlerBucket, AiTrafficExplorerPeriod } from '../../dashboard/reporting';
 
 export type Fixture = 'sparse' | 'dense' | 'single' | 'stress';
 const sources = [
@@ -14,7 +13,7 @@ export function chartFixture(kind: Fixture) {
   const end = '2026-12-04', days = kind === 'dense' ? 90 : kind === 'stress' ? 4167 : 28;
   const last = Date.parse(`${end}T00:00:00Z`), first = last - (days - 1) * 86_400_000;
   const start = new Date(first).toISOString().slice(0, 10);
-  const crawler_buckets: CrawlerBucket[] = [];
+  const crawler_buckets: AiCrawlerBucket[] = [];
   const add = (source: number, timestamp: number, requests: number) => {
     const [crawler, organization, category] = sources[source], date = new Date(timestamp).toISOString();
     crawler_buckets.push({ date, crawler, organization, category, path: '/', verification_status: 'unverified', requests, first_seen: date, last_seen: date });
@@ -27,7 +26,7 @@ export function chartFixture(kind: Fixture) {
   } else {
     for (let day = 0; day < days; day++) for (let source = 0; source < (kind === 'single' ? 1 : sources.length); source++) add(source, first + day * 86_400_000 + 12 * 3_600_000, Math.max(1, Math.round((Math.sin(day * .7 + source) * 3 + 4) * (source === 0 ? 3 : 1))));
   }
-  const current: Explorer['current'] = { crawler_buckets, referral_sessions: [], referral_visitors: [], truncated: false };
+  const current: AiTrafficExplorerPeriod = { crawler_buckets, referral_sessions: [], referral_visitors: [], truncated: false };
   const total = crawler_buckets.reduce((sum, row) => sum + row.requests, 0);
   const report: AiTrafficReport = {
     model: 'first_touch', crawler_key_configured: true,
