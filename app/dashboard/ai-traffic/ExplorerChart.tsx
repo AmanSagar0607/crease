@@ -1,10 +1,11 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as Pointer } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent as Pointer } from 'react';
 import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, LabelList, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartTooltip, bucketLabel, type ChartSeries } from './AiTrafficChart';
 import type { PlotPoint, ViewState } from './data';
 import { clampWindow, DAY, downsample, HOUR, niceDomain, panWindow, scaleValue, summarySentence, trimSeries, zoomWindow, type WindowRange } from './chart-model';
 import s from './ai-traffic.module.css';
+import { AreaGradient, areaGradientStops } from '../AreaGradient';
 import OverviewRange from './OverviewRange';
 
 type Props = {
@@ -36,7 +37,13 @@ function CanvasPlot({ points, series, max, type, stacked, highlighted }: { point
         } else {
           ctx.beginPath(); let started = false;
           points.forEach((point, index) => { if (point[row.key] === undefined) { started = false; return; } const value = Number(point[row.key]) + (type === 'area' && row.id !== 'total' ? accumulated[index] : 0); if (started) ctx.lineTo(x(index), y(value)); else ctx.moveTo(x(index), y(value)); started = true; });
-          if (type === 'area' && row.id !== 'total') { for (let index = points.length - 1; index >= 0; index--) ctx.lineTo(x(index), y(accumulated[index])); ctx.closePath(); ctx.fill(); points.forEach((point, index) => accumulated[index] += Number(point[row.key] || 0)); } else ctx.stroke();
+          if (type === 'area' && row.id !== 'total') { for (let index = points.length - 1; index >= 0; index--) ctx.lineTo(x(index), y(accumulated[index])); ctx.closePath();
+            const gradient = ctx.createLinearGradient(0, 15, 0, height - 35);
+            for (const { offset, opacity } of areaGradientStops) {
+              gradient.addColorStop(offset, `color-mix(in srgb, ${ctx.strokeStyle} ${opacity * 100}%, transparent)`);
+            }
+            ctx.fillStyle = gradient;
+            ctx.fill(); points.forEach((point, index) => accumulated[index] += Number(point[row.key] || 0)); } else ctx.stroke();
         }
       }
     };
@@ -46,6 +53,7 @@ function CanvasPlot({ points, series, max, type, stacked, highlighted }: { point
 }
 
 export default function ExplorerChart({ points, overview, series, sourceBuckets, highlighted, onHighlight, metric, granularity, chartRef, view, update, full, fitted, window: range, onWidth }: Props) {
+  const gradientId = useId();
   const [keyboard, setKeyboard] = useState<number | null>(null), [reduced, setReduced] = useState(false), [pixels, setPixels] = useState(720), [announcement, setAnnouncement] = useState(''), [tablePage, setTablePage] = useState(0);
   const root = useRef<HTMLDivElement>(null), plot = useRef<HTMLDivElement>(null), selection = useRef<HTMLDivElement>(null), hover = useRef<HTMLDivElement>(null), crosshair = useRef<HTMLDivElement>(null);
   const hovered = useRef<number | null>(null), frame = useRef(0), draft = useRef(range), pointers = useRef(new Map<number, number>());
@@ -54,7 +62,7 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
   const hourly = granularity === 'hour', bucket = hourly ? HOUR : granularity === 'week' ? 7 * DAY : granularity === 'month' ? 31 * DAY : DAY;
   const minimum = 6 * (view.granularity === 'day' ? DAY : view.granularity === 'week' ? 7 * DAY : HOUR);
   const visible = useMemo(() => points.filter((point, index) => Date.parse(point.date) < range.to && (points[index + 1] ? Date.parse(points[index + 1].date) : Date.parse(point.date) + bucket) > range.from), [points, range, bucket]);
-  const type = view.chartType === 'auto' ? 'lines' : view.chartType, stacked = (series.length > 3 || type === 'area') && !(view.fitSelection && view.pinned);
+  const type = view.chartType === 'auto' ? 'area' : view.chartType, stacked = (series.length > 3 || type === 'area') && !(view.fitSelection && view.pinned);
   const rendered = useMemo(() => {
     const trims = new Map(series.map(row => [row.key, trimSeries(visible, row.key)])), totalTrim = trimSeries(visible, 'total');
     return visible.map((point, index) => {
@@ -142,12 +150,13 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
       else commit(panWindow(range, full, (event.key === 'ArrowRight' ? 1 : -1) * (range.to - range.from) / 4));
     }}>
       <div className={s.chart} ref={chartRef}>{dense ? <CanvasPlot points={sampled} series={series} max={domain.max} type={type} stacked={stacked} highlighted={highlighted} /> : <ResponsiveContainer width="100%" height="100%" minWidth={0}><ComposedChart data={sampled} margin={{ top: 15, right: 14, left: -10, bottom: 0 }} accessibilityLayer={false}>
-        <CartesianGrid vertical={false} stroke="var(--ai-line)" strokeDasharray="3 5" /><XAxis dataKey="date" tickFormatter={value => bucketLabel(String(value), hourly, timezone)} minTickGap={35} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ai-muted)' }} tickMargin={12} /><YAxis allowDecimals={view.scale === 'sqrt'} domain={[0, domain.max]} ticks={domain.ticks} tickFormatter={tick} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ai-muted)' }} allowDataOverflow={view.fitSelection} /><ReferenceLine y={0} stroke="var(--ai-line)" strokeWidth={1} />
+        <defs>{type === 'area' && series.map(row => <AreaGradient key={row.id} id={`${gradientId}-${row.key}`} color={row.color} />)}</defs>
+        <CartesianGrid vertical={false} stroke="var(--ai-line)" strokeOpacity={0.72} /><XAxis dataKey="date" tickFormatter={value => bucketLabel(String(value), hourly, timezone)} minTickGap={35} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ai-muted)' }} tickMargin={12} /><YAxis allowDecimals={view.scale === 'sqrt'} domain={[0, domain.max]} ticks={domain.ticks} tickFormatter={tick} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ai-muted)' }} allowDataOverflow={view.fitSelection} /><ReferenceLine y={0} stroke="var(--ai-line)" strokeWidth={1} />
         <Tooltip allowEscapeViewBox={{ x: false, y: false }} cursor={false} content={({ active, payload }) => { const point = hovered.current !== null ? visible[hovered.current] : payload?.[0]?.payload as PlotPoint | undefined; return <ChartTooltip active={active} payload={point ? [{ payload: point }] : []} series={series} hourly={hourly} timezone={timezone} bucketEnd={point ? bucketEnd(point) : undefined} onSeeAll={seeAll} />; }} wrapperStyle={{ zIndex: 10, outline: 'none', pointerEvents: 'auto' }} />
         {active && <ReferenceLine x={active.date} stroke="var(--ai-muted)" strokeDasharray="3 3" />}{view.compare && <Line type="linear" dataKey="previous" stroke="var(--ai-muted)" strokeWidth={1.5} strokeDasharray="5 5" dot={false} isAnimationActive={false} />}
         {series.map((row, index) => { const opacity = highlighted && highlighted !== row.id ? view.pinned ? .12 : .2 : 1; const shared = { className: `ai-series-${row.key}`, dataKey: row.key, name: row.name, stroke: row.color, fill: row.color, strokeOpacity: opacity, fillOpacity: opacity, isAnimationActive: !reduced, animationDuration: 200, onMouseEnter: () => onHighlight(row.id), onMouseLeave: () => onHighlight(null) };
           if (type === 'bars') return <Bar key={row.id} {...shared} stackId={stacked ? 'sources' : undefined} maxBarSize={36} />;
-          if (type === 'area') return <Area key={row.id} {...shared} type="linear" stackId={stacked ? 'sources' : undefined} fillOpacity={opacity * .85} stroke="var(--ai-paper)" strokeWidth={1} />;
+          if (type === 'area') return <Area key={row.id} {...shared} type="monotone" stackId={stacked ? 'sources' : undefined} fill={`url(#${gradientId}-${row.key})`} fillOpacity={opacity} strokeWidth={1.5} dot={visible.length === 1} />;
           return <Line key={row.id} {...shared} type="linear" strokeWidth={2} strokeDasharray={index % 3 === 1 ? '6 3' : index % 3 === 2 ? '2 3' : undefined} dot={visible.length < 30 ? { r: 3, fill: row.color } : false} activeDot={{ r: 5 }} connectNulls={false}>{index < 3 && pixels > 600 && <LabelList dataKey={row.key} content={props => { let last = rendered.length - 1; while (last >= 0 && !Number(rendered[last][row.key])) last--; if (props.index !== last || props.x === undefined || props.y === undefined) return null; if (series.slice(0, index).some(other => Math.abs(Number(rendered[last]?.[other.key] || 0) - Number(rendered[last]?.[row.key])) / domain.max * 260 < 18)) return null; return <text x={Number(props.x) - 8} y={Number(props.y) - 8} textAnchor="end" fill={row.color} fontSize={10}>{row.name}</text>; }} />}</Line>;
         })}
         <Line type="linear" dataKey="draw_total" name="Total" stroke="var(--ai-ink)" strokeWidth={2.5} strokeDasharray={type === 'bars' ? '4 3' : undefined} strokeOpacity={view.pinned ? .12 : 1} dot={visible.length < 30 ? { r: 3, fill: 'var(--ai-ink)' } : false} activeDot={{ r: 5 }} isAnimationActive={!reduced} animationDuration={200} />

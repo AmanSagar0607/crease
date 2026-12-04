@@ -4,9 +4,10 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/u
 
 import { useId } from 'react';
 import { formatChartTime } from './chart-time';
-import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import type { SeriesPoint } from './reporting';
+import { AreaGradient } from './AreaGradient';
 import styles from './traffic-chart.module.css';
 
 const chartConfig: ChartConfig = {
@@ -62,14 +63,8 @@ export default function TrafficChart({
             margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
           >
             <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-visitors)" stopOpacity={0.65} />
-                <stop offset="100%" stopColor="var(--color-visitors)" stopOpacity={0.06} />
-              </linearGradient>
-              <linearGradient id={`${gradientId}-sessions`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-sessions)" stopOpacity={0.5} />
-                <stop offset="95%" stopColor="var(--color-sessions)" stopOpacity={0.05} />
-              </linearGradient>
+              <AreaGradient id={gradientId} color="var(--color-visitors)" />
+              <AreaGradient id={`${gradientId}-sessions`} color="var(--color-sessions)" />
             </defs>
             <CartesianGrid stroke="var(--line)" strokeOpacity={0.72} vertical={false} />
             <XAxis
@@ -80,7 +75,7 @@ export default function TrafficChart({
               tickLine={false}
               axisLine={false}
               tickMargin={10}
-              minTickGap={16}
+              minTickGap={32}
             />
             <YAxis
               width={38}
@@ -93,13 +88,10 @@ export default function TrafficChart({
               tickMargin={8}
             />
             <ChartTooltip
-              cursor={{ stroke: 'var(--lineStrong)', strokeDasharray: '3 4', strokeWidth: 1 }}
+              cursor={false}
               reverseDirection={{ x: true }}
               content={<ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />}
             />
-            {singleDay ? (
-              <Bar dataKey="sessions" name="Sessions" fill="var(--color-sessions)" fillOpacity={0.6} maxBarSize={44} radius={[5, 5, 0, 0]} isAnimationActive={false} />
-            ) : (
             <Area
               type="monotone"
               dataKey="sessions"
@@ -107,13 +99,12 @@ export default function TrafficChart({
               fill={`url(#${gradientId}-sessions)`}
               stroke="var(--color-sessions)"
               strokeWidth={2}
-              dot={false}
+              dot={singleDay}
               activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--paper)' }}
               isAnimationActive={shouldAnimate}
               animationDuration={900}
               animationEasing="ease-out"
             />
-            )}
             <Line
               type="monotone"
               dataKey="previous_sessions"
@@ -142,9 +133,6 @@ export default function TrafficChart({
               animationDuration={820}
               animationEasing="ease-out"
             />
-            {singleDay ? (
-              <Bar dataKey="visitors" name="Visitors" fill="var(--color-visitors)" fillOpacity={0.65} maxBarSize={44} radius={[5, 5, 0, 0]} isAnimationActive={false} />
-            ) : (
             <Area
               type="monotone"
               dataKey="visitors"
@@ -152,14 +140,13 @@ export default function TrafficChart({
               stroke="var(--color-visitors)"
               fill={`url(#${gradientId})`}
               strokeWidth={2.5}
-              dot={sparse ? { r: 3.5, strokeWidth: 2, fill: 'var(--paper)' } : false}
+              dot={sparse || singleDay ? { r: 3.5, strokeWidth: 2, fill: 'var(--paper)' } : false}
               activeDot={{ r: 5, strokeWidth: 2, fill: 'var(--paper)' }}
               isAnimationActive={shouldAnimate}
               animationBegin={200}
               animationDuration={1050}
               animationEasing="ease-out"
             />
-            )}
           </ComposedChart>
         </ChartContainer>
       </div>
