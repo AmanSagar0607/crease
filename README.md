@@ -75,3 +75,7 @@ Country is unknown until the Vercel proxy and `GEO_FORWARD_SECRET` are configure
 
 
 Set `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` as server-only environment variables on Render to download and refresh the local GeoLite2 Country database (updates every seven days by default); set `GEOIP_DATABASE_PATH` if the default path is unsuitable. The API looks up country locally; it never uses a country header, sends visitor IPs to MaxMind for per-event lookups, or stores the IP. Follow MaxMind's database license and attribution terms. Set `BACKEND_URL` on Vercel to the HTTPS Render origin and the same high-entropy `GEO_FORWARD_SECRET` on Vercel and Render. This secret protects forwarding of the client IP over `/internal/events`. The proxy reads the standard `X-Forwarded-For` client IP supplied by the Vercel edge and sends it to the backend as `X-Zappa-Client-IP`. The backend `/health` endpoint reports whether forwarding, the database, and automatic database updates are configured. Local development without the proxy secret uses the public endpoint; its country is only resolved if the backend directly sees the public client IP.
+
+### UI credits
+
+The timeline duration uses the Animated Counter from [Rare UI](https://rareui.com).

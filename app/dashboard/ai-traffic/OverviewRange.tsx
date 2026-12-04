@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { overviewWindow, type WindowRange } from './chart-model';
+import { AnimatedCounter } from '@/components/ui/animated-counter';
+import { DAY, HOUR, overviewWindow, type WindowRange } from './chart-model';
 import { bucketLabel } from './AiTrafficChart';
 import s from './ai-traffic.module.css';
 
@@ -12,11 +13,17 @@ export default function OverviewRange({ full, range, minimum, step, timezone, on
   const track = useRef<HTMLDivElement>(null), windowRef = useRef<HTMLDivElement>(null), status = useRef<HTMLOutputElement>(null);
   const gesture = useRef<Drag | null>(null), frame = useRef(0);
   const min = Math.min(minimum, full.to - full.from);
+  const duration = range.to - range.from;
+  const unit = duration >= DAY ? 'd' : 'h';
   const format = (value: number) => bucketLabel(new Date(value).toISOString(), true, timezone);
   const paint = (value: WindowRange) => {
+    const start = (value.from - full.from) / (full.to - full.from) * 100;
+    const end = (value.to - full.from) / (full.to - full.from) * 100;
+    track.current?.style.setProperty('--timeline-start', `${start}%`);
+    track.current?.style.setProperty('--timeline-end', `${end}%`);
     if (windowRef.current) {
-      windowRef.current.style.left = `${(value.from - full.from) / (full.to - full.from) * 100}%`;
-      windowRef.current.style.width = `${(value.to - value.from) / (full.to - full.from) * 100}%`;
+      windowRef.current.style.left = `${start}%`;
+      windowRef.current.style.width = `${end - start}%`;
     }
     if (status.current) status.current.textContent = `${format(value.from)} – ${format(value.to - 1)}`;
   };
@@ -71,7 +78,10 @@ export default function OverviewRange({ full, range, minimum, step, timezone, on
     paint(current.next); onCommit(current.next);
   };
   return <div className={s.rangeOverview}>
-    <div className={s.rangeHeader}><span>Activity overview</span><Badge variant="outline" asChild><output ref={status} className={s.rangeValue} aria-live="off">{format(range.from)} – {format(range.to - 1)}</output></Badge></div>
+    <div className={s.rangeHeader}>
+      <span>Activity overview <span className={s.rangeDuration} aria-hidden="true">· <AnimatedCounter value={duration / (unit === 'd' ? DAY : HOUR)} decimals={1} />{unit}</span></span>
+      <Badge variant="outline" asChild><output ref={status} className={s.rangeValue} aria-live="off">{format(range.from)} – {format(range.to - 1)}</output></Badge>
+    </div>
     <div ref={track} className={s.rangeTrack} aria-label="Full range overview. Drag handles to resize, drag selection to move, or drag the background to select a range." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={() => { if (gesture.current) cancel(); }} onKeyDown={event => {
       if (event.key === 'Escape') { event.preventDefault(); cancel(); }
     }}>

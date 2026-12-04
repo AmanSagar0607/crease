@@ -58,19 +58,38 @@
 .rangeTrack {
   height: 36px;
   border: 0;
+  /* Previous scrubber track:
   background: repeating-linear-gradient(90deg, var(--ai-line) 0 3px, transparent 3px 12px) center / 100% 16px no-repeat;
+  */
   cursor: ew-resize;
+}
+.rangeTrack::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  background: linear-gradient(to right,
+    var(--ai-line) 0 var(--timeline-start, 0%),
+    var(--ai-muted) var(--timeline-start, 0%) var(--timeline-end, 100%),
+    var(--ai-line) var(--timeline-end, 100%) 100%);
+  mask-image: repeating-linear-gradient(to right, black 0 2px, transparent 2px 12px);
+  pointer-events: none;
 }
 .rangeWindow {
   top: 5px;
   bottom: 5px;
+  /* Previous selection outline:
   border: 1px solid color-mix(in srgb, var(--muted-foreground) 38%, transparent);
+  */
+  border: 0;
+  background: transparent;
   transition: left 160ms ease-out, width 160ms ease-out, background-color 150ms ease;
 }
+.rangeWindow:hover, .rangeTrack[data-dragging] .rangeWindow { background: transparent; }
 .rangeTrack[data-dragging] .rangeWindow { transition: none; }
 .rangeHandle { top: 50%; bottom: auto; width: 24px; height: 32px; min-height: 0; transform: translateY(-50%); }
-.rangeHandle i { width: 4px; height: 24px; border: 0; background: var(--muted-foreground); box-shadow: none; }
+.rangeHandle i { width: 3px; height: 30px; border: 0; background: var(--ai-ink); box-shadow: none; }
 .rangeHandle i::after { content: none; }
+.rangeDuration { color: var(--ai-muted); white-space: nowrap; }
 .rangeCaption { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 2px; }
 .rangeCaption > :last-child { justify-self: end; }
 @media (max-width: 600px) {
