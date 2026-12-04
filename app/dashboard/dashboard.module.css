@@ -1187,9 +1187,10 @@
 .countryDemographic { min-width: 0; }
 .countryDemographic .cardTop { margin-bottom: 8px; }
 .countryTabs { display: block; }
-.countryTabsList { display: inline-flex; max-width: 100%; align-items: center; gap: 2px; overflow-x: auto; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); }
-.countryTab { min-height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
-.countryTab[data-state='active'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 12%); }
+.countryTabsList { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; flex-wrap: wrap; }
+.countryTab { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--muted); font: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+.countryTab:hover, .countryTab[data-state='active'] { background: var(--app-nav-hover); color: var(--ink); }
+.countryTab[data-state='active'] { border-color: var(--lineStrong); }
 .countryTab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .countryTabPanel { min-height: 300px; padding-top: 10px; outline: none; }
 .countryFullList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
