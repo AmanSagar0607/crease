@@ -86,7 +86,9 @@
 }
 .rangeWindow:hover, .rangeTrack[data-dragging] .rangeWindow { background: transparent; }
 .rangeTrack[data-dragging] .rangeWindow { transition: none; }
-.rangeHandle { top: 50%; bottom: auto; width: 24px; height: 32px; min-height: 0; transform: translateY(-50%); }
+.rangeHandle { top: 50%; bottom: auto; width: 28px; height: 36px; min-height: 0; transform: translateY(-50%); }
+.rangeHandle[data-overview-drag=left] { right: calc(100% - 14px); justify-content: center; }
+.rangeHandle[data-overview-drag=right] { left: calc(100% - 14px); justify-content: center; }
 .rangeHandle i { width: 3px; height: 30px; border: 0; background: var(--ai-ink); box-shadow: none; }
 .rangeHandle i::after { content: none; }
 .rangeDuration { color: var(--ai-muted); white-space: nowrap; }
