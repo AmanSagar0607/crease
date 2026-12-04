@@ -240,3 +240,14 @@
   outline-offset: 2px;
   box-shadow: none;
 }
+
+.root .plotViewport:focus:not(:focus-visible),
+.root .plotViewport[data-pointer-focus]:focus,
+.root .plotViewport[data-pointer-focus] :focus {
+  outline: none;
+  box-shadow: none;
+}
+.root .plotViewport:not([data-pointer-focus]):focus-visible {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: 3px;
+}
