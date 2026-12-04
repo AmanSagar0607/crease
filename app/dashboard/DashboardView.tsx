@@ -858,7 +858,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('region'); setSelectedRegion(null); setGeoRows([]); setGeoPage(1); }} backLabel={selectedRegion} />
             </>}
           </TabsContent>
-          <p className={s.countryMapAttribution}>Locations are approximate. Legacy country data may include GeoLite Data created by <a href="https://www.maxmind.com/" target="_blank" rel="noreferrer">MaxMind</a>.</p>
+          {((view === 'map' || view === 'country') ? total > 0 : !geoLoading && !geoError && geoRows.some(row => row.visitors > 0)) && <p className={s.countryMapAttribution}>Locations are approximate. Legacy country data may include GeoLite Data created by <a href="https://www.maxmind.com/" target="_blank" rel="noreferrer">MaxMind</a>.</p>}
           {unknown && <p className={s.countryDataNote}>Unknown means a country could not be resolved when those events arrived; older events aren’t backfilled.</p>}
           </div>
           </div>
@@ -885,7 +885,7 @@ function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, o
       </li>)}
     </ul>}
     {!error && rows.length < totalRows && <button type="button" className={s.geoBackButton} onClick={onPage} disabled={loading}>{loading ? <><Spinner aria-hidden="true" />Loading…</> : 'Show more locations'}</button>}
-    <p className={s.countryDataNote}>Locations are approximate and may be incomplete.</p>
+    {!loading && !error && rows.some(row => row.visitors > 0) && <p className={s.countryDataNote}>Locations are approximate and may be incomplete.</p>}
   </div>;
 }
 
