@@ -1,13 +1,26 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTheme } from '../../theme-provider';
 import AiTrafficCard from '../../dashboard/ai-traffic/AiTrafficCard';
-import type { AiTrafficReport } from '../../dashboard/reporting';
+import { chartFixture, type Fixture } from './fixtures';
 import dashboard from '../../dashboard/dashboard.module.css';
 
-const base=Date.parse('2026-11-06T00:00:00Z');
-const crawlers=[['ChatGPT-User','OpenAI','ai_assistant_fetcher'],['Headless browser','','unknown_bot'],['Meta-WebIndexer','Meta','ai_search_crawler'],['Claude-User','Anthropic','ai_assistant_fetcher'],['Bingbot','Microsoft','general_search_crawler'],['AprycoBot','','unknown_bot'],['GPTBot','OpenAI','ai_training_crawler'],['Perplexity-User','Perplexity','ai_assistant_fetcher']];
-function snapshot(previous=false){const crawler_buckets=Array.from({length:28},(_,day)=>crawlers.flatMap(([crawler,organization,category],index)=>{const count=Math.max(0,Math.round((Math.sin(day*.7+index)*3+4)*(index===0?2.3:1)*(previous?.7:1)))+(day===16&&index===0?13:0);const date=new Date(base+(day-(previous?28:0))*86400000+12*3600000).toISOString();return count?[{date,crawler,organization,category,path:['/','/blog','/projects','/contact'][index%4],verification_status:'unverified' as const,requests:count,first_seen:date,last_seen:date}]:[];})).flat();const referral_sessions=Array.from({length:110},(_,i)=>({session_id:`${previous?'p':'c'}s${i}`,visitor_id:`${previous?'p':'c'}v${Math.floor(i/2)}`,platform:['ChatGPT','Claude','Perplexity'][i%3],path:['/','/blog','/projects'][i%3],started_at:new Date(base+((i%28)-(previous?28:0))*86400000+14*3600000).toISOString()}));return {crawler_buckets,referral_sessions,referral_visitors:referral_sessions.map(row=>({visitor_id:row.visitor_id,platform:row.platform,path:row.path,occurred_at:row.started_at})),truncated:false};}
-const current=snapshot(),previous=snapshot(true);
-const demo:AiTrafficReport={model:'first_touch',crawler_key_configured:true,referrals:{metrics:{visitors:55,sessions:110,pageviews:110,conversions:null,conversion_rate:null},platforms:[],landing_pages:[]},crawlers:{metrics:{requests:current.crawler_buckets.reduce((sum,row)=>sum+row.requests,0),unique_crawlers:8,pages:4,latest_at:'2026-12-03T07:32:00Z'},platforms:[],top_pages:[],recent:[]},series:[],explorer:{current,previous,collector_latest_at:'2026-12-03T07:32:00Z',limit:20000,timezone:'UTC'}};
-export default function AiTrafficPreview(){const[report,setReport]=useState(demo);const {theme,setTheme}=useTheme();const [override,setOverride]=useState(false);const [preset,setPreset]=useState(false);useEffect(()=>{const timer=setTimeout(()=>(window as Window & {__ZappaAnalytics?:{optOut:()=>void}}).__ZappaAnalytics?.optOut(),0);return()=>clearTimeout(timer);},[]);return <main className={dashboard.dashboard} style={{minHeight:'100vh',width:'100%',display:'block',padding:'24px',background:'var(--background)'}}><div style={{width:'100%',maxWidth:1280,margin:'0 auto'}}><p style={{fontSize:12,marginBottom:16,color:'var(--muted-foreground)'}}>Design preview · Sample data only · No production credentials or key actions</p><label>Preview theme <select aria-label="Preview theme" value={theme} onChange={e=>setTheme(e.target.value as 'light'|'dark')}><option value="light">Light</option><option value="dark">Dark</option></select></label><label><input type="checkbox" checked={override} onChange={e=>setOverride(e.target.checked)}/>Test Claude override</label><label><input type="checkbox" checked={preset} onChange={e=>setPreset(e.target.checked)}/>Test Claude preset</label><AiTrafficCard colorPreferences={{tokenOverrides:override?{'claude-user':'#884422',anthropic:'#884422'}:undefined,preset:preset?{'claude-user':'#995533',anthropic:'#995533'}:undefined}} projectId="design-preview" allowKeyActions={false} report={report} start="2026-11-06" end="2026-12-03" model="first_touch" onRefresh={()=>setReport({...report})}/></div></main>;}
+export default function AiTrafficPreview() {
+  const [fixture, setFixture] = useState<Fixture>('sparse'), [width, setWidth] = useState('1280');
+  const [override, setOverride] = useState(false), [preset, setPreset] = useState(false);
+  const { theme, setTheme } = useTheme(), { report, start, end } = useMemo(() => chartFixture(fixture), [fixture]);
+  useEffect(() => { const timer = setTimeout(() => (window as Window & { __ZappaAnalytics?: { optOut: () => void } }).__ZappaAnalytics?.optOut(), 0); return () => clearTimeout(timer); }, []);
+  return <main className={dashboard.dashboard} style={{ minHeight: '100vh', width: '100%', display: 'block', padding: '12px', background: 'var(--background)' }}>
+    <div style={{ width: '100%', maxWidth: Number(width), margin: '0 auto' }}>
+      <p style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>Design preview · Sample data only · No key actions. Sparse fixture reproduces the observed daily totals; hourly times are sample values.</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+        <label>Fixture <select aria-label="Preview fixture" value={fixture} onChange={event => { setFixture(event.target.value as Fixture); const url = new URL(window.location.href); ['from','to','view','ai_bucket','ai_pin'].forEach(key => url.searchParams.delete(key)); window.history.replaceState(null, '', url); window.dispatchEvent(new Event('zappa-ai-view')); }}><option value="sparse">37 requests · 2 days · 11 sources</option><option value="dense">90 days · 11 sources</option><option value="single">One source</option><option value="stress">100,000 hourly buckets</option></select></label>
+        <label>Preview theme <select aria-label="Preview theme" value={theme} onChange={event => setTheme(event.target.value as 'light' | 'dark')}><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <label>Width <select aria-label="Preview width" value={width} onChange={event => setWidth(event.target.value)}><option>375</option><option>768</option><option>1280</option></select></label>
+        <label><input type="checkbox" checked={override} onChange={event => setOverride(event.target.checked)} />Test Claude override</label>
+        <label><input type="checkbox" checked={preset} onChange={event => setPreset(event.target.checked)} />Test Claude preset</label>
+      </div>
+      <AiTrafficCard key={fixture} colorPreferences={{ tokenOverrides: override ? { 'claude-user': '#884422', anthropic: '#884422' } : undefined, preset: preset ? { 'claude-user': '#995533', anthropic: '#995533' } : undefined }} projectId="design-preview" allowKeyActions={false} report={report} start={start} end={end} model="first_touch" />
+    </div>
+  </main>;
+}

@@ -15,13 +15,61 @@ const explorer=()=>({current:empty(),previous:empty(),collector_latest_at:null,l
 test('purpose mapping separates general search from unknown crawlers',()=>{assert.equal(categoryOf('ai_assistant_fetcher'),'answers');assert.equal(categoryOf('ai_search_crawler'),'indexing');assert.equal(categoryOf('ai_training_crawler'),'training');assert.equal(categoryOf('general_search_crawler'),'search');assert.equal(categoryOf('new_bot'),'other');});
 test('stable colors, spikes and previous delta use recorded values',()=>{assert.equal(seriesColor('Claude'),seriesColor('Claude'));assert.equal(seriesColor('Claude'),'#a4472c');assert.equal(spikeIndices([0,0,0,0,0,0,20])[6],true);assert.equal(percentChange(12,10),'+20%');assert.equal(percentChange(5,0),'New in comparison');});
 test('URL roundtrip preserves scope and large explicit selections plus compact exclusions',()=>{const source=new URLSearchParams('projectId=abc');const state={...DEFAULT_VIEW,selected:Array.from({length:1200},(_,i)=>`/page-${i}`),excluded:['/ignore'],compare:true,pinned:'/page-1'};const result=writeView(source,state);assert.equal(result.get('projectId'),'abc');assert.deepEqual(parseView(result),state);});
-test('top eight and Other preserve total without fabricating series',()=>{const data=explorer();data.current.crawler_buckets=Array.from({length:12},(_,i)=>bucket(`crawler-${i}`,'/',i+1));const result=shapeTraffic(data,DEFAULT_VIEW,'2026-12-01','2026-12-01');assert.equal(result.series.length,9);assert.equal(result.series[8].id,'__other');assert.equal(result.total,78);assert.equal(result.points.reduce((sum,p)=>sum+p.total,0),78);assert.equal(result.points.reduce((sum,p)=>sum+Number(p.s8),0),10);});
+test('top five and Other preserve total without fabricating series',()=>{const data=explorer();data.current.crawler_buckets=Array.from({length:12},(_,i)=>bucket(`crawler-${i}`,'/',i+1));const result=shapeTraffic(data,DEFAULT_VIEW,'2026-12-01','2026-12-01');assert.equal(result.series.length,6);assert.equal(result.series[5].id,'__other');assert.equal(result.total,78);assert.equal(result.points.reduce((sum,p)=>sum+p.total,0),78);assert.equal(result.points.reduce((sum,p)=>sum+Number(p.s5),0),28);});
 test('unique pages and referral visitors deduplicate across source and time buckets',()=>{const data=explorer();data.current.crawler_buckets=[bucket('a'),bucket('b')];assert.equal(shapeTraffic(data,{...DEFAULT_VIEW,metric:'pages'},'2026-12-01','2026-12-01').total,1);data.current.referral_visitors=[{visitor_id:'v1',platform:'ChatGPT',path:'/',occurred_at:'2026-12-01T01:00:00Z'},{visitor_id:'v1',platform:'ChatGPT',path:'/blog',occurred_at:'2026-12-01T13:00:00Z'}];assert.equal(shapeTraffic(data,{...DEFAULT_VIEW,tab:'referrals',metric:'visitors'},'2026-12-01','2026-12-01').total,1);assert.equal(shapeTraffic(data,{...DEFAULT_VIEW,tab:'referrals',metric:'sessions'},'2026-12-01','2026-12-01').total,0);});
 test('explicit empty selection and exclusions produce honest empty totals',()=>{const data=explorer();data.current.crawler_buckets=[bucket('a'),bucket('b')];assert.equal(shapeTraffic(data,{...DEFAULT_VIEW,selected:[]},'2026-12-01','2026-12-01').total,0);assert.equal(shapeTraffic(data,{...DEFAULT_VIEW,excluded:['a']},'2026-12-01','2026-12-01').total,1);});
 
 test('All defaults include search and unknown bots',()=>{const data=explorer();data.current.crawler_buckets=[bucket('ChatGPT'),{...bucket('Bingbot'),category:'general_search_crawler'},{...bucket('FutureBot'),category:'unknown_bot'}];assert.equal(DEFAULT_VIEW.category,'all');assert.equal(shapeTraffic(data,DEFAULT_VIEW,'2026-12-01','2026-12-01').total,3);assert.equal(shapeTraffic(data,{...DEFAULT_VIEW,category:'search'},'2026-12-01','2026-12-01').total,1);});
 
 const {canonicalSeriesKey,resolveSeriesStyle}=require('./series-theme.ts');
+const {DAY,HOUR,fitWindow,clampWindow,zoomWindow,panWindow,autoGranularity,niceDomain,trimSeries,downsample,defaultChartType,scaleValue,summarySentence}=require('./chart-model.ts');
+const point=(day,total=0)=>({date:new Date(Date.UTC(2026,10,7)+day*DAY).toISOString(),total,previous:0,spike:false,s0:total});
+test('auto fit pads sparse activity to seven days and retains range end',()=>{
+ const full={from:Date.parse(point(0).date),to:Date.parse(point(28).date)};
+ const points=Array.from({length:28},(_,i)=>point(i,i===26?21:i===27?16:0));
+ assert.deepEqual(fitWindow(points,full),{from:full.to-7*DAY,to:full.to});
+ assert.deepEqual(fitWindow(points.map((p,i)=>({...p,total:i>3?1:0})),full),full);
+ assert.deepEqual(fitWindow([],full),full);
+ assert.deepEqual(fitWindow([point(0,1)],{from:full.from,to:full.from+2*DAY}),{from:full.from,to:full.from+2*DAY});
+});
+test('granularity follows visible span and chart pixel budget',()=>{
+ assert.equal(autoGranularity(48*HOUR),'hour');assert.equal(autoGranularity(49*HOUR),'day');assert.equal(autoGranularity(14*DAY,100),'day');
+ assert.equal(autoGranularity(60*DAY,720),'day');assert.equal(autoGranularity(90*DAY,720),'week');assert.equal(autoGranularity(121*DAY),'week');assert.equal(autoGranularity(366*DAY),'month');
+});
+test('zoom preserves pointer ratio, minimum, full limit; pan clamps without shrinking',()=>{
+ const full={from:0,to:30*DAY},range={from:10*DAY,to:20*DAY};
+ assert.deepEqual(zoomWindow(range,full,.5),{from:12.5*DAY,to:17.5*DAY});
+ assert.deepEqual(zoomWindow(range,full,.5,10*DAY),{from:10*DAY,to:15*DAY});
+ assert.deepEqual(zoomWindow(range,full,100),full);assert.equal(zoomWindow(range,full,.00001).to-zoomWindow(range,full,.00001).from,6*HOUR);
+ assert.deepEqual(panWindow(range,full,-30*DAY),{from:0,to:10*DAY});assert.deepEqual(panWindow(range,full,30*DAY),{from:20*DAY,to:30*DAY});
+ assert.deepEqual(clampWindow({from:-DAY,to:40*DAY},full),full);
+});
+test('visible domain uses headroom; trimming retains a zero on each side',()=>{
+ assert.deepEqual(niceDomain(8),{max:10,ticks:[0,5,10]});assert.equal(niceDomain(0).max,1);assert.ok(niceDomain(21).max>=23.1);
+ assert.deepEqual(trimSeries([point(0),point(1),point(2,3),point(3),point(4)],'s0'),[null,0,3,0,null]);
+ assert.deepEqual(trimSeries([point(0),point(1)],'s0'),[null,null]);
+});
+test('sparse bars, square-root and share values retain zero semantics',()=>{
+ assert.equal(defaultChartType([point(0,21),point(1,16)]),'bars');assert.equal(defaultChartType(Array.from({length:15},(_,i)=>point(i,1))),'lines');
+ assert.equal(scaleValue(9,20,'sqrt'),3);assert.equal(scaleValue(5,20,'share'),25);assert.equal(scaleValue(0,0,'share'),0);
+});
+test('downsampling 100k points preserves endpoint and independent source extrema',()=>{
+ const points=Array.from({length:100000},(_,i)=>({...point(i,i===52123?100:1),s1:i===64123?80:0}));
+ const started=performance.now(),result=downsample(points,720,['total','s1']);
+ assert.equal(result[0],points[0]);assert.equal(result.at(-1),points.at(-1));assert.ok(result.includes(points[52123]));assert.ok(result.includes(points[64123]));assert.ok(result.length<=2882);
+ assert.ok(performance.now()-started<1000);assert.equal(points.length,100000);
+});
+test('chart settings and validated window roundtrip without losing unrelated URL state',()=>{
+ const state={...DEFAULT_VIEW,from:'2026-12-03T00:00:00.000Z',to:'2026-12-05T00:00:00.000Z',windowMode:'full',chartType:'area',scale:'sqrt',timezone:'local',smallMultiples:true,fitSelection:true,expandOther:true};
+ const params=writeView(new URLSearchParams('projectId=a'),state);assert.deepEqual(parseView(params),state);assert.equal(params.get('projectId'),'a');
+ assert.equal(parseView(new URLSearchParams('from=bad&to=2026-12-04')).from,null);assert.equal(parseView(new URLSearchParams('from=2026-12-05&to=2026-12-04')).to,null);
+});
+test('summary reports observed data and hourly aggregation survives a long selected range',()=>{
+ assert.equal(summarySentence([point(26,21),point(27,16)],11,'requests','day'),'37 crawler requests · 11 sources · busiest day Dec 3 (21 requests)');
+ const data=explorer();data.current.crawler_buckets=[bucket('ChatGPT','/',37)];
+ const result=shapeTraffic(data,{...DEFAULT_VIEW,granularity:'hour'},'2026-11-07','2026-12-04');assert.equal(result.granularity,'hour');assert.equal(result.points.length,28*24);assert.equal(result.total,37);
+ const pin=shapeTraffic({...data,current:{...data.current,crawler_buckets:Array.from({length:12},(_,i)=>bucket(`crawler-${i}`,'/',i+1))}},{...DEFAULT_VIEW,pinned:'crawler-0'},'2026-12-01','2026-12-01');assert.ok(pin.series.some(row=>row.id==='crawler-0'));
+});
 test('canonical identities and brand families remain stable in either grouping and mode',()=>{
  const sources=['ChatGPT-User','Headless browser','Meta-WebIndexer','Claude-User','Bingbot','AprycoBot','GPTBot','Perplexity-User'];
  for(const mode of ['light','dark'])for(const groupBy of ['bot','vendor'])for(const pinned of [true,false]){

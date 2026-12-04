@@ -8,7 +8,7 @@ import { csvRows } from '../csv';
 import geography from '../dashboard.module.css';
 import { CATEGORY_LABELS, DEFAULT_VIEW, getExplorer, type Category, type ViewState } from './data';
 import useAiTrafficView from './useAiTrafficView';
-import AiTrafficChart from './AiTrafficChart';
+import ExplorerChart from './ExplorerChart';
 import AiTrafficToolbar from './AiTrafficToolbar';
 import RankedList from './RankedList';
 import RequestLogDrawer from './RequestLogDrawer';
@@ -26,7 +26,7 @@ export function AiTrafficTabs({value,onChange,children,label,panelId}:{value:str
 export function InsightsStrip({facts}:{facts:{text:string;onClick:()=>void;color?:string;id?:string}[]}) {return facts.length?<div className={s.insights} aria-label="Observed AI traffic insights">{facts.map((fact,index)=><button type="button" key={index} data-color-key={fact.id} data-color-part={fact.id?"summary chip":undefined} style={fact.color?{background:`color-mix(in srgb, ${fact.color} 12%, var(--ai-paper))`}:undefined} onClick={fact.onClick}><Sparkles size={12}/>{fact.text}</button>)}</div>:null;}
 export default function AiTrafficCard({projectId,report,start,end,model,loading=false,error='',onRefresh,allowKeyActions=true,colorPreferences}:AiTrafficCardProps){
   const panelId=useId();
-  const explorer=getExplorer(report),{view,update,shaped}=useAiTrafficView(explorer,start,end,colorPreferences),[hovered,setHovered]=useState<string|null>(null),[requestsOpen,setRequestsOpen]=useState(false),[notice,setNotice]=useState(''),[updated,setUpdated]=useState<number|null>(null),[age,setAge]=useState(0),chartRef=useRef<HTMLDivElement>(null);
+  const explorer=getExplorer(report),{view,update,shaped,full,fitted,window:chartWindow,setPixels,daily}=useAiTrafficView(explorer,start,end,colorPreferences),[hovered,setHovered]=useState<string|null>(null),[requestsOpen,setRequestsOpen]=useState(false),[notice,setNotice]=useState(''),[updated,setUpdated]=useState<number|null>(null),[age,setAge]=useState(0),chartRef=useRef<HTMLDivElement>(null);
   const rootRef=useRef<HTMLElement>(null);
   const days=Math.round((Date.parse(end)-Date.parse(start))/86400000)+1;
   useEffect(()=>{if(report){setUpdated(Date.now());setAge(0);}},[report]);
@@ -49,10 +49,9 @@ export default function AiTrafficCard({projectId,report,start,end,model,loading=
     {error&&<div className={s.error} role="alert">{error}{onRefresh&&<button type="button" onClick={onRefresh}>Retry</button>}</div>}
     {loading&&!report?<div className={s.skeleton} aria-label="Loading AI traffic"><div/><div/></div>:!report?<div className={s.unavailable}><Bot size={28}/><strong>AI traffic report unavailable</strong><p>Refresh to try loading this project’s report again.</p></div>:!shaped?<div className={s.unavailable}><Bot size={28}/><strong>Detailed AI series are not available yet</strong><p>This report contains {view.tab==='crawlers'?`${report.crawlers.metrics.requests} crawler requests`:`${report.referrals.metrics.visitors} AI referral visitors`}, but no per-source time buckets. Refresh after the reporting service is updated.</p>{view.tab==='crawlers'&&<button type="button" className={s.outlineButton} onClick={()=>setRequestsOpen(true)}>Open request log</button>}</div>:<>
       {shaped.truncated&&<p className={s.dataWarning}>This view reached its reporting limit. Counts and comparisons show the loaded subset, not the complete period. Narrow your date range.</p>}
-      {days>14&&view.granularity==='hour'&&<p className={s.dataWarning}>Hourly detail is available for ranges up to 14 days. Showing daily buckets.</p>}
       <div className={s.metricLine}><strong>{shaped.total.toLocaleString()}</strong><span>{shaped.metric==='requests'?'requests':shaped.metric==='pages'?'unique pages':shaped.metric==='crawlers'?'unique crawlers':shaped.metric==='sessions'?'sessions':'visitors'}</span>{(view.selected!==null||view.excluded.length>0)&&<button type="button" onClick={()=>update({selected:null,pinned:null})}>Clear filters <X size={12}/></button>}</div>
       <InsightsStrip facts={facts}/>
-      <div className={s.body}><AiTrafficChart points={shaped.points} series={shaped.series} compare={view.compare} highlighted={highlighted} onHighlight={setHovered} metric={shaped.metric} granularity={shaped.granularity} chartRef={chartRef}/><RankedList rows={shaped.rankings} total={shaped.total} grouping={view.grouping} highlighted={highlighted} pinned={view.pinned} onHighlight={setHovered} onPin={pinned=>update({pinned})} compare={view.compare} crawlerView={view.tab==='crawlers'}/></div>
+      <div className={s.body}><ExplorerChart points={shaped.points} overview={daily?.points??[]} series={shaped.series} sourceBuckets={shaped.sourceBuckets} highlighted={highlighted} onHighlight={setHovered} metric={shaped.metric} granularity={shaped.granularity} chartRef={chartRef} view={view} update={update} full={full} fitted={fitted} window={chartWindow} onWidth={setPixels}/><RankedList rows={shaped.rankings} total={shaped.total} grouping={view.grouping} highlighted={highlighted} pinned={view.pinned} onHighlight={setHovered} onPin={pinned=>update({pinned})} compare={view.compare} crawlerView={view.tab==='crawlers'}/></div>
     </>}
     </div>
     {process.env.NODE_ENV!=='production'&&<ColorDiagnostics rootRef={rootRef} series={shaped?.series??[]} grouping={view.grouping} preferences={colorPreferences}/>}
