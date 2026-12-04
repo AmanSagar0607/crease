@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { formatChartTime } from './chart-time';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import { Area, Bar, ComposedChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
@@ -32,7 +33,7 @@ export default function MetricTrend({ label, current, previous, values }: Props)
           <ComposedChart accessibilityLayer data={values} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
             <XAxis dataKey="date" hide />
             <YAxis hide domain={[0, "auto"]} />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" labelFormatter={(date) => String(date)} />} />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />} />
             <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--trend-color)" stopOpacity={0.22} /><stop offset="100%" stopColor="var(--trend-color)" stopOpacity={0.015} /></linearGradient></defs>
             {values.length === 1 ? (
               <Bar dataKey="value" name={label} fill="var(--trend-color)" fillOpacity={0.25} stroke="var(--trend-color)" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />

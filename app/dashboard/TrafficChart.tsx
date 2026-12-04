@@ -3,6 +3,7 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/u
 
 
 import { useId } from 'react';
+import { formatChartTime } from './chart-time';
 import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import type { SeriesPoint } from './reporting';
@@ -94,7 +95,7 @@ export default function TrafficChart({
             <ChartTooltip
               cursor={{ stroke: 'var(--lineStrong)', strokeDasharray: '3 4', strokeWidth: 1 }}
               reverseDirection={{ x: true }}
-              content={<ChartTooltipContent indicator="dot" labelFormatter={(label) => String(label)} />}
+              content={<ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />}
             />
             {singleDay ? (
               <Bar dataKey="sessions" name="Sessions" fill="var(--color-sessions)" fillOpacity={0.6} maxBarSize={44} radius={[5, 5, 0, 0]} isAnimationActive={false} />
