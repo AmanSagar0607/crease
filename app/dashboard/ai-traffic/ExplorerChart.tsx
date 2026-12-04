@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent as Pointer } from 'react';
 import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, LabelList, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
 import { ChartTooltip, bucketLabel, type ChartSeries } from './AiTrafficChart';
 import type { PlotPoint, ViewState } from './data';
 import { clampWindow, DAY, downsample, HOUR, niceDomain, panWindow, scaleValue, summarySentence, trimSeries, zoomWindow, type WindowRange } from './chart-model';
@@ -138,10 +140,6 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
   const bucketEnd = (point: PlotPoint) => points[points.findIndex(row => row.date === point.date) + 1]?.date ?? new Date(Math.min(full.to, Date.parse(point.date) + bucket)).toISOString();
   return <div ref={root} className={s.chartColumn}>
     <p className={s.viewSummary}>{summary}</p>
-    <div className={s.chartControls} role="group" aria-label="Chart zoom controls">
-      <button type="button" className={s.windowChip} onClick={() => update({ windowMode: view.windowMode === 'full' && !view.from ? 'fit' : 'full', from: null, to: null })}>{view.windowMode === 'full' && !view.from ? 'Fit' : 'Full range'}</button>
-      <button type="button" title="Zoom out" aria-label="Zoom out" disabled={range.to - range.from >= full.to - full.from} onClick={() => zoom(2)}>−</button><button type="button" title="Zoom in" aria-label="Zoom in" disabled={range.to - range.from <= minimum} onClick={() => zoom(.5)}>+</button><button type="button" title="Fit to activity" onClick={fit}>Fit</button>
-    </div>
     <div className={s.chartCaption}><span>{view.scale === 'share' ? 'Share of total (%)' : `${metric === 'requests' ? 'Requests' : metric} per ${granularity}`}{view.scale === 'sqrt' && ' · sqrt scale'}</span><span>{hourly ? 'Hourly' : granularity === 'week' ? 'Weekly' : granularity === 'month' ? 'Monthly' : 'Daily'} · {timezone}</span></div>
     <div ref={plot} className={s.plotViewport} tabIndex={0} role="img" aria-label={`${summary}. Plus and minus zoom, arrows pan, Shift and arrows inspect, Home resets, Enter pins.`} onPointerDown={event => start(event, 'pan')} onPointerMove={move} onPointerUp={end} onPointerCancel={event => end(event, true)} onPointerLeave={() => { if (hover.current) hover.current.hidden = true; if (crosshair.current) crosshair.current.hidden = true; }} onDoubleClick={event => { const rect = event.currentTarget.getBoundingClientRect(); zoom(.5, range.from + Math.max(0, Math.min(1, (event.clientX - rect.left - 40) / Math.max(1, rect.width - 58))) * (range.to - range.from)); }} onKeyDown={event => {
       if ((event.target as HTMLElement).closest('button,a')) return;
@@ -168,6 +166,12 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
       <div ref={selection} className={s.dragSelection} hidden /><div ref={crosshair} className={s.hoverLine} hidden aria-hidden="true" /><div ref={hover} className={`${s.denseTooltip} ${s.chartTooltip}`} hidden />
       {!nonempty && <div className={s.emptyChart}><strong>No {metric === 'requests' ? 'crawler requests' : 'activity'} in this window.</strong><span>Try the full range or clear your filters.</span></div>}{active && <div className={s.keyboardTooltip}><ChartTooltip active payload={[{ payload: active }]} series={series} hourly={hourly} timezone={timezone} bucketEnd={bucketEnd(active)} onSeeAll={seeAll} /></div>}
     </div>
+    <ButtonGroup className={s.timelineControls} aria-label="Timeline range and zoom">
+      <Button type="button" variant="outline" size="sm" disabled={range.from === full.from && range.to === full.to} onClick={() => update({ windowMode: 'full', from: null, to: null })}>Full range</Button>
+      <Button type="button" variant="outline" size="icon-sm" title="Zoom out" aria-label="Zoom out" disabled={range.to - range.from >= full.to - full.from} onClick={() => zoom(2)}>−</Button>
+      <Button type="button" variant="outline" size="icon-sm" title="Zoom in" aria-label="Zoom in" disabled={range.to - range.from <= minimum} onClick={() => zoom(.5)}>+</Button>
+      <Button type="button" variant="outline" size="sm" title="Fit to activity" onClick={fit}>Fit</Button>
+    </ButtonGroup>
     {(overview.length > 14 || range.from > full.from || range.to < full.to) && <OverviewRange full={full} range={range} minimum={minimum} step={bucket} timezone={timezone} onCommit={commit} />}
     <div className={s.chartFooter}><p className={s.lowData}>{nonempty > 0 && nonempty < 3 ? `Only ${nonempty} ${granularity}${nonempty === 1 ? '' : 's'} of activity so far. Showing the ${granularity}s with data. Trends appear after about a week.` : 'Drag to pan · Shift+drag to zoom · Ctrl/⌘+wheel to zoom · Shift+arrows to inspect'}</p>{series.some(row => row.id === '__other') && <button type="button" onClick={seeAll}>Expand Other</button>}{view.expandOther && <button type="button" onClick={() => update({ expandOther: false })}>Group other sources</button>}</div>
     {view.timezone === 'local' && <p className={s.lowData}>Local days group available UTC hour buckets by their start time. Hour boundaries remain UTC; partial hours cannot be split.</p>}

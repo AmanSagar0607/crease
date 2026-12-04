@@ -157,3 +157,4 @@
   .root .cardHeader .attributionNote { display: none; }
   .root .toolbarControls { justify-content: flex-start; }
 }
+.timelineControls { margin: 6px auto 0; }

@@ -19,3 +19,4 @@
 .control{width:44px;height:44px}
 @keyframes loading-pulse{0%,100%{opacity:1}50%{opacity:.65}}
 @media(prefers-reduced-motion:reduce){.loading{animation:none}}
+.timelineControls{width:160px;height:28px}
