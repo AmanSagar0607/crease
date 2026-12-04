@@ -4991,3 +4991,5 @@
 .deviceTab > svg { width: 14px; height: 14px; flex: none; }
 
 .dashboard .deviceTabsList .deviceTab { border-radius: 9px; }
+
+.dashboard .deviceTabsList .deviceTab { min-height: 36px; padding-block: 4px; }
