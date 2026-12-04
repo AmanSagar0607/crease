@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDownRight, ArrowUpRight, Check, Copy, Pin, X } from 'lucide-react';
 import { percentChange, type Ranking } from './data';
 import s from './ai-traffic.module.css';
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import AiProviderIcon from './AiProviderIcon';
 
 export function Sparkline({ values, color }: { values: number[]; color: string }) { const max=Math.max(1,...values); const points=values.map((value,i)=>`${i*54/Math.max(1,values.length-1)},${16-value/max*14}`).join(' '); return <svg width="56" height="18" viewBox="0 0 56 18" aria-hidden="true"><polyline points={points} fill="none" stroke={color} strokeWidth="1.5" /></svg>; }
@@ -12,29 +13,31 @@ export default function RankedList({ pages, referralMetric, rows, total, groupin
   const activeAgent = grouping !== 'pages' ? rows.find(row => row.id === pinned) : undefined;
   const returnFocus = useRef<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => {
-    if (!returnFocus.current) return;
-    if (activeAgent) {
-      closeRef.current?.focus({ preventScroll: true });
-      return;
-    }
-    const trigger = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-series]') ?? [])
-      .find(element => element.dataset.series === returnFocus.current)?.querySelector('button');
-    returnFocus.current = null;
-    trigger?.focus({ preventScroll: true });
-  }, [activeAgent?.id]);
-  if (activeAgent) {
-    return <AgentDetails key={activeAgent.id} row={activeAgent} pages={pages}
-      metric={crawlerView ? 'Requests' : referralMetric} crawlerView={crawlerView}
-      closeRef={closeRef} onClose={() => onPin(null)} />;
-  }
-  const max=Math.max(1,...rows.map(row=>row.count));
-  return <aside className={s.rankingPanel} aria-label={grouping === 'pages' ? 'Top pages' : crawlerView ? 'Top agents' : 'Top referral sources'}><div className={s.rankingHead}><span>{grouping === 'pages' ? 'Top pages' : crawlerView ? 'Top agents' : 'Top sources'}</span><span>Count</span></div><div ref={listRef} className={s.rankingScroll} onKeyDown={event=>{if(event.key==='Escape')onPin(null);}}>
+const max=Math.max(1,...rows.map(row=>row.count));
+  return <><aside className={s.rankingPanel} aria-label={grouping === 'pages' ? 'Top pages' : crawlerView ? 'Top agents' : 'Top referral sources'}><div className={s.rankingHead}><span>{grouping === 'pages' ? 'Top pages' : crawlerView ? 'Top agents' : 'Top sources'}</span><span>Count</span></div><div ref={listRef} className={s.rankingScroll} onKeyDown={event=>{if(event.key==='Escape')onPin(null);}}>
     {rows.length ? rows.map(row=><div className={`${s.rankedItem} ${highlighted===row.id||pinned===row.id?s.rankedActive:''}`} key={row.id} data-series={row.id} data-color-key={row.id} data-color-part="row tint" style={{'--series-color':row.color,'--series-tint':row.style.tint,'--series-border':row.style.border,'--bar-width':`${row.count/max*100}%`} as CSSProperties}>
       <button type="button" className={s.rankedButton} aria-pressed={pinned===row.id} onMouseEnter={()=>onHighlight(row.id)} onMouseLeave={()=>onHighlight(null)} onFocus={()=>onHighlight(row.id)} onBlur={()=>onHighlight(null)} onClick={() => { if (grouping !== 'pages') returnFocus.current = row.id; onPin(pinned === row.id ? null : row.id); }} title={row.label}><span className={s.rankBar} data-color-key={row.id} data-color-part="share bar"/>{grouping!=='pages'&&<AiProviderIcon name={row.id} />}<span className={s.rankLabel}>{row.label}</span>{pinned===row.id&&<Pin size={12}/>}<b>{row.count.toLocaleString()}</b></button>
       {grouping === 'pages' && <div className={s.rankDetail}><span>{total?Math.round(row.count/total*100):0}% of total</span>{compare&&<span className={s.delta}>{row.count>=row.previous?<ArrowUpRight size={12}/>:<ArrowDownRight size={12}/>} {percentChange(row.count,row.previous)}</span>}<span data-color-key={row.id} data-color-part="sparkline"><Sparkline values={row.sparkline} color={row.style.sparkline}/></span>{crawlerView&&<span>{row.verified?'Verified':'Includes unverified requests'}</span>}<small>First in range: {row.first?new Date(row.first).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'—'} · Last: {row.last?new Date(row.last).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'—'}</small>{grouping==='pages'&&<button type="button" className={s.copyPath} onClick={async()=>{try{await navigator.clipboard.writeText(row.label);setCopied(row.id);}catch{setCopied('Could not copy');}}} aria-label={`Copy path ${row.label}`}>{copied===row.id?<Check size={12}/>:<Copy size={12}/>}Copy path</button>}</div>}
     </div>):<div className={s.emptyList}>No sources match this view.</div>}
-    </div><div className={s.rankingFooter}>{rows.length} {grouping==='pages'?'pages':'sources'}<span>{pinned?'Selection pinned':'Click for details'}</span></div><span className={s.srOnly} role="status">{copied ? copied==='Could not copy' ? copied : 'Path copied' : ''}</span></aside>;
+    </div><div className={s.rankingFooter}>{rows.length} {grouping==='pages'?'pages':'sources'}<span>{pinned?'Selection pinned':'Click for details'}</span></div><span className={s.srOnly} role="status">{copied ? copied==='Could not copy' ? copied : 'Path copied' : ''}</span></aside>
+    <Sheet open={Boolean(activeAgent)} onOpenChange={open => { if (!open) onPin(null); }}>
+      <SheetContent side="right" showCloseButton={false} className={s.agentSheet}
+        onCloseAutoFocus={event => {
+          event.preventDefault();
+          const row = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-series]') ?? [])
+            .find(element => element.dataset.series === returnFocus.current);
+          row?.querySelector('button')?.focus({ preventScroll: true });
+          returnFocus.current = null;
+        }}
+        onOpenAutoFocus={event => { event.preventDefault(); closeRef.current?.focus({ preventScroll: true }); }}>
+        <SheetTitle className={s.srOnly}>{activeAgent?.label ?? 'Agent details'}</SheetTitle>
+        <SheetDescription className={s.srOnly}>Pages in the visible range</SheetDescription>
+        {activeAgent && <AgentDetails key={activeAgent.id} row={activeAgent} pages={pages}
+          metric={crawlerView ? 'Requests' : referralMetric} crawlerView={crawlerView}
+          closeRef={closeRef} onClose={() => onPin(null)} />}
+      </SheetContent>
+    </Sheet>
+  </>;
 }
 
 function AgentDetails({ row, pages, metric, crawlerView, closeRef, onClose }: {

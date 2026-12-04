@@ -254,3 +254,9 @@
 
 .root .body { grid-template-columns: minmax(0, 1fr); }
 .root .body > .rankingPanel { height: 240px; }
+
+.agentSheet { width: min(440px, 100vw) !important; max-width: 440px !important; padding: 16px; }
+.agentSheet > .rankingPanel { flex: 1; height: auto; min-height: 0; border: 0; padding: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .agentSheet { animation: none !important; transition: none !important; }
+}
