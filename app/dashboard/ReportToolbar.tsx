@@ -49,7 +49,13 @@ export default function ReportToolbar(props: Props) {
   };
   return <section className={s.toolbar} aria-label="Report controls">
     <div className={s.toolbarRow}>
-      <Filters fields={fields} query={query} onQueryChange={change} />
+      <Filters fields={fields} query={query} onQueryChange={change}
+        onBeforeQueryChange={(next, details) => {
+          if (details.reason === 'duplicate' || details.reason === 'negate') return false;
+          const rules = flattenFilterRules(next);
+          return new Set(rules.map(rule => rule.path[0])).size === rules.length
+            && rules.every(rule => rule.operator === 'is' && !rule.negated);
+        }} />
       {onRefresh && <button className={s.refreshIconButton} type="button" onClick={onRefresh} disabled={refreshing} aria-label="Refresh analytics"><RefreshCw aria-hidden="true" className={refreshing?s.spinning:undefined}/></button>}
       {onLiveActivity && <button className={s.liveActivityButton} type="button" onClick={onLiveActivity}><Activity aria-hidden="true"/>Live events</button>}
 

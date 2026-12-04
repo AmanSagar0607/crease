@@ -938,3 +938,15 @@
 .toolbar .refreshIconButton { width: 32px; }
 .filterStatus { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 11px; margin-top: 8px; }
 .filterStatus > :last-child { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+
+/* Report settings have one value per field, so generic rule actions do not apply. */
+.toolbar [data-slot='filter-chip'] {
+  min-height: 32px;
+}
+.toolbar [data-slot='filter-chip'] > [data-slot='dropdown-menu-trigger'] {
+  display: none;
+}
+.toolbar [data-slot='filter-chip'] > :nth-last-child(2) {
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
+}
