@@ -367,3 +367,38 @@
 .statusAction:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .developerAlert{width:6px;height:6px;border-radius:50%;background:var(--danger,var(--focus));margin-left:auto;flex:none}
+
+.sidebar {
+  --sidebar-row-height: 38px;
+  --sidebar-spacing: 10px;
+  --sidebar-row-radius: 6px;
+}
+.nav, .sidebarFooter { padding: var(--sidebar-spacing); }
+.nav { animation: sidebar-panel-in 150ms ease-out; }
+.nav .groupChevron { margin-inline-start: auto; color: var(--muted); }
+.nav > .navBack { margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+.nav .analyticsNav, .nav .projectNav { padding: 0; }
+.nav .projectNav > :is(a, button) { margin: 0; }
+.sidebar .nav :is(a, button), .navGroup > .disabled, .sidebarFooter > a {
+  display: flex;
+  align-items: center;
+  gap: var(--sidebar-spacing);
+  min-height: var(--sidebar-row-height);
+  padding-inline: var(--sidebar-spacing);
+  border-radius: var(--sidebar-row-radius);
+}
+.sidebar .nav :is(a, button):hover, .sidebarFooter > a:hover,
+.sidebar [aria-current='page'] { background: var(--app-nav-hover); }
+.sidebarFooter { flex: none; }
+.sidebarFooter svg { width: 16px; height: 16px; flex: none; }
+.account { width: 100%; min-height: 72px; }
+@keyframes sidebar-panel-in {
+  from { opacity: 0; transform: translateY(3px); }
+}
+@media (min-width: 1024px) {
+  .isCollapsed .nav .groupChevron, .isCollapsed .sidebarFooter > a > span { display: none; }
+  .isCollapsed .sidebarFooter > a { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav { animation: none; }
+}
