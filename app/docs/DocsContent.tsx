@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Command, ExternalLink, FileText, Menu, Search, X } from 'lucide-react';
 import ThemeToggle from '../theme-toggle';
 import ZappaWordmark from '../zappa-wordmark';
@@ -85,6 +85,8 @@ function CopyCode({ code }: { code: string }) {
 
 export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
   const pathname = usePathname();
+  const router = useRouter();
+  useEffect(()=>{const followLegacyAnchor=()=>{if(pathname==='/docs' && window.location.hash==='#ai-crawlers')router.replace('/docs/ai-crawlers');};followLegacyAnchor();window.addEventListener('hashchange',followLegacyAnchor);return()=>window.removeEventListener('hashchange',followLegacyAnchor);},[pathname,router]);
   const slug = slugFor(pathname);
   const page = pages.find((p) => p.slug === slug) || pages[0];
   const sections = content[slug] || [];

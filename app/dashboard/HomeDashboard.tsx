@@ -3,6 +3,11 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/
 
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import DeveloperApis from './developers/DeveloperApis';
+import { DEVELOPER_NAV, developerHref, developerRoute } from './developers/navigation';
+import useOverviewReport from './useOverviewReport';
+import { dateRange } from './reporting';
 import { CountButton, CountBadge } from '@/components/examples/c-button-45';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Toggle } from '@/components/ui/toggle';
@@ -12,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { now } from 'timezone-date-utils';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { BarChart3, BookOpen, ChevronDown, ChevronRight, FolderOpen, Globe, Home, MoreHorizontal, PanelLeft, Plus, Star } from 'lucide-react';
+import { BarChart3, BookOpen, ExternalLink, ChevronDown, ChevronRight, FolderOpen, Globe, Home, MoreHorizontal, PanelLeft, Plus, Star } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ProjectDeleteDialog } from '@/components/ui/project-delete-dialog';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
@@ -29,6 +34,8 @@ import s from './dashboard.module.css';
 import h from './home-dashboard.module.css';
 
 type Props = {
+  developerContext?: {projectId:string;section:string};
+  developerApiOrigin?: string;
   setup: ReactNode;
   onExitSetup: () => void;
   user: { login: string } | null; projects: Project[]; busy: boolean; error: string; saving: boolean;
@@ -154,7 +161,7 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
   </div>;
 }
 
-export default function HomeDashboard({ setup, onExitSetup, user, projects, busy, error, saving, name, domain, deleting, deleteTarget, dark, setName, setDomain, onDomainVerified, onFavourite, onCreate, onRetry, onSignOut, onTheme, onDelete, onConfirmDelete }: Props) {
+export default function HomeDashboard({ developerContext, developerApiOrigin, setup, onExitSetup, user, projects, busy, error, saving, name, domain, deleting, deleteTarget, dark, setName, setDomain, onDomainVerified, onFavourite, onCreate, onRetry, onSignOut, onTheme, onDelete, onConfirmDelete }: Props) {
   const orderedProjects = [...projects].sort(compareProjectPriority);
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
@@ -189,13 +196,17 @@ export default function HomeDashboard({ setup, onExitSetup, user, projects, busy
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
   }, []);
+  const pathname = usePathname();
+  const developer = developerContext || developerRoute(pathname);
+  const routeProject = developer?.projectId || '';
+  const routeSection = developer?.section || '';
   const [activeSection, setActiveSection] = useState('overview');
   useEffect(() => {
-    const syncSection = () => setActiveSection(window.location.hash.slice(1) || 'overview');
+    const syncSection = () => setActiveSection(routeSection || window.location.hash.slice(1) || 'overview');
     syncSection();
     window.addEventListener('hashchange', syncSection);
     return () => window.removeEventListener('hashchange', syncSection);
-  }, []);
+  }, [routeSection]);
   const [expanded, setExpanded] = useState(true);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [domainsExpanded, setDomainsExpanded] = useState(false);
@@ -204,20 +215,23 @@ export default function HomeDashboard({ setup, onExitSetup, user, projects, busy
   const [sidebarProjectId, setSidebarProjectId] = useState('');
   useEffect(() => {
     const syncProject = () => {
-      setSidebarProjectId(new URLSearchParams(window.location.search).get('projectId') ?? '');
-      setActiveSection(window.location.hash.slice(1) || 'overview');
-      setAddOpen(false);
+      setSidebarProjectId(routeProject || new URLSearchParams(window.location.search).get('projectId') || '');
+      setActiveSection(routeSection || window.location.hash.slice(1) || 'overview');
+      setAddOpen(new URLSearchParams(window.location.search).get('new')==='1');
     };
     syncProject();
     window.addEventListener('popstate', syncProject);
     return () => window.removeEventListener('popstate', syncProject);
-  }, []);
+  }, [routeProject,routeSection]);
+  const [developerRange] = useState(() => dateRange('30'));
+  const collectorState = useOverviewReport({projectId:routeProject || sidebarProjectId,range:developerRange,model:'first_touch',conversionEvent:'',refresh:0,enabled:!!(routeProject || sidebarProjectId)});
   const sidebarProject = projects.find((item) => item.id === sidebarProjectId);
   const showDomains = activeSection === 'domains' && !addOpen && !setup;
   const showDashboard = Boolean(sidebarProject && !addOpen && !setup);
   useEffect(() => { if (showDomains) setDomainsExpanded(true); }, [showDomains]);
   const openSection = () => { setAddOpen(false); setDrawer(false); };
   const openProject = (project: Project, section = 'overview') => {
+    if (developer) { window.location.assign(`/dashboard/home?projectId=${encodeURIComponent(project.id)}#${section}`); return; }
     onExitSetup();
     const url = new URL(window.location.href);
     url.searchParams.set('projectId', project.id);
@@ -229,8 +243,10 @@ export default function HomeDashboard({ setup, onExitSetup, user, projects, busy
     setDrawer(false);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
+  useEffect(()=>{if(!developer&&sidebarProjectId&&activeSection==='installation')window.location.replace(developerHref(sidebarProjectId,'installation'));},[activeSection,sidebarProjectId,developer]);
   const toggleSidebar = () => { if (mobile) setDrawer((value) => !value); else setCollapsed((value) => !value); };
   const showProjects = () => {
+    if (developer) { window.location.assign('/dashboard/home'); return; }
     onExitSetup();
     const url = new URL(window.location.href);
     url.searchParams.delete('projectId');
@@ -242,6 +258,7 @@ export default function HomeDashboard({ setup, onExitSetup, user, projects, busy
     setDrawer(false);
   };
   const showDomainsList = () => {
+    if (developer) { window.location.assign('/dashboard/home#domains'); return; }
     onExitSetup();
     const url = new URL(window.location.href);
     url.searchParams.delete('projectId');
@@ -249,7 +266,7 @@ export default function HomeDashboard({ setup, onExitSetup, user, projects, busy
     window.history.pushState(null, '', `${url.pathname}${url.search}${url.hash}`);
     setSidebarProjectId(''); setActiveSection('domains'); setAddOpen(false); setDrawer(false);
   };
-  const openCreate = () => { onExitSetup(); setAddOpen(true); setDrawer(false); window.setTimeout(() => document.getElementById('home-project-name')?.focus(), 0); };
+  const openCreate = () => { if(developer){window.location.assign('/dashboard/home?new=1');return;} onExitSetup(); setAddOpen(true); setDrawer(false); window.setTimeout(() => document.getElementById('home-project-name')?.focus(), 0); };
 
   return (
     <div className={`${s.dashboard} ${h.homeDashboard} ${collapsed ? h.isCollapsed : ''}`}>
@@ -263,18 +280,19 @@ export default function HomeDashboard({ setup, onExitSetup, user, projects, busy
           {expanded && <div className={h.projectNav}>{(showAllProjects ? orderedProjects : orderedProjects.slice(0, 5)).map((item) => <a key={item.id} href={`?projectId=${encodeURIComponent(item.id)}#overview`} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(item); }} aria-current={sidebarProject?.id === item.id ? "page" : undefined} title={item.name}><ProjectIcon project={item} /><span className={h.navProjectName}>{item.name}</span>{item.verified === true && <VerifiedBadge />}</a>)}{projects.length > 5 && <button type="button" aria-expanded={showAllProjects} onClick={() => setShowAllProjects((current) => !current)}>{showAllProjects ? "See less" : `See more (${projects.length - 5})`}</button>}<button type="button" onClick={openCreate}>+ New project</button></div>}
           {sidebarProject && <p className={h.projectContext}>Project: {sidebarProject.name}</p>}
           <button type="button" className={showDashboard && NAV_GROUPS.some((group) => group.items.some((item) => item.id === activeSection)) ? h.active : undefined} aria-label="Analytics" title={sidebarProject ? 'Analytics' : 'Select a project to view analytics'} aria-expanded={analyticsExpanded && (!collapsed || mobile)} disabled={!sidebarProject} onClick={() => { if (!sidebarProject) return; if (collapsed && !mobile) { setCollapsed(false); setAnalyticsExpanded(true); } else { setAnalyticsExpanded((value) => !value); } if (!showDashboard || !NAV_GROUPS.some((group) => group.items.some((item) => item.id === activeSection))) openProject(sidebarProject); }}><BarChart3 aria-hidden="true" /><span>Analytics</span><ChevronDown className={h.chevron} /></button>
-          {analyticsExpanded && sidebarProject && <div className={`${h.navGroup} ${h.analyticsNav}`} aria-label="Analytics sections">{NAV_GROUPS.flatMap((group) => group.items).map(({ id, label, icon: Icon }) => <a key={id} href={`#${id}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === id ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a>)}</div>}
+          {analyticsExpanded && sidebarProject && <div className={`${h.navGroup} ${h.analyticsNav}`} aria-label="Analytics sections">{NAV_GROUPS.flatMap((group) => group.items).map(({ id, label, icon: Icon }) => <a key={id} href={developer ? `/dashboard/home?projectId=${encodeURIComponent(sidebarProject.id)}#${id}` : `#${id}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === id ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a>)}</div>}
           <button type="button" className={showDomains ? h.active : undefined} aria-label="Domains" title="Domains" aria-current={showDomains && !sidebarProject ? "page" : undefined} aria-expanded={domainsExpanded && (!collapsed || mobile)} onClick={() => { if (showDomains && !sidebarProject) setDomainsExpanded(value => !value); else setDomainsExpanded(true); showDomainsList(); }}><Globe aria-hidden="true" /><span>Domains</span><ChevronDown className={h.chevron} /></button>
           {domainsExpanded && <div className={h.projectNav} aria-label="Domains">{orderedProjects.slice(0, 5).map(item => <a key={item.id} href={`?projectId=${encodeURIComponent(item.id)}#domains`} aria-current={showDomains && sidebarProject?.id === item.id ? 'page' : undefined} title={item.domain} onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(item, 'domains'); }}><Globe aria-hidden="true" /><span className={h.navProjectName}>{item.domain}</span>{item.verified === true && <VerifiedBadge />}</a>)}{projects.length > 5 && <button type="button" onClick={showDomainsList}>View all domains ({projects.length})</button>}</div>}
-          <div className={h.navGroup}><p>Project</p>{PROJECT_NAV.map((section) => { const Icon = PROJECT_ICONS[section]; const label = section[0].toUpperCase() + section.slice(1); return sidebarProject ? <a key={section} href={`#${section}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === section ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a> : <span key={section} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" /><span>{label}</span></span>; })}</div>
+          <div className={h.navGroup}><p>Project</p>{PROJECT_NAV.filter(section=>section!=='installation').map((section) => { const Icon = PROJECT_ICONS[section]; const label = section[0].toUpperCase() + section.slice(1); return sidebarProject ? <a key={section} href={developer ? `/dashboard/home?projectId=${encodeURIComponent(sidebarProject.id)}#${section}` : `#${section}`} aria-label={label} title={label} aria-current={showDashboard && activeSection === section ? 'page' : undefined} onClick={openSection}><Icon aria-hidden="true" /><span>{label}</span></a> : <span key={section} className={h.disabled} title="Create a project first"><Icon aria-hidden="true" /><span>{label}</span></span>; })}</div>
+          {sidebarProject && <div className={h.navGroup} role="group" aria-label="Developers"><p>Developers</p>{DEVELOPER_NAV.map(({id,label,icon:Icon})=><a key={id} href={developerHref(sidebarProject.id,id)} title={label} aria-label={id==='apis'&&collectorState.report?.ai_traffic.crawler_key_configured===false?'APIs — crawler key not configured':label} aria-current={routeSection===id?'page':undefined} onClick={()=>setDrawer(false)}><Icon aria-hidden="true"/><span>{label}</span>{id==='apis'&&collectorState.report?.ai_traffic.crawler_key_configured===false&&<i className={h.developerAlert} aria-hidden="true"/>}</a>)}<a href="/docs/collector-api" target="_blank" rel="noopener noreferrer" title="API reference (opens in new tab)" aria-label="API reference (opens in new tab)"><BookOpen aria-hidden="true"/><span>API reference</span><ExternalLink aria-hidden="true"/></a></div>}
           <p>Resources</p><Link href="/docs" aria-label="Docs" title="Docs"><BookOpen aria-hidden="true" /><span>Docs</span></Link>
         </nav></ScrollArea>
         <DropdownMenu><DropdownMenuTrigger asChild><button className={h.account} type="button" aria-label="Open account menu"><span className={h.avatar}>{user?.login?.slice(0, 1).toUpperCase() || 'A'}</span><span><strong>Personal</strong><small>{user?.login || 'Account'}</small></span><ChevronDown /></button></DropdownMenuTrigger><DropdownMenuContent align="start" side="top"><DropdownMenuItem asChild><Link href="/account">Profile</Link></DropdownMenuItem><DropdownMenuItem asChild><Link href="/account#credits">Credits</Link></DropdownMenuItem><DropdownMenuItem asChild><Link href="/account#subscription">Subscription</Link></DropdownMenuItem><DropdownMenuItem asChild><Link href="/account#billing">Billing</Link></DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onSelect={onTheme}>Use {dark ? 'light' : 'dark'} appearance</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onSelect={onSignOut}>Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
       </aside>
       <div className={h.workspace}>
-        <header className={h.topbar}><div><button className={h.sidebarToggle} type="button" onClick={toggleSidebar} aria-label={mobile ? (drawer ? "Close sidebar" : "Open sidebar") : (collapsed ? "Expand sidebar" : "Collapse sidebar")} aria-controls="dashboard-home-sidebar" aria-expanded={mobile ? drawer : !collapsed}><PanelLeft aria-hidden="true" /></button><Breadcrumb className={h.breadcrumb}><BreadcrumbList className={h.breadcrumbList}><BreadcrumbItem>{showDomains || (showDashboard && sidebarProject) ? <BreadcrumbLink href="/dashboard/home" onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); showProjects(); }}>Home</BreadcrumbLink> : <BreadcrumbPage>Home</BreadcrumbPage>}</BreadcrumbItem>{showDomains && !sidebarProject && <><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>Domains</BreadcrumbPage></BreadcrumbItem></>}{showDashboard && sidebarProject && <><BreadcrumbSeparator /><BreadcrumbItem className={h.breadcrumbProject}><BreadcrumbLink href={`?projectId=${encodeURIComponent(sidebarProject.id)}#overview`} title={sidebarProject.name} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(sidebarProject); }}>{sidebarProject.name}</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem className={h.breadcrumbCurrent}><BreadcrumbPage>{[{ id: 'domains', label: 'Domains' }, ...NAV_GROUPS.flatMap((group) => group.items).map((item) => ({ id: item.id, label: item.label })), ...PROJECT_NAV.map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) }))].find((item) => item.id === activeSection)?.label ?? "Overview"}</BreadcrumbPage></BreadcrumbItem></>}</BreadcrumbList></Breadcrumb></div><div><Link href="/docs"><BookOpen /> Docs</Link><CountButton type="button" variant="default" className={h.primary} onClick={openCreate}><Plus /> Website</CountButton></div></header>
+        <header className={h.topbar}><div><button className={h.sidebarToggle} type="button" onClick={toggleSidebar} aria-label={mobile ? (drawer ? "Close sidebar" : "Open sidebar") : (collapsed ? "Expand sidebar" : "Collapse sidebar")} aria-controls="dashboard-home-sidebar" aria-expanded={mobile ? drawer : !collapsed}><PanelLeft aria-hidden="true" /></button><Breadcrumb className={h.breadcrumb}><BreadcrumbList className={h.breadcrumbList}><BreadcrumbItem>{showDomains || (showDashboard && sidebarProject) ? <BreadcrumbLink href="/dashboard/home" onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); showProjects(); }}>Home</BreadcrumbLink> : <BreadcrumbPage>Home</BreadcrumbPage>}</BreadcrumbItem>{showDomains && !sidebarProject && <><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>Domains</BreadcrumbPage></BreadcrumbItem></>}{showDashboard && sidebarProject && <><BreadcrumbSeparator /><BreadcrumbItem className={h.breadcrumbProject}><BreadcrumbLink href={`?projectId=${encodeURIComponent(sidebarProject.id)}#overview`} title={sidebarProject.name} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); openProject(sidebarProject); }}>{sidebarProject.name}</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem className={h.breadcrumbCurrent}><BreadcrumbPage>{developer?'Developers / ':''}{[{ id: 'domains', label: 'Domains' }, ...NAV_GROUPS.flatMap((group) => group.items).map((item) => ({ id: item.id, label: item.label })), ...PROJECT_NAV.map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) })), ...DEVELOPER_NAV.map(({id,label})=>({id,label}))].find((item) => item.id === activeSection)?.label ?? "Overview"}</BreadcrumbPage></BreadcrumbItem></>}</BreadcrumbList></Breadcrumb></div><div><Link href="/docs"><BookOpen /> Docs</Link><CountButton type="button" variant="default" className={h.primary} onClick={openCreate}><Plus /> Website</CountButton></div></header>
         <main id="home-main" className={h.main}>
-          {busy ? <div className={`${h.columns} ${h.withProjects}`}><section className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>{showDomains ? 'Domains' : 'Projects'}{projects.length > 0 && <CountBadge count={projects.length} className={h.projectCount} />}</h2></div><div className={h.cards} role="status" aria-busy="true"><span className="sr-only">Loading projects…</span>{Array.from({ length: projects.length || 6 }, (_, item) => <div className={h.skeletonCard} key={item} aria-hidden="true"><div className={h.skeletonHead}><Skeleton className={h.skeletonIcon} /><div className={h.skeletonIdentity}><Skeleton className={h.skeletonName} /><Skeleton className={h.skeletonDomain} /></div></div><div className={h.skeletonTraffic}><Skeleton className={h.skeletonLabel} /><Skeleton className={h.skeletonChart} /></div><Skeleton className={h.skeletonTotal} /><div className={h.skeletonFoot}><Skeleton className={h.skeletonStatus} /><Skeleton className={h.skeletonRetention} /></div></div>)}</div></section></div> : error && !user ? <div className={h.error} role="alert"><p>{error}</p><CountButton type="button" onClick={onRetry}>Retry</CountButton></div> : sidebarProjectId && !sidebarProject && !addOpen && !setup ? <div className={h.error} role="alert"><p>Project not found or you do not have access.</p><button type="button" onClick={showProjects}>Back to projects</button></div> : showDomains ? <DomainsView projects={projects} selected={sidebarProject ?? null} onOpen={item => openProject(item, 'domains')} onAll={showDomainsList} onAdd={openCreate} onVerified={onDomainVerified} /> : showDashboard && sidebarProject ? <div className={h.embedded}><DashboardView key={sidebarProject.id} clerkEnabled projectId={sidebarProject.id} mode="embedded" /></div> : <div className={`${h.columns} ${projects.length ? h.withProjects : ''}`}>
+          {busy ? <div className={`${h.columns} ${h.withProjects}`}><section className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>{showDomains ? 'Domains' : 'Projects'}{projects.length > 0 && <CountBadge count={projects.length} className={h.projectCount} />}</h2></div><div className={h.cards} role="status" aria-busy="true"><span className="sr-only">Loading projects…</span>{Array.from({ length: projects.length || 6 }, (_, item) => <div className={h.skeletonCard} key={item} aria-hidden="true"><div className={h.skeletonHead}><Skeleton className={h.skeletonIcon} /><div className={h.skeletonIdentity}><Skeleton className={h.skeletonName} /><Skeleton className={h.skeletonDomain} /></div></div><div className={h.skeletonTraffic}><Skeleton className={h.skeletonLabel} /><Skeleton className={h.skeletonChart} /></div><Skeleton className={h.skeletonTotal} /><div className={h.skeletonFoot}><Skeleton className={h.skeletonStatus} /><Skeleton className={h.skeletonRetention} /></div></div>)}</div></section></div> : error && !user ? <div className={h.error} role="alert"><p>{error}</p><CountButton type="button" onClick={onRetry}>Retry</CountButton></div> : sidebarProjectId && !sidebarProject && !addOpen && !setup ? <div className={h.error} role="alert"><p>Project not found or you do not have access.</p><button type="button" onClick={showProjects}>Back to projects</button></div> : showDomains ? <DomainsView projects={projects} selected={sidebarProject ?? null} onOpen={item => openProject(item, 'domains')} onAll={showDomainsList} onAdd={openCreate} onVerified={onDomainVerified} /> : showDashboard && sidebarProject ? <div className={h.embedded}>{routeSection==='apis'||routeSection==='logs'?<DeveloperApis key={sidebarProject.id} project={sidebarProject} state={collectorState} apiOrigin={developerApiOrigin} logs={routeSection==='logs'} start={developerRange!.start} end={developerRange!.end}/>:<DashboardView key={`${sidebarProject.id}:${routeSection}`} clerkEnabled projectId={sidebarProject.id} mode="embedded" initialTab={routeSection==='installation'?'installation':undefined}/>}</div> : <div className={`${h.columns} ${projects.length ? h.withProjects : ''}`}>
             {(!projects.length || addOpen || setup) && <div className={h.setup}>
               <Empty className={h.welcome}><EmptyHeader><EmptyMedia variant="icon"><Globe aria-hidden="true" /></EmptyMedia><EmptyTitle><h1>{projects.length ? "Add another website" : "No projects yet"}</h1></EmptyTitle><EmptyDescription>{projects.length ? "Create another project to measure a new website." : "Create your first project below, then install the tracker to see your visitors."}</EmptyDescription></EmptyHeader></Empty>
               {!setup && error && <div className={h.error} role="alert">{error}</div>}

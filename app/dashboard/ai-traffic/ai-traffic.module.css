@@ -24,3 +24,5 @@
 .crawlerIdentity { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; }
 
 .toolbar>div:first-child{min-width:0;max-width:100%}.toolbar .segmented{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;scrollbar-width:thin}.toolbar .segmented button{flex:0 0 auto}
+
+.collectorFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:24px}.collectorFooter .health{flex:1}.collectorFooter .health>span:last-child{display:none}.collectorFooter>a{font-size:12px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}@media(max-width:600px){.collectorFooter{align-items:flex-start;flex-direction:column;gap:0;padding:0 16px 14px}.collectorFooter .health{padding:14px 0 8px}.collectorFooter>a{white-space:normal}}

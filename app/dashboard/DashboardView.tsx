@@ -874,7 +874,7 @@ function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, o
 
 /* ---------- Main component ---------- */
 
-type DashboardContentProps = { projectId?: string; mode?: 'standard' | 'design-lab' | 'home' | 'embedded' };
+type DashboardContentProps = { developerContext?: {projectId:string;section:string}; initialTab?: 'installation'; developerApiOrigin?: string; projectId?: string; mode?: 'standard' | 'design-lab' | 'home' | 'embedded' };
 type DashboardViewProps = DashboardContentProps & { clerkEnabled: boolean };
 
 export default function DashboardView({ clerkEnabled, ...props }: DashboardViewProps) {
@@ -893,7 +893,7 @@ export default function DashboardView({ clerkEnabled, ...props }: DashboardViewP
   return <AuthenticatedDashboardView {...props} />;
 }
 
-function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardContentProps) {
+function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin, developerContext, mode = 'standard' }: DashboardContentProps) {
   const isDesignLab = mode === 'design-lab';
   const isHome = mode === 'home';
   const isEmbedded = mode === 'embedded';
@@ -1241,7 +1241,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
   useEffect(() => {
     setOnboarding(new URLSearchParams(window.location.search).get('onboarding') === '1');
     const read = () => {
-      const candidate = window.location.hash.slice(1);
+      const candidate = initialTab || window.location.hash.slice(1);
       const mapped = LEGACY_HASHES[candidate] ?? candidate;
       if (isAnalyticsSection(mapped)) {
         setTab('analytics');
@@ -1482,6 +1482,8 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
   }
 
   function selectTab(next: Tab) {
+    if (project && next === 'installation') { router.push(`/dashboard/projects/${encodeURIComponent(project.id)}/developers/installation`); return; }
+    if (initialTab && project) { router.push(`/dashboard/home?projectId=${encodeURIComponent(project.id)}#${next}`); return; }
     setTab(next);
     if (next === 'analytics') setActiveSection('overview');
     window.history.replaceState(null, '', `#${next}`);
@@ -1537,7 +1539,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
     /> : null;
 
   if (isHome) {
-    return <HomeDashboard setup={setup} onExitSetup={() => { if (onboarding) { setOnboarding(false); setSelected(""); window.history.replaceState(null, "", "/dashboard/home"); } }} user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onDomainVerified={markDomainVerified} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
+    return <HomeDashboard developerContext={developerContext} developerApiOrigin={developerApiOrigin} setup={setup} onExitSetup={() => { if (onboarding) { setOnboarding(false); setSelected(""); window.history.replaceState(null, "", "/dashboard/home"); } }} user={user} projects={projects} busy={busy} error={error} saving={saving} name={name} domain={domain} deleting={Boolean(deletingProjectId)} deleteTarget={deleteTarget} dark={resolvedTheme === 'dark'} setName={setName} setDomain={setDomain} onDomainVerified={markDomainVerified} onFavourite={async (id, favorite) => { const result = await api<{ is_favorite: boolean }>(`/api/projects/${encodeURIComponent(id)}/favourite`, { method: "PATCH", body: JSON.stringify({ is_favorite: favorite }) }); setProjects((items) => items.map((item) => item.id === id ? { ...item, is_favorite: result.is_favorite } : item)); }} onCreate={createProject} onRetry={() => void load()} onSignOut={() => void logout()} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onDelete={setDeleteTarget} onConfirmDelete={() => void confirmDeleteProject()} />;
   }
   if (setup) return setup;
 
@@ -2221,7 +2223,7 @@ function AuthenticatedDashboardView({ projectId, mode = 'standard' }: DashboardC
                           </div>
                           <div className={s.detailRow}>
                             <dt>Project ID</dt>
-                            <dd>{project.id}</dd>
+                            <dd><a href={`/dashboard/projects/${encodeURIComponent(project.id)}/developers/apis?tab=keys#project-id`}>View in Developers → APIs</a></dd>
                           </div>
                           <div className={s.detailRow}>
                             <dt>Retention</dt>

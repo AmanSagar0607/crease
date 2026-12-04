@@ -363,3 +363,5 @@
 .statusAction { cursor: pointer; white-space: normal; text-align: left; flex-wrap: wrap; }
 .statusAction:hover { border-color: var(--lineStrong); }
 .statusAction:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.developerAlert{width:6px;height:6px;border-radius:50%;background:var(--danger,var(--focus));margin-left:auto;flex:none}
