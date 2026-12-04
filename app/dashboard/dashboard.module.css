@@ -4976,3 +4976,13 @@
   outline-offset: -2px;
   box-shadow: none;
 }
+
+:global(html[data-theme='light']) .dashboard .deviceTab[data-state='inactive'] {
+  background: transparent;
+  color: var(--muted-foreground);
+  box-shadow: none;
+}
+:global(html[data-theme='light']) .dashboard .deviceTab[data-state='inactive']:hover {
+  background: color-mix(in srgb, var(--paper) 35%, transparent);
+  color: var(--ink);
+}
