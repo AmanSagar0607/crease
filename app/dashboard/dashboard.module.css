@@ -4938,3 +4938,24 @@
   color: var(--muted-foreground);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 40%, transparent);
 }
+
+:global(html[data-theme='dark']) .dashboard .deviceTabsList {
+  gap: 6px;
+  padding: 5px;
+  border-radius: 10px;
+}
+:global(html[data-theme='dark']) .dashboard .deviceTab {
+  padding-inline: 12px;
+  border-radius: 6px;
+  transition: background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out;
+}
+:global(html[data-theme='dark']) .dashboard .deviceTab[data-state='inactive'] {
+  box-shadow: none;
+}
+:global(html[data-theme='dark']) .dashboard .deviceTab:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-theme='dark']) .dashboard .deviceTab { transition: none; }
+}
