@@ -5013,3 +5013,13 @@
 @media (max-width: 767px) {
   .embeddedDashboard.dashboard .main { padding: 16px 14px 32px; }
 }
+
+/* Match the centered Home Projects grid's 736px content width. */
+.embeddedDashboard.dashboard .main {
+  width: min(736px, calc(100% - 64px));
+  max-width: 736px;
+  padding-inline: 0;
+}
+@media (max-width: 560px) {
+  .embeddedDashboard.dashboard .main { width: calc(100% - 32px); }
+}
