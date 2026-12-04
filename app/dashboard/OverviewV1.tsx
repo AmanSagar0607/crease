@@ -412,7 +412,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             </div>
 
             <div className={s.twoCol}>
-              <section className={s.panel} id="acquisition" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+              <section className={`${s.panel} ${s.fullWidthPanel}`} id="acquisition" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>ACQUISITION</span>
