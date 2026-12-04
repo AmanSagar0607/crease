@@ -1,0 +1,81 @@
+AI traffic source-color investigation — 4 December 2026
+
+Diagnosis table, produced before edits (line numbers refer to original source).
+| Hypothesis | Verdict | Evidence |
+| H1 competing resolvers | Partly confirmed | data.ts:21 hashes raw IDs into 8 palette variables; ai-traffic.module.css:1-2 defines arbitrary colors. No vendor-theme resolver exists. Expanded backgrounds separately use --ai-soft at CSS:8. |
+| H2 vendor key changes | Rejected in original checkout | data.ts:4,57 offers sources/pages only. No vendor grouping existed. All hash colors use raw source IDs. |
+| H3 --vt subtree fallbacks | Rejected | No --vt-* references in this card. --ai-series-* lives on both root and portaled overlay (CSS:1). |
+| H4 stale theme memo | Rejected for original behavior | useAiTrafficView.ts:10 depends on explorer/view/start/end. Original color strings are CSS palette references, with no registry or color preferences. |
+| H5 stale persisted color preferences | Rejected | No source-color localStorage or settings exist here. URL view state is read/written by useAiTrafficView.ts:8-9. Only app/theme-provider.tsx:9 uses Zappa-theme for light/dark/system, unversioned enum. No cached palette storage key exists. |
+| H6 registry coverage | Confirmed | provider-registry.json contains icon metadata/aliases, not colors. data.ts:21 ignores that identity data entirely. |
+| H7 hardcoded pin accent | Rejected | CSS:8 uses --series-color for selected border; RankedList.tsx:19 uses row.color for sparkline; AiTrafficChart.tsx:40 uses row.color for line. Expanded background independently uses --ai-soft. |
+
+Root causes: arbitrary hash-to-brand palette assignment, and an expanded background unrelated to the series accent. Share bars additionally apply 12% opacity. Logos are independent artwork, not series-color evidence. Original DOM computed colors were not captured; the supplied screenshot and source inspection are the before evidence. No claim of measured pre-edit DOM values is made.
+
+The six screenshot labels do not disclose all raw bot IDs or the two hidden rows. Their canonical bot keys and vendor identities are listed below. GPTBot and Perplexity are fixture substitutes, not claims about the hidden production rows.
+
+Verification table: each accent is the computed browser value, normalized from RGB to hex.
+Line, share-bar base, sparkline, selected border, hover dot, tooltip chip and filter checkbox use this accent. Share bars retain 0.12 opacity; dimmed lines change opacity only. Selected row tint mixes accent 10% with card paper, and the source summary chip mixes accent 12% with paper. Unselected row backgrounds and borders are transparent. Only the leading source gets a summary chip. Area gradients do not exist in this LineChart; their tokens exist in the resolver but there is no rendered gradient to measure.
+
+| Source | Bot key | Vendor key | Light accent | Dark accent |
+| ChatGPT | chatgpt-user | openai | #087f6b | #6cdbc0 |
+| Headless browser | headless browser | automation | #626262 | #b8b8b8 |
+| Meta-WebIndexer | meta-webindexer | meta | #0866df | #79afff |
+| Claude | claude-user | anthropic | #a4472c | #e99b80 |
+| Bingbot | bingbot | microsoft | #0078d4 | #70c9ef |
+| AprycoBot | aprycobot | none / neutral hash | #696969 | #bebebe |
+| GPTBot (fixture substitute) | gptbot | openai | #087f6b | #6cdbc0 |
+| Perplexity (fixture substitute) | perplexity-user | perplexity | #287b80 | #85ced2 |
+
+Element-by-element browser evidence:
+| Element | Computed result |
+| Chart line | Accent in source table. All 8 bot rows, 7 vendor rows. |
+| Area stops | Absent: existing chart is a LineChart. |
+| Hover dot fill + stroke | Matches accent; rendered circles measured for all 7 vendor series in dark mode. |
+| Tooltip chip | Matches accent; keyboard tooltip measured for every vendor series in dark mode. |
+| List share bar | Matches accent, opacity 0.12; asserted for every row in all 8 light/dark/group/pin combinations. |
+| Expanded row tint | Claude light: color(srgb 0.964314 0.927843 0.917255); dark: color(srgb 0.161961 0.131373 0.120784). Matches the resolver's 10% mix. |
+| Left selection border | Claude light rgb(164,71,44), dark rgb(233,155,128); transparent when unselected. Asserted across bot/vendor/light/dark. |
+| Sparkline stroke | Matches accent; asserted for every row in all 8 combinations. |
+| Source summary chip | OpenAI light color(srgb 0.883765 0.939765 0.930353); dark color(srgb 0.119843 0.172078 0.159373). Matches 12% accent mix. Other sources have no summary chip while OpenAI is leading. |
+| Filter menu checkbox | Matches accent; measured for all 7 vendor rows in dark mode, including the portaled menu. Provider logos keep their own artwork. |
+
+Live preference checks: Claude token override produced rgb(136,68,34) on bar and sparkline, then clearing it restored registry color. Preset produced rgb(153,85,51) and cleared back to registry color. These operations change controlled colorPreferences only; the sample report object remains unchanged and no refetch is called.
+
+Implementation:
+- series-theme.ts: canonical identity, bot and vendor registry fallback, override/project/preset/registry/neutral precedence, derived visual tokens, automation classification, neutral warnings, preference schema 2 and sanitization.
+- data.ts: canonical grouping/filter IDs, readable vendor labels, known recorded organization fallback, shared styles for rankings/chart/options; legacy URL filter IDs are accepted and normalized.
+- useAiTrafficView.ts: synchronous preference sanitization; style memo depends on view, preferences and registry/preferences versions. CSS light-dark resolves theme at paint time without a recoloring effect.
+- AiTrafficCard.tsx: source-colored summary chip; controlled colorPreferences; dev-only dynamically imported diagnostics.
+- AiTrafficChart.tsx: matching active dots, tagged tooltip chips and stable SVG measurement selectors.
+- RankedList.tsx and ai-traffic.module.css: selected tint/border/sparkline share resolved style; old palette removed.
+- AiTrafficToolbar.tsx: vendor grouping and series-colored filter checkboxes.
+- ColorDiagnostics.tsx: ?debugColors=1 prints expected style, identity, lookup hits, resolution level, computed DOM/SVG measurements, opacity and absent elements; mismatches appear red.
+- data.test.cjs: model, migration, precedence, registry contrast, canonical URL/grouping, organization fallback and static color-literal guards.
+- package.json: build runs the test file before Next compilation.
+- app/design-preview/ai-traffic/preview.tsx: eight-source fixture, theme and live override/preset controls; production preview returns notFound.
+
+Validation:
+- 14 node tests pass; TypeScript passes.
+- Optimized production build passes (final result checked separately in task).
+- Build scans show no debugColors, diagnostic heading or fallback warning text in production client JavaScript.
+- git diff --check passes.
+- Default registry accents meet 4.5:1 against white/light and #151515/dark paper. This does not claim arbitrary user overrides meet contrast.
+- Browser assertions pass across light/dark x bot/vendor x pinned/unpinned at 1280px. Eight screenshots were captured and inspected inline during the task. These are visual inspection captures, not a committed pixel-diff baseline suite.
+
+Limitations / explicit nonclaims:
+- The original screenshot's hidden two sources cannot be identified from the attachment. No production account or live report was accessed.
+- No pre-existing persisted source-color settings existed to migrate. Schema 2 sanitizes controlled settings synchronously and discards legacy palettes; no new browser storage key is introduced.
+- Automated committed pixel-baseline comparison and a CI browser runner are not configured. Node tests enforce model/static behavior; real DOM checks were performed through the connected browser in this task.
+- Area gradients are absent by design of the existing chart. Summary chips and selected borders are measured only when rendered.
+- AA tests cover default accents on paper, not a full independent accessibility audit.
+
+Brand evidence (official sources; adapted chart colors do not recolor logos):
+Anthropic's own published skill lists orange #d97757. Terracotta here is darkened/lightened for contrast:
+https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md
+Microsoft's own Fluent palette defines blue #0078d4, used in the light chart:
+https://github.com/microsoft/fluentui/blob/master/packages/theme/src/colors/DefaultPalette.ts
+Meta describes its symbol's blue gradient; chart swatches preserve that family rather than claiming an exact universal logo hex:
+https://www.meta.com/design-at-meta/blog/designing-our-new-company-brand-meta/
+OpenAI's public guidelines do not mandate mint; mint is the user's requested chart convention:
+https://openai.com/brand/

@@ -1,0 +1,112 @@
+{
+  "viewport": 1280,
+  "sources": [
+    {
+      "source": "ChatGPT",
+      "botId": "chatgpt-user",
+      "vendorId": "openai",
+      "light": "#087f6b",
+      "dark": "#6cdbc0"
+    },
+    {
+      "source": "Headless browser",
+      "botId": "headless browser",
+      "vendorId": "automation",
+      "light": "#626262",
+      "dark": "#b8b8b8"
+    },
+    {
+      "source": "Meta-WebIndexer",
+      "botId": "meta-webindexer",
+      "vendorId": "meta",
+      "light": "#0866df",
+      "dark": "#79afff"
+    },
+    {
+      "source": "Claude",
+      "botId": "claude-user",
+      "vendorId": "anthropic",
+      "light": "#a4472c",
+      "dark": "#e99b80"
+    },
+    {
+      "source": "Bingbot",
+      "botId": "bingbot",
+      "vendorId": "microsoft",
+      "light": "#0078d4",
+      "dark": "#70c9ef"
+    },
+    {
+      "source": "AprycoBot",
+      "botId": "aprycobot",
+      "vendorId": null,
+      "light": "#696969",
+      "dark": "#bebebe"
+    },
+    {
+      "source": "GPTBot (fixture substitute)",
+      "botId": "gptbot",
+      "vendorId": "openai",
+      "light": "#087f6b",
+      "dark": "#6cdbc0"
+    },
+    {
+      "source": "Perplexity (fixture substitute)",
+      "botId": "perplexity-user",
+      "vendorId": "perplexity",
+      "light": "#287b80",
+      "dark": "#85ced2"
+    }
+  ],
+  "states": [
+    {
+      "mode": "light",
+      "groupBy": "bot",
+      "pinned": false,
+      "barSparklineAndSelectedBorderAssertions": "passed"
+    },
+    {
+      "mode": "light",
+      "groupBy": "bot",
+      "pinned": true,
+      "barSparklineAndSelectedBorderAssertions": "passed"
+    },
+    {
+      "mode": "light",
+      "groupBy": "vendor",
+      "pinned": false,
+      "barSparklineAndSelectedBorderAssertions": "passed"
+    },
+    {
+      "mode": "light",
+      "groupBy": "vendor",
+      "pinned": true,
+      "barSparklineAndSelectedBorderAssertions": "passed"
+    },
+    {
+      "mode": "dark",
+      "groupBy": "bot",
+      "pinned": false,
+      "barSparklineAndSelectedBorderAssertions": "passed"
+    },
+    {
+      "mode": "dark",
+      "groupBy": "bot",
+      "pinned": true,
+      "barSparklineAndSelectedBorderAssertions": "passed"
+    },
+    {
+      "mode": "dark",
+      "groupBy": "vendor",
+      "pinned": false,
+      "barSparklineAndSelectedBorderAssertions": "passed"
+    },
+    {
+      "mode": "dark",
+      "groupBy": "vendor",
+      "pinned": true,
+      "barSparklineAndSelectedBorderAssertions": "passed"
+    }
+  ],
+  "note": "Browser assertions recorded during task. Screenshot captures were displayed inline, not committed as image baselines."
+}
