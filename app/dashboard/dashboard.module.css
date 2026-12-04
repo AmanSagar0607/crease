@@ -4959,3 +4959,20 @@
 @media (prefers-reduced-motion: reduce) {
   :global(html[data-theme='dark']) .dashboard .deviceTab { transition: none; }
 }
+
+.dashboard .deviceTab:focus:not(:focus-visible) {
+  outline: none;
+}
+:global(html[data-theme='dark']) .dashboard .deviceTab[data-state='active'] {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.dashboard .deviceTab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--muted-foreground) 40%, transparent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+:global(html[data-theme='dark']) .dashboard .deviceTab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--muted-foreground) 40%, transparent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
