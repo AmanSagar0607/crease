@@ -25,7 +25,7 @@ const models = [
 ];
 const fields: FilterField[] = [
   {id:'period',label:'Period',type:'select',options:periods,operators:[{value:'is',label:'is'}]},
-  {id:'model',label:'Attribution',type:'select',options:models,operators:[{value:'is',label:'is'}]},
+  {id:'model',label:'Model',type:'select',options:models,operators:[{value:'is',label:'is'}]},
   {id:'conversion',label:'Conversion event',type:'text',operators:[{value:'is',label:'is'}]},
 ];
 const scalar = (value: unknown) => Array.isArray(value) ? String(value[0] ?? '') : String(value ?? '');
@@ -49,11 +49,11 @@ export default function ReportToolbar(props: Props) {
   };
   return <section className={s.toolbar} aria-label="Report controls">
     <div className={s.toolbarRow}>
-      <Filters fields={fields} query={query} onQueryChange={change} showClear />
+      <Filters fields={fields} query={query} onQueryChange={change} />
       {onRefresh && <button className={s.refreshIconButton} type="button" onClick={onRefresh} disabled={refreshing} aria-label="Refresh analytics"><RefreshCw aria-hidden="true" className={refreshing?s.spinning:undefined}/></button>}
       {onLiveActivity && <button className={s.liveActivityButton} type="button" onClick={onLiveActivity}><Activity aria-hidden="true"/>Live events</button>}
-      {updatedLabel && <span className={s.updatedStatus}>{updatedLabel}</span>}
-      <span className={s.rangeStatus} aria-live="polite">{range.start} – {range.end} UTC</span>
+
+
     </div>
     {preset==='custom' && <div className={s.customRange}>
       <label><span>From</span><input type="date" value={draft.start} max={draft.end} onChange={event=>onDraftChange({...draft,start:event.target.value})}/></label>
@@ -61,6 +61,6 @@ export default function ReportToolbar(props: Props) {
       <button type="button" disabled={invalidCustomRange(draft)} onClick={onApplyRange}>Apply dates</button>
       {invalidCustomRange(draft) && <span className={s.rangeError}>Choose up to 90 UTC calendar days ending no later than today.</span>}
     </div>}
-    <p className={s.timezone}>Timezone: UTC calendar days</p>
+    <div className={s.filterStatus}><span>UTC calendar days</span>{updatedLabel && <span>{updatedLabel}</span>}<span aria-live="polite">{range.start} – {range.end}</span></div>
   </section>;
 }

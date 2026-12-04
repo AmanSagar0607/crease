@@ -926,3 +926,15 @@
   box-shadow: none;
 }
 .toolbarRow { flex-wrap: wrap; gap: 8px; }
+
+.toolbar .toolbarRow { flex-wrap: nowrap; align-items: center; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+.toolbarRow > [data-slot='filters'],
+.toolbarRow > [data-slot='filters'] > [role='toolbar'] { flex-wrap: nowrap; flex-shrink: 0; }
+.toolbar [data-slot='filter-chip'] { border-radius: 8px; overflow: hidden; }
+.toolbar [data-slot='filter-chip'] > :first-child { border-start-start-radius: 8px !important; border-end-start-radius: 8px !important; }
+.toolbar [data-slot='filter-chip'] > :last-child { border-start-end-radius: 8px !important; border-end-end-radius: 8px !important; }
+.toolbar [data-slot='filters'] > button { border-radius: 6px; }
+.toolbar .refreshIconButton, .toolbar .liveActivityButton { flex-shrink: 0; height: 32px; min-height: 32px; border-radius: 6px; }
+.toolbar .refreshIconButton { width: 32px; }
+.filterStatus { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 11px; margin-top: 8px; }
+.filterStatus > :last-child { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
