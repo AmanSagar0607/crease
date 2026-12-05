@@ -1933,6 +1933,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
 
                       {activeSection === 'pages' && (
                         <PagesSection
+                          onBack={() => selectAnalyticsSection('overview')}
                           range={reportRange}
                           report={overviewReport.report}
                           loading={overviewReport.loading}

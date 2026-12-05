@@ -602,6 +602,22 @@
 
 /* ---------- Pages ---------- */
 
+.pagesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.pagesGrid > .panel { min-width: 0; border-top: 0; padding: 0; }
+
+@media (max-width: 900px) {
+  .pagesGrid { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+}
+
 .grid2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
