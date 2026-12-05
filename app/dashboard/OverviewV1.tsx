@@ -3,7 +3,7 @@ import { DashboardSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Info, Users, Activity, Files, Target, ChevronDown } from 'lucide-react';
+import { Info, Users, Activity, Files, Target } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
@@ -16,6 +16,7 @@ import { DAY, HOUR, clampWindow, fitWindow, zoomWindow, type WindowRange } from 
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import aiStyles from './ai-traffic/ai-traffic.module.css';
+import SectionTab from './SectionTab';
 import TrafficChart from './TrafficChart';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
 import { attributionValue, sourceDescription, sourceLabel } from './attribution';
@@ -314,13 +315,8 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             {audience && <div className={s.audience}>{audience}</div>}
             <section ref={chartRef} className={`${s.chart} ${s.trafficCard}`} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <header className={s.trafficHeader}>
-                <h3>
-                  <button type="button" className={s.trafficPill} aria-expanded={trafficDescriptionOpen}
-                    aria-controls="traffic-description" onClick={() => setTrafficDescriptionOpen(open => !open)}>
-                    <span>Traffic overview</span>
-                    <span className={s.trafficPillChevron} aria-hidden="true"><ChevronDown size={16} /></span>
-                  </button>
-                </h3>
+                <SectionTab title="Traffic overview" expanded={trafficDescriptionOpen} controls="traffic-description"
+                  onToggle={() => setTrafficDescriptionOpen(open => !open)} />
                 <div id="traffic-description" className={s.trafficDescription} hidden={!trafficDescriptionOpen}>
                   <p>Human visits and automated requests over the selected period.</p>
                 </div>

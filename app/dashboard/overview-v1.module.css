@@ -901,32 +901,30 @@
 }
 
 
-.overview .chart.trafficCard { border: 0; outline: none; border-radius: 24px; padding: 20px; background: var(--card); box-shadow: 0 4px 16px rgb(0 0 0 / 6%); }
+
+.overview .chart.trafficCard { --tab-radius: 20px; --tab-height: 56px; --tab-bg: var(--foreground); --tab-text: var(--card); --tab-action-bg: var(--foreground); --tab-action-text: var(--card); border: 0; border-radius: 24px; padding: 0 20px 20px; background: var(--card); box-shadow: none; overflow: visible; }
+:global(html[data-theme='dark']) .overview .chart.trafficCard { --tab-bg: var(--background); --tab-text: var(--foreground); --tab-action-bg: var(--foreground); --tab-action-text: var(--background); }
 .overview .trafficHeader { margin: 0 0 20px; }
-.overview .trafficHeader h3 { display: flex; justify-content: center; margin: 0; }
-.trafficPill {
-  display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  width: fit-content; max-width: 100%; height: 44px; padding: 0 6px 0 16px;
-  border: 0; outline: none; border-radius: 9999px;
-  background: var(--card); color: var(--foreground);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 6%);
-  font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.01em;
-  cursor: pointer; touch-action: manipulation;
-  transition: background-color 200ms ease-out, transform 200ms ease-out;
-}
-.trafficPill:hover { background: color-mix(in srgb, var(--card), var(--foreground) 4%); }
-.trafficPill:active { transform: scale(.99); }
-.trafficPill:focus:not(:focus-visible) { outline: none; box-shadow: 0 4px 16px rgb(0 0 0 / 6%); }
-.trafficPill:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.trafficPill:disabled { opacity: .5; cursor: not-allowed; }
-.trafficPillChevron { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 9999px; background: var(--foreground); color: var(--card); }
-.trafficPillChevron svg { transition: transform 200ms ease-out; }
-.trafficPill[aria-expanded='true'] .trafficPillChevron svg { transform: rotate(180deg); }
-.trafficDescription { width: fit-content; max-width: min(100%, 440px); margin: 8px auto 0; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--background); color: var(--muted-foreground); animation: traffic-description-in 200ms ease-out; }
+.sectionTabWrapper { width: fit-content; max-width: calc(100% - var(--tab-radius) * 2); margin: 0 0 0 var(--tab-radius); transform-origin: top center; }
+.sectionTabWrapper[data-align='center'] { margin-inline: auto; }
+.sectionTabWrapper[data-width='full'] { width: 100%; max-width: 100%; margin: 0; }
+.sectionTabWrapper:active { transform: scale(.99); }
+.sectionTab { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-width: min(320px, 100%); height: var(--tab-height); padding: 0 10px 0 22px; border: 0; outline: none; border-radius: 0 0 var(--tab-radius) var(--tab-radius); background: var(--tab-bg); color: var(--tab-text); font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; touch-action: manipulation; box-shadow: none; }
+.sectionTab::before, .sectionTab::after { content: ''; position: absolute; top: 0; width: var(--tab-radius); height: var(--tab-radius); pointer-events: none; }
+.sectionTab::before { left: calc(var(--tab-radius) * -1); background: radial-gradient(circle at 0 100%, transparent calc(var(--tab-radius) - .5px), var(--tab-bg) var(--tab-radius)); }
+.sectionTab::after { right: calc(var(--tab-radius) * -1); background: radial-gradient(circle at 100% 100%, transparent calc(var(--tab-radius) - .5px), var(--tab-bg) var(--tab-radius)); }
+.sectionTabWrapper[data-width='full'] .sectionTab::before, .sectionTabWrapper[data-width='full'] .sectionTab::after { display: none; }
+.sectionTab:hover { --tab-bg: color-mix(in srgb, var(--foreground) 96%, var(--card)); }
+:global(html[data-theme='dark']) .sectionTab:hover { --tab-bg: color-mix(in srgb, var(--background) 96%, var(--foreground)); }
+.sectionTab:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); outline: none; }
+.sectionTab:disabled { opacity: .5; cursor: not-allowed; }
+.sectionTabAction { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 9999px; background: var(--tab-action-bg); color: var(--tab-action-text); }
+.sectionTabAction svg { transition: transform 200ms ease-out; }
+.sectionTab[aria-expanded='true'] svg { transform: rotate(180deg); }
+.sectionTabSkeleton { opacity: .4; }
+.trafficDescription { margin-top: 8px; padding: 20px; border: 0; border-radius: 20px; background: var(--background); color: var(--muted-foreground); animation: traffic-description-in 200ms ease-out; }
 .trafficDescription p { margin: 0; font-size: 13px; line-height: 1.6; }
 @keyframes traffic-description-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-:global(html[data-theme='dark']) .trafficPill,
-:global(html[data-theme='dark']) .overview .chart.trafficCard { box-shadow: 0 8px 24px rgb(0 0 0 / 45%); }
-@media (max-width: 560px) { .overview .chart.trafficCard { padding: 16px; } }
-@media (prefers-reduced-motion: reduce) { .trafficPill, .trafficPillChevron svg { transition: none; } .trafficDescription { animation: none; } }
-@media (forced-colors: active) { .trafficPill, .overview .chart.trafficCard, .trafficDescription { border: 1px solid transparent; } }
+@media (max-width: 560px) { .overview .chart.trafficCard { --tab-radius: 16px; --tab-height: 48px; padding: 0 16px 16px; } .sectionTab { padding-left: 16px; gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .sectionTabWrapper:active { transform: none; } .sectionTabAction svg { transition: none; } .trafficDescription { animation: none; } }
+@media (forced-colors: active) { .sectionTab, .overview .chart.trafficCard, .trafficDescription { border: 1px solid transparent; } }
