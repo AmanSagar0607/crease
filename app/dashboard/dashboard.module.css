@@ -5119,3 +5119,9 @@
   .embeddedDashboard .countryDemographic > .cardTop > .cardCount { position: static; display: block; margin-top: 4px; text-align: right; }
   .embeddedDashboard .countryDemographic > .cardTop { margin-bottom: 8px; }
 }
+
+.embeddedDashboard .breakdownCard[id='devices'] > .cardTop { position: relative; display: block; margin-bottom: 12px; }
+.embeddedDashboard .breakdownCard[id='devices'] > .cardTop > .cardCount { position: absolute; top: 18px; right: 0; margin: 0; }
+@media (max-width: 600px) {
+  .embeddedDashboard .breakdownCard[id='devices'] > .cardTop > .cardCount { position: static; display: block; margin-top: 4px; text-align: right; }
+}
