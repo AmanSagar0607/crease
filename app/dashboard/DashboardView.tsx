@@ -442,10 +442,7 @@ function BreakdownCard({
   return (
     <section className={s.breakdownCard} id={id}>
       <div className={s.cardTop}>
-        <h3>
-          {icon}
-          {title}
-        </h3>
+        <SectionHeading icon={icon}>{title}</SectionHeading>
         <span className={s.cardCount}>{activeRows.length ? `${activeRows.length} SOURCES` : 'NO DATA'}</span>
       </div>
       {deviceFacets && <Tabs unstyled value={deviceFacet} onValueChange={setDeviceFacet} className={s.deviceTabs}>

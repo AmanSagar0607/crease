@@ -946,7 +946,7 @@
 .overview .panel > .sectionHead p { margin-top: 10px; }
 .overview .inactiveCard > h3 { margin-top: -18px; margin-bottom: 16px; }
 
-.deviceDetailsGrid { display: grid; grid-column: 1 / -1; width: 100%; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: stretch; gap: 20px; min-width: 0; }
+.deviceDetailsGrid { display: grid; grid-column: 1 / -1; width: 100%; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; gap: 20px; min-width: 0; }
 .deviceDetailsGrid > .audience { min-width: 0; margin: 0; }
 .overview .deviceDetailsGrid > .quickInsights { grid-column: auto; min-width: 0; margin: 0; }
 .deviceDetailsGrid > :only-child { grid-column: 1 / -1; }
