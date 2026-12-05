@@ -2,7 +2,7 @@
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 
 
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { formatChartTime } from './chart-time';
 import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
@@ -44,6 +44,23 @@ export default function TrafficChart({
   animationActive = false,
   reducedMotion = false,
 }: TrafficChartProps) {
+  const [tooltipIndex, setTooltipIndex] = useState<number | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tooltipHovered = useRef(false);
+  const keepTooltipOpen = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+  const closeTooltip = () => {
+    keepTooltipOpen();
+    closeTimer.current = setTimeout(() => {
+      if (!tooltipHovered.current) setTooltipIndex(null);
+    }, 180);
+  };
+  useEffect(() => {
+    setTooltipIndex(null);
+    tooltipHovered.current = false;
+    return () => { if (closeTimer.current) clearTimeout(closeTimer.current); };
+  }, [showHuman, data]);
   const gradientId = `traffic-visitors-${useId().replace(/:/g, '')}`;
   const hourly = data[0]?.date.includes('T');
   const bucketKey = (date: string) => new Date(date).toISOString().slice(0, hourly ? 13 : 10);
@@ -75,7 +92,7 @@ export default function TrafficChart({
   }
 
   return (
-    <div className={styles.chartBody}>
+    <div className={styles.chartBody} onKeyDown={event => { if (event.key === "Escape") { tooltipHovered.current = false; keepTooltipOpen(); setTooltipIndex(null); } }}>
       {ai === null && <p className={styles.sparseNote}>Crawler time-series data is unavailable for this report.</p>}
       {ai?.truncated && <p className={styles.sparseNote}>Crawler counts show the loaded subset. Narrow the report dates for more detail.</p>}
       <div className={styles.legend} aria-label="Chart legend">
@@ -94,6 +111,14 @@ export default function TrafficChart({
           aria-label={!showHuman ? "Crawler requests over time in UTC." : ai ? "Visitors and sessions on the left axis. Crawler requests on the right axis. Times in UTC." : "Visitors and sessions compared with the previous period. Times in UTC."}
         >
           <ComposedChart
+            onMouseMove={state => {
+              if (showHuman || !ai || tooltipHovered.current) return;
+              const index = Number(state.activeTooltipIndex);
+              if (state.activeTooltipIndex == null || !Number.isInteger(index)) return;
+              keepTooltipOpen();
+              setTooltipIndex(index);
+            }}
+            onMouseLeave={closeTooltip}
             accessibilityLayer
             data={chartData}
             margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
@@ -135,12 +160,13 @@ export default function TrafficChart({
             {ai && !showHuman && <Line yAxisId="crawler" dataKey="crawlerRequests" name="Total requests"
               type="monotone" stroke="var(--foreground)" strokeWidth={2.5} dot={singleDay} isAnimationActive={false} />}
             <ChartTooltip
+              active={ai && !showHuman && tooltipIndex !== null ? true : undefined}
               cursor={false}
               wrapperStyle={{ pointerEvents: "auto", zIndex: 20 }}
               reverseDirection={{ x: true }}
               content={ai && !showHuman ? ({ active, payload }) => {
-                const point = payload?.[0]?.payload;
-                return <div className={aiStyles.overlay}><AgentTooltip active={active} inlineExpand hourly={hourly}
+                const point = tooltipIndex !== null ? chartData[tooltipIndex] : payload?.[0]?.payload;
+                return <div className={aiStyles.overlay} onMouseEnter={() => { tooltipHovered.current = true; keepTooltipOpen(); }} onMouseLeave={() => { tooltipHovered.current = false; closeTooltip(); }}><AgentTooltip active={active || tooltipIndex !== null} inlineExpand hourly={hourly}
                   series={[...agents.values()]} payload={point ? [{ payload: { ...point, total: point.crawlerRequests, spike: false } as PlotPoint }] : []} /></div>;
               } : <ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />}
             />
