@@ -46,7 +46,7 @@ export default function OverviewStats({ report, pageviews = [] }: { report: Repo
       <Gauge parts={metric === 'visitors' ? [
         { id: 'new', value: report.metrics.new_visitors, color: 'var(--foreground)' },
         { id: 'returning', value: report.metrics.returning_visitors, color: 'var(--muted-foreground)' },
-      ] : [{ id: metric, value, color: metric === 'sessions' ? 'var(--color-cyan-500)' : 'var(--color-blue-500)' }]}
+      ] : [{ id: metric, value, color: 'var(--foreground)' }]}
         goal={Math.max(1, metric === 'visitors' ? report.metrics.new_visitors + report.metrics.returning_visitors : value)} active={metric === 'visitors' ? focusedVisitor : null} decorativeTail>
         <strong className={s.value}>{display(value)}</strong><span>{label}</span>
       </Gauge>
