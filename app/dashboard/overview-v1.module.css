@@ -903,50 +903,22 @@
 .overview .trafficHeader {
   position: relative;
   width: fit-content;
-  max-width: calc(100% - 24px);
-  margin: -16px auto 20px;
-  padding: 12px 24px 14px;
+  max-width: calc(100% - 32px);
+  margin: -17px auto 20px;
+  padding: 8px 16px 10px;
   border: 1px solid var(--border);
-  border-top: 0;
-  border-radius: 0 0 18px 18px;
-  background: var(--background);
+  border-top: 1px solid var(--paper);
+  border-radius: 0 0 14px 14px;
+  background: var(--paper);
   text-align: center;
 }
-.overview .trafficHeader h3 { margin: 0; color: var(--foreground); font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
-.overview .trafficHeader p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+.overview .trafficHeader h3 { margin: 0; color: var(--foreground); font-size: 14px; font-weight: 600; letter-spacing: -.015em; }
+.overview .trafficHeader p { margin: 6px 0 0; max-width: 360px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; text-wrap: pretty; }
 @media (max-width: 560px) {
-  .overview .trafficHeader { max-width: calc(100% - 8px); padding: 10px 14px 12px; margin-bottom: 16px; border-radius: 0 0 14px 14px; }
-  .overview .trafficHeader p { font-size: 11px; }
-}
-
-.overview .trafficHeader {
-  isolation: isolate;
-  padding: 8px 18px 10px;
-  border-radius: 0 0 16px 16px;
-  border-inline-color: transparent;
-  background:
-    linear-gradient(var(--border), var(--border)) left 16px / 1px calc(100% - 32px) no-repeat,
-    linear-gradient(var(--border), var(--border)) right 16px / 1px calc(100% - 32px) no-repeat,
-    var(--background);
-}
-.overview .trafficHeader::before, .overview .trafficHeader::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 17px;
-  height: 17px;
-  pointer-events: none;
-}
-.overview .trafficHeader::before {
-  right: calc(100% - 1px);
-  background: radial-gradient(circle at bottom left, transparent 15px, var(--border) 15.5px 16px, var(--background) 16.5px);
-}
-.overview .trafficHeader::after {
-  left: calc(100% - 1px);
-  background: radial-gradient(circle at bottom right, transparent 15px, var(--border) 15.5px 16px, var(--background) 16.5px);
+  .overview .trafficHeader { max-width: calc(100% - 16px); padding-inline: 12px; margin-bottom: 16px; }
 }
 .trafficHeaderTitle { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.trafficDescriptionToggle { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.trafficDescriptionToggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; touch-action: manipulation; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted-foreground); cursor: pointer; }
 .trafficDescriptionToggle:hover { background: var(--secondary); color: var(--foreground); }
 .trafficDescriptionToggle:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 2px; }
 .trafficDescriptionToggle svg { transition: transform 150ms ease; }
