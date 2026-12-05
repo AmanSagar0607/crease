@@ -16,3 +16,10 @@
 .totals button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .totals span { display: block; font-size: 11px; }
 .totals strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.miniChart { display: block; width: 100%; height: 40px; margin-top: 12px; color: var(--color-blue-500); }
+.totals button:nth-child(2) .miniChart { color: var(--color-cyan-500); }
+.totals button:nth-child(3) .miniChart { color: var(--color-teal-600); }
+.noTrend { display: flex; height: 52px; align-items: center; font-size: 10px; }
+.metricMenu [data-slot='select-item'] { color: var(--foreground); }
+.metricMenu [data-slot='select-item']:focus, .metricMenu [data-slot='select-item'][data-highlighted] { background: var(--secondary); color: var(--foreground); }
+.metricMenu [data-slot='select-item'] * { color: inherit !important; }

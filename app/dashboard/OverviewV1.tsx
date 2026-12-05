@@ -28,6 +28,7 @@ import { TableEmpty, Table, TableBody, TableCell, TableHead, TableHeader, TableR
 
 type Props = {
   projectId?: string;
+  pageviews?: { date: string; pageviews: number }[];
   report: Report | null;
   loading: boolean;
   error: string;
@@ -141,7 +142,7 @@ function AnimatedMetric({ value, rate = false, active, delay = 0 }: {
   return <span ref={counterRef} aria-label={formatMetric(value, rate)}>{formatMetric(value == null ? null : current, rate)}</span>;
 }
 
-export default function OverviewV1({ projectId, report, loading, error, onRetry, model, conversionEvent, audience, devices, previewMotion = false, onNavigate }: Props) {
+export default function OverviewV1({ projectId, pageviews, report, loading, error, onRetry, model, conversionEvent, audience, devices, previewMotion = false, onNavigate }: Props) {
   const [sourceSearch, setSourceSearch] = useState('');
   const [trafficDescriptionOpen, setTrafficDescriptionOpen] = useState(false);
   const [overviewTab, setOverviewTab] = useState<'acquisition' | 'pages' | 'activity'>('acquisition');
@@ -245,7 +246,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
         report && (
           <>
             <div className={s.statsDevicesGrid}>
-              <OverviewStats report={report} />
+              <OverviewStats report={report} pageviews={pageviews} />
               {devices && <div className={s.audience}>{devices}</div>}
             </div>
             {conversionEvent && <div className={s.kpis} aria-label="Conversion rate" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>

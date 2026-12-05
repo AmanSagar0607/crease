@@ -1867,6 +1867,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                         <>
                           <OverviewV1
                             key={selected}
+                            pageviews={series}
                             projectId={selected}
                             report={overviewReport.report}
                             loading={overviewReport.loading}
