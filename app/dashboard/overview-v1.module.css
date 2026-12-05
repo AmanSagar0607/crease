@@ -937,3 +937,5 @@
 .overview .trafficCard .sectionTabWrapper:active { transform: none; }
 
 .overview .timelineWrapper { border: 0; border-radius: 0; padding: 0; background: transparent; overflow: visible; }
+
+.overview .trafficCard .sectionTab { padding-inline: 20px; }

@@ -16,7 +16,6 @@ import { DAY, HOUR, clampWindow, fitWindow, zoomWindow, type WindowRange } from 
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import aiStyles from './ai-traffic/ai-traffic.module.css';
-import { ChevronDown } from 'lucide-react';
 import TrafficChart from './TrafficChart';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
 import { attributionValue, sourceDescription, sourceLabel } from './attribution';
@@ -318,7 +317,6 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 <h3 className={s.sectionTabWrapper} data-align="center">
                   <span className={s.sectionTab}>
                     <span>Traffic overview</span>
-                    <span className={s.sectionTabAction} aria-hidden="true"><ChevronDown size={16} /></span>
                   </span>
                 </h3>
               </header>
