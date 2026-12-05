@@ -982,3 +982,9 @@
 .overview .sourceCampaignAction > button { width: 100%; min-height: 42px; height: auto; white-space: nowrap; line-height: 1.3; padding: 8px; gap: 6px; background: var(--foreground); color: var(--background); border-color: var(--foreground); font-weight: 600; }
 .overview .sourceCampaignAction > button:hover { background: color-mix(in srgb, var(--foreground) 88%, var(--background)); }
 @media (max-width: 600px) { .overview .sourceCampaignTools { grid-template-columns: minmax(0, 1fr); } }
+
+.overview .statsDevicesGrid { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.overview .statsDevicesGrid > .audience { min-width: 0; }
+.overview .statsDevicesGrid > .audience > section { height: 100%; }
+.overview .trafficDetailsFull { grid-column: 1 / -1; min-width: 0; }
+@media (max-width: 767px) { .overview .statsDevicesGrid { grid-template-columns: minmax(0, 1fr); } }

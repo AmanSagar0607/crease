@@ -45,7 +45,7 @@ function sector(a0: number, a1: number) {
   return `M${x0} ${y0}A${Ro} ${Ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 ${big} 0 ${x3} ${y3}Z`;
 }
 
-export type GaugePart = { id: Channel; value: number };
+export type GaugePart = { id: string; value: number; color?: string };
 
 /** Today's tally against a goal: one segment per channel, hatching for what's left. */
 export function Gauge({
@@ -57,7 +57,7 @@ export function Gauge({
 }: {
   parts: GaugePart[];
   goal: number;
-  active: Channel | null;
+  active: string | null;
   children: ReactNode;
   className?: string;
 }) {
@@ -126,8 +126,8 @@ export function Gauge({
             strokeLinejoin="round"
             className="transition-opacity duration-200"
             style={{
-              fill: SERIES[s.id],
-              stroke: SERIES[s.id],
+              fill: s.color ?? SERIES[s.id as Channel] ?? 'var(--foreground)',
+              stroke: s.color ?? SERIES[s.id as Channel] ?? 'var(--foreground)',
               opacity: active && active !== s.id ? 0.3 : 1,
             }}
           />

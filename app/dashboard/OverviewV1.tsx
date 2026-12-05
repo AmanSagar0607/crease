@@ -23,6 +23,7 @@ import SourceDetails, { MissingAttribution } from './SourceDetails';
 import { attributionValue, sourceLabel } from './attribution';
 import CampaignLinkBuilder from './CampaignLinkBuilder';
 import MetricTrend from './MetricTrend';
+import OverviewStats from './OverviewStats';
 import { TableEmpty, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type Props = {
@@ -243,8 +244,12 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
       ) : (
         report && (
           <>
-            <div className={`${s.kpis} ${conversionEvent ? s.kpisWithConversion : ''}`} aria-label="Primary metrics" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-              {PRIMARY_METRICS.filter((metric) => metric.key !== 'conversion_rate' || Boolean(conversionEvent)).map((metric, index) => (
+            <div className={s.statsDevicesGrid}>
+              <OverviewStats report={report} />
+              {devices && <div className={s.audience}>{devices}</div>}
+            </div>
+            {conversionEvent && <div className={s.kpis} aria-label="Conversion rate" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+              {PRIMARY_METRICS.filter((metric) => metric.key === 'conversion_rate').map((metric, index) => (
                 <div className={s.kpi} key={metric.key} data-metric={metric.key}>
                   <span>
                     <span className={s.metricIcon} aria-hidden="true">{metric.key === 'visitors' ? <Users size={15} /> : metric.key === 'sessions' ? <Activity size={15} /> : metric.key === 'pageviews' ? <Files size={15} /> : <Target size={15} />}</span>{metric.label}{' '}
@@ -282,7 +287,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   )}
                 </div>
               ))}
-            </div>
+            </div>}
 
             {conversionEvent && <div className={s.secondaryStats} aria-label="Audience metrics" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               {SECONDARY_METRICS.filter((metric) => metric.key === 'conversions').map((metric, index) => (
@@ -351,8 +356,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               </Tabs>
             </section>
             {audience && <div className={s.audience}>{audience}</div>}
-            {(devices || insightTabs.length > 0) && <div className={s.deviceDetailsGrid}>
-            {devices && <div className={s.audience}>{devices}</div>}
+            {insightTabs.length > 0 && <div className={s.trafficDetailsFull}>
 
               {(report.acquisition.length > 0 || report.landing_pages.length > 0 || report.recent_activity.length > 0) && <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
                 <div className={s.sectionHead}>
