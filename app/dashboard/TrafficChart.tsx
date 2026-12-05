@@ -97,6 +97,11 @@ export default function TrafficChart({
     }
     agent.counts.set(key, (agent.counts.get(key) ?? 0) + bucket.requests);
   }
+  const visibleBuckets = new Set(data.map(point => bucketKey(point.date)));
+  const rankedAgents = [...agents.values()].map(agent => ({
+    ...agent,
+    count: [...agent.counts].reduce((total, [date, count]) => total + (visibleBuckets.has(date) ? count : 0), 0),
+  })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const chartData = ai ? data.map(point => ({
     ...point,
     crawlerRequests: crawlerCounts.get(bucketKey(point.date)) ?? 0,
@@ -122,7 +127,7 @@ export default function TrafficChart({
           <div ref={legendRows} onFocusCapture={event => {
             if (event.target.getBoundingClientRect().bottom > event.currentTarget.getBoundingClientRect().bottom) setLegendExpanded(true);
           }} id={legendId} className={styles.agentLegendRows} data-expanded={legendExpanded || undefined}>
-            {[...agents.values()].map(agent => (
+            {rankedAgents.map(agent => (
               <button key={agent.id} type="button" className={styles.agentLegendButton}
                 aria-pressed={selectedAgent === agent.id}
                 onMouseEnter={() => setHoveredAgent(agent.id)} onMouseLeave={() => setHoveredAgent(null)}
