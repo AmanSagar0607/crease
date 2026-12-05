@@ -56,6 +56,7 @@ export default function TrafficChart({
     const rows = legendRows.current;
     if (!rows) return;
     const measure = () => {
+      rows.style.setProperty('--legend-height', `${rows.scrollHeight}px`);
       const first = rows.firstElementChild as HTMLElement | null;
       setLegendOverflow(Boolean(first && rows.scrollHeight > first.offsetHeight + 2));
     };
@@ -134,7 +135,6 @@ export default function TrafficChart({
                 onFocus={() => setHoveredAgent(agent.id)} onBlur={() => setHoveredAgent(null)}
                 onClick={() => setSelectedAgent(current => current === agent.id ? null : agent.id)}>
                 <AiProviderIcon name={agent.id} size={18} />
-                <i className={styles.crawlerSwatch} style={{ background: agent.color, opacity: 1 }} aria-hidden="true" />
                 {agent.name}
               </button>
             ))}

@@ -39,18 +39,14 @@
 }
 .crawlerSwatch { width: 10px; height: 10px; border-radius: 2px; background: var(--foreground); opacity: .5; }
 
-.agentLegend { width: 100%; min-width: 0; }
-.agentLegendRows { display: flex; flex-wrap: wrap; gap: 6px 10px; max-height: 88px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-behavior: smooth; transition: max-height 180ms ease; }
-.agentLegendRows[data-expanded] { max-height: 180px; }
-.agentLegendButton, .legendToggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 7px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted-foreground); font: inherit; cursor: pointer; }
-.agentLegendButton:is(:hover, [aria-pressed='true']) { background: var(--secondary); color: var(--foreground); }
-.agentLegendButton:focus-visible, .legendToggle:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: -2px; }
-.legendToggle { margin-top: 4px; text-decoration: underline; text-underline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .agentLegendRows { scroll-behavior: auto; transition: none; } }
 
-.agentLegend { display: flex; align-items: flex-start; gap: 8px; }
-.agentLegendRows { flex: 1; min-width: 0; max-height: 32px; overflow: hidden; column-gap: 8px; }
-.agentLegendRows[data-expanded] { max-height: 180px; overflow-y: auto; }
-.agentLegendButton { height: 32px; flex: none; white-space: nowrap; }
-.legendToggle { flex: none; margin: 0; min-height: 28px; padding: 3px 9px; border-color: var(--border); background: var(--secondary); font-size: 11px; text-decoration: none; }
-.legendToggle:hover { color: var(--foreground); }
+.agentLegend { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; }
+.agentLegendRows { display: flex; flex-wrap: wrap; flex: 1; min-width: 0; gap: 6px 8px; max-height: 32px; overflow: hidden; transition: max-height 220ms ease; }
+.agentLegendRows[data-expanded] { max-height: var(--legend-height, 32px); }
+.agentLegendButton, .legendToggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 4px 9px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted-foreground); font: inherit; cursor: pointer; white-space: nowrap; flex: none; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; }
+.agentLegendButton:is(:hover, [aria-pressed='true']) { background: var(--secondary); color: var(--foreground); border-color: var(--border); }
+.agentLegendButton:focus-visible, .legendToggle:focus-visible { outline: 2px solid var(--muted-foreground) !important; outline-offset: -2px; box-shadow: none !important; }
+.agentLegendButton:focus:not(:focus-visible), .legendToggle:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }
+.legendToggle { border-color: var(--border); background: var(--card); font-size: 11px; }
+.legendToggle:hover { background: var(--secondary); color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .agentLegendRows, .agentLegendButton, .legendToggle { transition: none; } }
