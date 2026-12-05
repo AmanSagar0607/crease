@@ -17,13 +17,15 @@
 .form input:focus-visible, .form button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
 .result { overflow-wrap: anywhere; margin-top: 12px; }
 .campaignTrigger { display: flex; justify-content: center; margin-top: 16px; }
-.campaignSheet[data-side='right'] { width: min(480px, 100vw); max-width: 100vw; gap: 0; }
-.campaignHeader { padding: 24px 48px 20px 24px; gap: 10px; }
+.campaignSheet[data-side='right'] { width: min(480px, 100vw); max-width: 100vw; gap: 0; border: 0; outline: none; }
+.campaignHeader { padding: 24px 24px 20px; gap: 16px; }
+.campaignTitleRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.campaignTitleRow > button { flex: none; }
 .campaignScroll { flex: 1; min-height: 0; }
 .campaignBody { padding: 0 24px 24px; }
-.campaignBody .form { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
-.campaignBody .form input { width: 100%; min-width: 0; background: var(--background); border-color: var(--border); }
-.campaignBody .form input:focus-visible { outline-color: var(--ring); }
+.campaignForm { min-width: 0; }
+.campaignActions { display: flex; justify-content: flex-end; }
+@media (forced-colors: active) { .campaignSheet[data-side='right'] { border: 1px solid CanvasText; } }
 @media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
 
 .status button, .result button { border: 1px solid var(--line, var(--border)); padding: 6px 10px; border-radius: 6px; background: var(--paper, var(--background)); color: inherit; cursor: pointer; font: inherit; }

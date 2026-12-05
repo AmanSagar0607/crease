@@ -1,11 +1,15 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetClose } from '@/components/ui/sheet';
+import { Field, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { X } from 'lucide-react';
 import s from './attribution.module.css';
 
 export default function CampaignLinkBuilder() {
+  const id = useId();
   const [result, setResult] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -29,26 +33,31 @@ export default function CampaignLinkBuilder() {
   }
   return <Sheet>
     <div className={s.campaignTrigger}><SheetTrigger asChild><Button type="button" variant="outline" size="sm">Create a campaign link</Button></SheetTrigger></div>
-    <SheetContent side="right" className={s.campaignSheet}>
+    <SheetContent side="right" showCloseButton={false} className={s.campaignSheet}>
     <SheetHeader className={s.campaignHeader}>
-      <SheetTitle>Create a campaign link</SheetTitle>
+      <div className={s.campaignTitleRow}>
+        <SheetTitle>Create a campaign link</SheetTitle>
+        <SheetClose asChild><Button type="button" variant="ghost" size="sm">Close <X size={16} aria-hidden="true" /></Button></SheetClose>
+      </div>
       <SheetDescription>Tag links you share in newsletters, social posts or messages so future visits can carry source information. Use a landing page on your tracked website.</SheetDescription>
     </SheetHeader>
     <ScrollArea className={s.campaignScroll}>
     <div className={s.campaignBody}>
-    <form className={s.form} onSubmit={generate} onChange={() => { setResult(''); setMessage(''); setError(''); }}>
-      <label>HTTPS landing page<input name="url" type="url" required placeholder="https://your-site.com/" /></label>
-      <label>Source<input name="source" required maxLength={128} placeholder="newsletter" /></label>
-      <label>Medium<input name="medium" required maxLength={128} placeholder="email" /></label>
-      <label>Campaign<input name="campaign" required maxLength={128} placeholder="launch" /></label>
-      <Button type="submit" variant="outline">Generate link</Button>
+    <form className={s.campaignForm} onSubmit={generate} onChange={() => { setResult(''); setMessage(''); setError(''); }}>
+      <FieldGroup>
+        <Field orientation="responsive"><FieldLabel htmlFor={id + '-url'}>HTTPS landing page</FieldLabel><Input id={id + '-url'} name="url" type="url" required placeholder="https://your-site.com/" /></Field>
+        <Field orientation="responsive"><FieldLabel htmlFor={id + '-source'}>Source</FieldLabel><Input id={id + '-source'} name="source" required maxLength={128} placeholder="newsletter" /></Field>
+        <Field orientation="responsive"><FieldLabel htmlFor={id + '-medium'}>Medium</FieldLabel><Input id={id + '-medium'} name="medium" required maxLength={128} placeholder="email" /></Field>
+        <Field orientation="responsive"><FieldLabel htmlFor={id + '-campaign'}>Campaign</FieldLabel><Input id={id + '-campaign'} name="campaign" required maxLength={128} placeholder="launch" /></Field>
+        <FieldSeparator />
+        <div className={s.campaignActions}><Button type="submit" variant="outline">Generate link</Button></div>
+      </FieldGroup>
     </form>
     {error && <p role="alert">{error}</p>}
     {result && <div className={s.result}><p><a href={result} target="_blank" rel="noopener noreferrer">{result}</a></p><Button type="button" variant="outline" onClick={() => void copy()}>Copy campaign link</Button><p>First touch attribution may keep an existing visitor’s earlier source. This link does not exclude test traffic.</p></div>}
     {message && <p role="status">{message}</p>}
     </div>
     </ScrollArea>
-    <SheetFooter><SheetClose asChild><Button type="button" variant="outline">Close</Button></SheetClose></SheetFooter>
     </SheetContent>
   </Sheet>;
 }
