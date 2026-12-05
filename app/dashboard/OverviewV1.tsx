@@ -4,7 +4,7 @@ import { DashboardSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Info, Users, Activity, Files, Target, Compass, Megaphone, CircleDollarSign } from 'lucide-react';
+import { Info, Users, Activity, Files, Target, Compass, Megaphone, CircleDollarSign, CircleArrowRight } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
@@ -397,7 +397,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
 
             {(report.landing_pages.length > 0 || report.recent_activity.length > 0) && <div className={s.twoCol}>
               {report.landing_pages.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-                <div className={s.sectionHead}>
+                <div className={`${s.sectionHead} ${s.centeredSectionHead}`}>
                   <div>
                     <span className={s.eyebrow}>LANDING PAGES</span>
                     <SectionHeading icon={<Files aria-hidden="true" />}>Landing pages</SectionHeading>
@@ -410,7 +410,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       onNavigate('pages');
                     }}
                   >
-                    Page analytics →
+                    Page analytics <CircleArrowRight size={16} aria-hidden="true" />
                   </a>
                 </div>
                 {report.landing_pages.length ? (
@@ -444,7 +444,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               </section>}
 
               {report.recent_activity.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-                <div className={s.sectionHead}>
+                <div className={`${s.sectionHead} ${s.centeredSectionHead}`}>
                   <div>
                     <span className={s.eyebrow}>RECENT ACTIVITY</span>
                     <SectionHeading icon={<Activity aria-hidden="true" />}>Recent activity</SectionHeading>
@@ -457,7 +457,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       onNavigate('events');
                     }}
                   >
-                    Open events →
+                    Open events <CircleArrowRight size={16} aria-hidden="true" />
                   </a>
                 </div>
                 {report.recent_activity.length ? (
