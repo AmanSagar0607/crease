@@ -3,7 +3,7 @@ import { DashboardSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Info, Users, Activity, Files, Target } from 'lucide-react';
+import { Info, Users, Activity, Files, Target, ChevronDown } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
@@ -140,6 +140,7 @@ function AnimatedMetric({ value, rate = false, active, delay = 0 }: {
 
 export default function OverviewV1({ projectId, report, loading, error, onRetry, model, conversionEvent, audience, devices, previewMotion = false, onNavigate }: Props) {
   const [sourceSearch, setSourceSearch] = useState('');
+  const [trafficDescriptionOpen, setTrafficDescriptionOpen] = useState(false);
   const [overviewTab, setOverviewTab] = useState<'acquisition' | 'pages' | 'activity'>('acquisition');
   const [chartVisible, setChartVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -313,8 +314,15 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             {audience && <div className={s.audience}>{audience}</div>}
             <section ref={chartRef} className={s.chart} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <header className={s.trafficHeader}>
-                <h3>Traffic overview</h3>
-                <p>Human visits and automated requests over the selected period.</p>
+                <div className={s.trafficHeaderTitle}>
+                  <h3>Traffic overview</h3>
+                  <button type="button" className={s.trafficDescriptionToggle} aria-label="About traffic overview"
+                    aria-expanded={trafficDescriptionOpen} aria-controls="traffic-description"
+                    onClick={() => setTrafficDescriptionOpen(open => !open)}>
+                    <ChevronDown size={14} aria-hidden="true" />
+                  </button>
+                </div>
+                <p id="traffic-description" hidden={!trafficDescriptionOpen}>Human visits and automated requests over the selected period.</p>
               </header>
               <Tabs value={trafficView} onValueChange={value => setTrafficView(value as typeof trafficView)}>
                 <TabsList aria-label="Traffic view">
