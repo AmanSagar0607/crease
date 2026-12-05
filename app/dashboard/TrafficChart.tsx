@@ -6,6 +6,9 @@ import { useId } from 'react';
 import { formatChartTime } from './chart-time';
 import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { ChartTooltip as AgentTooltip } from './ai-traffic/AiTrafficChart';
+import aiStyles from './ai-traffic/ai-traffic.module.css';
+import type { PlotPoint } from './ai-traffic/data';
 import { agentLabel } from './ai-traffic/data';
 import { canonicalSeriesKey, resolveSeriesStyle } from './ai-traffic/series-theme';
 import type { Period } from './ai-traffic/data';
@@ -45,14 +48,14 @@ export default function TrafficChart({
   const hourly = data[0]?.date.includes('T');
   const bucketKey = (date: string) => new Date(date).toISOString().slice(0, hourly ? 13 : 10);
   const crawlerCounts = new Map<string, number>();
-  const agents = new Map<string, { key: string; name: string; color: string; counts: Map<string, number> }>();
+  const agents = new Map<string, { id: string; key: string; name: string; color: string; counts: Map<string, number> }>();
   for (const bucket of ai?.crawler_buckets ?? []) {
     const key = bucketKey(bucket.date);
     crawlerCounts.set(key, (crawlerCounts.get(key) ?? 0) + bucket.requests);
     const id = canonicalSeriesKey(bucket.crawler, 'bot', bucket.organization);
     let agent = agents.get(id);
     if (!agent) {
-      agent = { key: `agent${agents.size}`, name: agentLabel(bucket.crawler), color: resolveSeriesStyle(id).accent, counts: new Map() };
+      agent = { id, key: `agent${agents.size}`, name: agentLabel(bucket.crawler), color: resolveSeriesStyle(id).accent, counts: new Map() };
       agents.set(id, agent);
     }
     agent.counts.set(key, (agent.counts.get(key) ?? 0) + bucket.requests);
@@ -133,8 +136,13 @@ export default function TrafficChart({
               type="monotone" stroke="var(--foreground)" strokeWidth={2.5} dot={singleDay} isAnimationActive={false} />}
             <ChartTooltip
               cursor={false}
+              wrapperStyle={{ pointerEvents: "auto", zIndex: 20 }}
               reverseDirection={{ x: true }}
-              content={<ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />}
+              content={ai && !showHuman ? ({ active, payload }) => {
+                const point = payload?.[0]?.payload;
+                return <div className={aiStyles.overlay}><AgentTooltip active={active} inlineExpand hourly={hourly}
+                  series={[...agents.values()]} payload={point ? [{ payload: { ...point, total: point.crawlerRequests, spike: false } as PlotPoint }] : []} /></div>;
+              } : <ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />}
             />
             <Area
               hide={!showHuman}
