@@ -4,7 +4,7 @@ import { DashboardSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Info, Users, Activity, Files, Target, Compass, Megaphone, CircleDollarSign, CircleArrowRight } from 'lucide-react';
+import { Info, Users, Activity, Files, Target, Compass, Megaphone, CircleDollarSign, SquareArrowRight } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
@@ -410,7 +410,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       onNavigate('pages');
                     }}
                   >
-                    Page analytics <CircleArrowRight size={16} aria-hidden="true" />
+                    Page analytics <SquareArrowRight size={16} aria-hidden="true" />
                   </a>
                 </div>
                 {report.landing_pages.length ? (
@@ -457,7 +457,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       onNavigate('events');
                     }}
                   >
-                    Open events <CircleArrowRight size={16} aria-hidden="true" />
+                    Open events <SquareArrowRight size={16} aria-hidden="true" />
                   </a>
                 </div>
                 {report.recent_activity.length ? (
