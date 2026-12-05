@@ -312,17 +312,18 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             </div>}
 
             {audience && <div className={s.audience}>{audience}</div>}
-            <section ref={chartRef} className={s.chart} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+            <section ref={chartRef} className={`${s.chart} ${s.trafficCard}`} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <header className={s.trafficHeader}>
-                <div className={s.trafficHeaderTitle}>
-                  <h3>Traffic overview</h3>
-                  <button type="button" className={s.trafficDescriptionToggle} aria-label="About traffic overview"
-                    aria-expanded={trafficDescriptionOpen} aria-controls="traffic-description"
-                    onClick={() => setTrafficDescriptionOpen(open => !open)}>
-                    <ChevronDown size={14} aria-hidden="true" />
+                <h3>
+                  <button type="button" className={s.trafficPill} aria-expanded={trafficDescriptionOpen}
+                    aria-controls="traffic-description" onClick={() => setTrafficDescriptionOpen(open => !open)}>
+                    <span>Traffic overview</span>
+                    <span className={s.trafficPillChevron} aria-hidden="true"><ChevronDown size={16} /></span>
                   </button>
+                </h3>
+                <div id="traffic-description" className={s.trafficDescription} hidden={!trafficDescriptionOpen}>
+                  <p>Human visits and automated requests over the selected period.</p>
                 </div>
-                <p id="traffic-description" hidden={!trafficDescriptionOpen}>Human visits and automated requests over the selected period.</p>
               </header>
               <Tabs value={trafficView} onValueChange={value => setTrafficView(value as typeof trafficView)}>
                 <TabsList aria-label="Traffic view">
