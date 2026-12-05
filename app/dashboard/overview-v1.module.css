@@ -899,3 +899,22 @@
   outline: 2px solid var(--muted-foreground);
   outline-offset: 2px;
 }
+
+.overview .trafficHeader {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: -16px auto 20px;
+  padding: 12px 24px 14px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background: var(--background);
+  text-align: center;
+}
+.overview .trafficHeader h3 { margin: 0; color: var(--foreground); font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+.overview .trafficHeader p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+@media (max-width: 560px) {
+  .overview .trafficHeader { max-width: calc(100% - 8px); padding: 10px 14px 12px; margin-bottom: 16px; border-radius: 0 0 14px 14px; }
+  .overview .trafficHeader p { font-size: 11px; }
+}

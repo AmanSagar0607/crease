@@ -312,9 +312,10 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
 
             {audience && <div className={s.audience}>{audience}</div>}
             <section ref={chartRef} className={s.chart} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-              <div className={s.sectionHead}>
-                <div><h3>Traffic overview</h3><p>Human visits and automated requests over the selected period.</p></div>
-              </div>
+              <header className={s.trafficHeader}>
+                <h3>Traffic overview</h3>
+                <p>Human visits and automated requests over the selected period.</p>
+              </header>
               <Tabs value={trafficView} onValueChange={value => setTrafficView(value as typeof trafficView)}>
                 <TabsList aria-label="Traffic view">
                   <TabsTrigger value="combined" id="traffic-combined" aria-controls="traffic-plot">Combined</TabsTrigger>
