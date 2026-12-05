@@ -5112,3 +5112,10 @@
 .embeddedDashboard .breakdownCard[id='devices'] { height: 100%; }
 
 .overviewBack { grid-column: 1 / -1; justify-self: start; }
+
+.embeddedDashboard .countryDemographic > .cardTop { position: relative; display: block; margin-bottom: 12px; }
+.embeddedDashboard .countryDemographic > .cardTop > .cardCount { position: absolute; right: 0; top: 18px; margin: 0; }
+@media (max-width: 600px) {
+  .embeddedDashboard .countryDemographic > .cardTop > .cardCount { position: static; display: block; margin-top: 4px; text-align: right; }
+  .embeddedDashboard .countryDemographic > .cardTop { margin-bottom: 8px; }
+}
