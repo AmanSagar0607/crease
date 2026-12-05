@@ -5016,8 +5016,8 @@
 
 /* Give analytics the reference chart width when the available viewport permits it. */
 .embeddedDashboard.dashboard .main {
-  width: min(72rem, calc(100% - 64px));
-  max-width: 72rem;
+  width: min(64rem, calc(100% - 64px));
+  max-width: 64rem;
   padding-inline: 0;
 }
 @media (max-width: 560px) {
