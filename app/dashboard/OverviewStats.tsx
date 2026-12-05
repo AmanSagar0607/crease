@@ -18,6 +18,7 @@ type Metric = typeof metrics[number]['key'];
 export default function OverviewStats({ report, pageviews = [] }: { report: Report; pageviews?: { date: string; pageviews: number }[] }) {
   const chartId = useId().replace(/:/g, '');
   const [metric, setMetric] = useState<Metric>('visitors');
+  const [focusedVisitor, setFocusedVisitor] = useState<'new' | 'returning' | null>(null);
   const label = metrics.find(item => item.key === metric)!.label;
   const value = report.metrics[metric];
   const [inspection, setInspection] = useState<{ scope: string; index: number } | null>(null);
@@ -45,12 +46,12 @@ export default function OverviewStats({ report, pageviews = [] }: { report: Repo
         { id: 'new', value: report.metrics.new_visitors, color: 'var(--foreground)' },
         { id: 'returning', value: report.metrics.returning_visitors, color: 'var(--muted-foreground)' },
       ] : [{ id: metric, value, color: metric === 'sessions' ? 'var(--color-cyan-500)' : 'var(--color-blue-500)' }]}
-        goal={Math.max(1, metric === 'visitors' ? report.metrics.new_visitors + report.metrics.returning_visitors : value)} active={null} decorativeTail>
+        goal={Math.max(1, metric === 'visitors' ? report.metrics.new_visitors + report.metrics.returning_visitors : value)} active={metric === 'visitors' ? focusedVisitor : null} decorativeTail>
         <strong className={s.value}>{display(value)}</strong><span>{label}</span>
       </Gauge>
     </div>
     <div className={s.context}>
-      {metric === 'visitors' ? <p className={s.breakdown}><span>{display(report.metrics.new_visitors)} new</span><span>{display(report.metrics.returning_visitors)} returning</span></p> : <p className={s.breakdown}>{metric === 'sessions' ? 'Sessions in this period' : 'Total page loads in this period'}</p>}
+      {metric === 'visitors' ? <div className={s.breakdown}>{(['new', 'returning'] as const).map(kind => <button key={kind} type="button" data-active={focusedVisitor === kind || undefined} onPointerEnter={() => setFocusedVisitor(kind)} onPointerLeave={() => setFocusedVisitor(null)} onFocus={() => setFocusedVisitor(kind)} onBlur={() => setFocusedVisitor(null)}>{display(kind === 'new' ? report.metrics.new_visitors : report.metrics.returning_visitors)} {kind}</button>)}</div> : <p className={s.breakdown}>{metric === 'sessions' ? 'Sessions in this period' : 'Total page loads in this period'}</p>}
       <MetricTrend label={label} current={value} previous={report.previous[metric]} />
     </div>
     <div className={s.singleTrend} role="group" aria-label={`${label} daily trend, ${series.length} data points`}>
