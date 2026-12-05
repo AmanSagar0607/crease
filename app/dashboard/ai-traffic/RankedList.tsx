@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDownRight, ArrowUpRight, Check, Copy, Pin, X } from 'lucide-react';
 import { percentChange, type Ranking } from './data';
 import s from './ai-traffic.module.css';
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetHeader, SheetFooter } from '@/components/ui/sheet';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import AiProviderIcon from './AiProviderIcon';
 
 export function Sparkline({ values, color }: { values: number[]; color: string }) { const max=Math.max(1,...values); const points=values.map((value,i)=>`${i*54/Math.max(1,values.length-1)},${16-value/max*14}`).join(' '); return <svg width="56" height="18" viewBox="0 0 56 18" aria-hidden="true"><polyline points={points} fill="none" stroke={color} strokeWidth="1.5" /></svg>; }
@@ -30,8 +31,6 @@ const max=Math.max(1,...rows.map(row=>row.count));
           returnFocus.current = null;
         }}
         onOpenAutoFocus={event => { event.preventDefault(); closeRef.current?.focus({ preventScroll: true }); }}>
-        <SheetTitle className={s.srOnly}>{activeAgent?.label ?? 'Agent details'}</SheetTitle>
-        <SheetDescription className={s.srOnly}>Pages in the visible range</SheetDescription>
         {activeAgent && <AgentDetails key={activeAgent.id} row={activeAgent} pages={pages}
           metric={crawlerView ? 'Requests' : referralMetric} crawlerView={crawlerView}
           closeRef={closeRef} onClose={() => onPin(null)} />}
@@ -51,18 +50,20 @@ function AgentDetails({ row, pages, metric, crawlerView, closeRef, onClose }: {
   const [query, setQuery] = useState('');
   const filtered = pages.filter(({ path }) => path.toLowerCase().includes(query.trim().toLowerCase()));
   return <aside className={s.rankingPanel} aria-label={`Details for ${row.label}`}>
-    <header className={s.agentHeading}>
+    <SheetHeader className={s.agentHeading}>
       <AiProviderIcon name={row.id} size={28} />
-      <div><strong>{row.label}</strong><small>Pages in the visible range</small></div>
+      <div><SheetTitle>{row.label}</SheetTitle><SheetDescription>Pages in the visible range</SheetDescription></div>
       <button ref={closeRef} type="button" className={s.iconButton} onClick={onClose} aria-label="Close source details"><X size={14} /></button>
-    </header>
+    </SheetHeader>
     <input className={s.agentSearch} type="search" aria-label="Filter pages" placeholder="Filter pages" value={query} onChange={event => setQuery(event.target.value)} />
     <div className={s.rankingHead}><span>Page</span><span>{metric}</span></div>
-    <ul className={`${s.rankingScroll} ${s.agentPages}`}>
+    <ScrollArea className={s.agentPageScroll}>
+    <ul className={s.agentPages}>
       {filtered.length ? filtered.map(({ path, count }) => (
         <li key={path}><span title={path}>{path}</span><strong>{count.toLocaleString()}</strong></li>
       )) : <li>{query ? 'No matching pages' : 'No page activity in this range'}</li>}
     </ul>
-    {crawlerView && <div className={s.rankingFooter}>{row.verified ? 'Verified source' : 'Includes unverified requests'}</div>}
+    </ScrollArea>
+    {crawlerView && <SheetFooter className={s.agentSheetFooter}>{row.verified ? 'Verified source' : 'Includes unverified requests'}</SheetFooter>}
   </aside>;
 }
