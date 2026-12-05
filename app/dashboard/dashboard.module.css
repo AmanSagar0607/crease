@@ -5110,3 +5110,5 @@
 .embeddedDashboard .breakdownCard[id='devices'] > .cardTop { margin-top: -20px; }
 .embeddedDashboard .breakdownCard > .cardTop > h3 { display: flex; justify-content: center; width: 100%; margin-inline: 0; }
 .embeddedDashboard .breakdownCard[id='devices'] { height: 100%; }
+
+.overviewBack { grid-column: 1 / -1; justify-self: start; }

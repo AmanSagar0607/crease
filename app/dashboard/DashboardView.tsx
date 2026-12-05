@@ -15,7 +15,7 @@ import { useTheme } from '@/app/theme-provider';
 import { alpha2ToAlpha3, alpha3ToAlpha2, alpha2ToNumeric, getName, registerLocale } from 'i18n-iso-countries';
 import englishLocale from 'i18n-iso-countries/langs/en.json';
 import type * as GeoJSON from 'geojson';
-import { AppWindow, PanelsTopLeft, Compass, Flame, Globe, Monitor, Smartphone, Tablet, UserRound, LogOut, SlidersHorizontal, ExternalLink, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, AppWindow, PanelsTopLeft, Compass, Flame, Globe, Monitor, Smartphone, Tablet, UserRound, LogOut, SlidersHorizontal, ExternalLink, Sun, Moon } from 'lucide-react';
 import { Map as InteractiveMap, MapControls, MapGeoJSON, MapMarker, MarkerContent, MarkerTooltip, useMap } from '@/components/ui/map';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useWorldData } from '@/lib/use-world-data';
@@ -1857,6 +1857,12 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                         </div>
                       )}
 
+                      {activeSection !== 'overview' && <div className={s.overviewBack}>
+                        <Button type="button" variant="outline" size="sm" onClick={() => selectAnalyticsSection('overview')}>
+                          <ArrowLeft aria-hidden="true" /> Back to overview
+                        </Button>
+                      </div>}
+
                       {activeSection === 'overview' && (
                         <>
                           <OverviewV1
@@ -1938,7 +1944,6 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
 
                       {activeSection === 'pages' && (
                         <PagesSection
-                          onBack={() => selectAnalyticsSection('overview')}
                           range={reportRange}
                           report={overviewReport.report}
                           loading={overviewReport.loading}

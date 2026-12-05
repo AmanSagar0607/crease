@@ -3,8 +3,6 @@ import { TableSkeleton } from './loading-ui';
 
 import { useMemo, useState } from 'react';
 import AnalyticsCharts from './AnalyticsCharts';
-import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { csvRows } from './csv';
 import { display, type LandingRow, type Range, type Report } from './reporting';
 import s from './sections.module.css';
@@ -20,7 +18,6 @@ type Props = {
   loading: boolean;
   error: string;
   onRetry: () => void;
-  onBack: () => void;
   pageRows: BreakdownRow[];
   series: SeriesPoint[];
   metrics: ChartMetrics;
@@ -43,7 +40,7 @@ function sortLanding(rows: LandingRow[], key: SortKey, dir: SortDir) {
 }
 
 /** Page analytics: top pages, landing pages and the traffic explorer. */
-export default function PagesSection({ range, report, loading, error, onRetry, onBack, pageRows, series, metrics, hasEvents }: Props) {
+export default function PagesSection({ range, report, loading, error, onRetry, pageRows, series, metrics, hasEvents }: Props) {
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: 'sessions', dir: 'desc' });
   const [pageQuery, setPageQuery] = useState('');
   const [landingQuery, setLandingQuery] = useState('');
@@ -91,9 +88,6 @@ export default function PagesSection({ range, report, loading, error, onRetry, o
 
   return (
     <section className={s.section} aria-label="Page analytics" aria-busy={loading}>
-      <Button type="button" variant="outline" size="sm" onClick={onBack}>
-        <ArrowLeft aria-hidden="true" /> Back to overview
-      </Button>
       <header className={s.head}>
         <div>
           <span className={s.eyebrow}>PAGES</span>
