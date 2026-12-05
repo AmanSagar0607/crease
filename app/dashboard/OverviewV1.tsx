@@ -345,6 +345,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               </Tabs>
             </section>
             {audience && <div className={s.audience}>{audience}</div>}
+            {(devices || insightTabs.length > 0) && <div className={s.deviceDetailsGrid}>
             {devices && <div className={s.audience}>{devices}</div>}
 
               {(report.acquisition.length > 0 || report.landing_pages.length > 0 || report.recent_activity.length > 0) && <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
@@ -384,6 +385,8 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 </div>
               </section>}
 
+
+            </div>}
 
             {(report.landing_pages.length > 0 || report.recent_activity.length > 0) && <div className={s.twoCol}>
               {report.landing_pages.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>

@@ -5095,3 +5095,7 @@
 .countryMapDetails .countryTabPanel { min-height: 0; }
 .countryMapDetails .countryFullList { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 767px) { .countryMapLayout { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
+.embeddedDashboard .breakdownCard[id='devices'] > .cardTop { margin-top: -20px; }
+.embeddedDashboard .breakdownCard > .cardTop > h3 { display: flex; justify-content: center; width: 100%; margin-inline: 0; }
+.embeddedDashboard .breakdownCard[id='devices'] { height: 100%; }

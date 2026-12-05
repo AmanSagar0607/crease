@@ -945,3 +945,9 @@
 .overview .panel > .sectionHead .eyebrow { display: none; }
 .overview .panel > .sectionHead p { margin-top: 10px; }
 .overview .inactiveCard > h3 { margin-top: -18px; margin-bottom: 16px; }
+
+.deviceDetailsGrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: stretch; gap: 20px; min-width: 0; }
+.deviceDetailsGrid > .audience { min-width: 0; margin: 0; }
+.overview .deviceDetailsGrid > .quickInsights { grid-column: auto; min-width: 0; margin: 0; }
+.deviceDetailsGrid > :only-child { grid-column: 1 / -1; }
+@media (max-width: 767px) { .deviceDetailsGrid { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
