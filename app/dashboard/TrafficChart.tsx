@@ -4,13 +4,15 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/u
 
 import { useId } from 'react';
 import { formatChartTime } from './chart-time';
-import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
+import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import type { Period } from './ai-traffic/data';
 import type { SeriesPoint } from './reporting';
 import { AreaGradient } from './AreaGradient';
 import styles from './traffic-chart.module.css';
 
 const chartConfig: ChartConfig = {
+  crawlerRequests: { label: 'Crawler requests', color: 'var(--foreground)' },
   visitors: { label: 'Visitors', color: 'var(--accent-line)' },
   sessions: { label: 'Sessions', color: 'var(--chart-muted)' },
   previous_visitors: { label: 'Previous visitors', color: 'var(--muted)' },
@@ -19,6 +21,7 @@ const chartConfig: ChartConfig = {
 
 type TrafficChartProps = {
   data: SeriesPoint[];
+  ai?: Period | null;
   sparse?: boolean;
   animate?: boolean;
   animationActive?: boolean;
@@ -28,25 +31,41 @@ type TrafficChartProps = {
 /** Reusable visitors, sessions, and prior-period chart for analytics reports. */
 export default function TrafficChart({
   data,
+  ai,
   sparse = false,
   animate = false,
   animationActive = false,
   reducedMotion = false,
 }: TrafficChartProps) {
   const gradientId = `traffic-visitors-${useId().replace(/:/g, '')}`;
-  const hasTraffic = data.some((point) => point.visitors || point.sessions || point.previous_visitors || point.previous_sessions);
+  const hourly = data[0]?.date.includes('T');
+  const bucketKey = (date: string) => new Date(date).toISOString().slice(0, hourly ? 13 : 10);
+  const crawlerCounts = new Map<string, number>();
+  for (const bucket of ai?.crawler_buckets ?? []) {
+    const key = bucketKey(bucket.date);
+    crawlerCounts.set(key, (crawlerCounts.get(key) ?? 0) + bucket.requests);
+  }
+  const chartData = ai ? data.map(point => ({
+    ...point,
+    crawlerRequests: crawlerCounts.get(bucketKey(point.date)) ?? 0,
+  })) : data;
+  const hasCrawlerTraffic = data.some(point => (crawlerCounts.get(bucketKey(point.date)) ?? 0) > 0);
+  const hasTraffic = hasCrawlerTraffic || data.some((point) => point.visitors || point.sessions || point.previous_visitors || point.previous_sessions);
   const singleDay = data.length === 1;
   const shouldAnimate = animate && animationActive && !reducedMotion;
 
   if (!hasTraffic) {
-    return <Empty className={styles.empty}><EmptyHeader><EmptyTitle>No traffic in this period</EmptyTitle><EmptyDescription>A chart will appear when your site receives visits.</EmptyDescription></EmptyHeader></Empty>;
+    return <Empty className={styles.empty}><EmptyHeader><EmptyTitle>No traffic in this period</EmptyTitle><EmptyDescription>{ai === null ? 'Crawler time-series data is unavailable for this report.' : ai ? 'Activity will appear when visits or crawler requests are recorded.' : 'A chart will appear when your site receives visits.'}</EmptyDescription></EmptyHeader></Empty>;
   }
 
   return (
     <div className={styles.chartBody}>
+      {ai === null && <p className={styles.sparseNote}>Crawler time-series data is unavailable for this report.</p>}
+      {ai?.truncated && <p className={styles.sparseNote}>Crawler counts show the loaded subset. Narrow the report dates for more detail.</p>}
       <div className={styles.legend} aria-label="Chart legend">
         <span className={styles.visitors}><i aria-hidden="true" />Visitors</span>
         <span className={styles.sessions}><i aria-hidden="true" />Sessions</span>
+        {ai && <span><i className={styles.crawlerSwatch} aria-hidden="true" />Crawler requests (right axis)</span>}
         <span className={styles.previous}><i aria-hidden="true" />Previous period</span>
       </div>
       {sparse && !singleDay && <p className={styles.sparseNote}>Activity is sparse in this period; markers show observed days.</p>}
@@ -55,18 +74,18 @@ export default function TrafficChart({
           config={chartConfig}
           className={styles.chartContainer}
           role="group"
-          aria-label="Visitors and sessions compared with the previous period. Hourly for a single day, daily for longer ranges. Times in UTC."
+          aria-label={ai ? "Visitors and sessions on the left axis. Crawler requests on the right axis. Times in UTC." : "Visitors and sessions compared with the previous period. Times in UTC."}
         >
           <ComposedChart
             accessibilityLayer
-            data={data}
+            data={chartData}
             margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
           >
             <defs>
               <AreaGradient id={gradientId} color="var(--color-visitors)" />
               <AreaGradient id={`${gradientId}-sessions`} color="var(--color-sessions)" />
             </defs>
-            <CartesianGrid stroke="var(--line)" strokeOpacity={0.72} vertical={false} />
+            <CartesianGrid stroke="var(--line)" strokeOpacity={0.72} strokeDasharray="3 4" vertical={false} />
             <XAxis
               dataKey="date"
               interval={Math.max(0, Math.ceil(data.length / 6) - 1)}
@@ -87,6 +106,10 @@ export default function TrafficChart({
               axisLine={false}
               tickMargin={8}
             />
+            {ai && <YAxis yAxisId="crawler" orientation="right" width={34} domain={[0, (max: number) => Math.max(1, max)]}
+              allowDecimals={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} tickLine={false} axisLine={false} />}
+            {ai && <Bar yAxisId="crawler" dataKey="crawlerRequests" name="Crawler requests" fill="var(--color-crawlerRequests)"
+              fillOpacity={0.5} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />}
             <ChartTooltip
               cursor={false}
               reverseDirection={{ x: true }}

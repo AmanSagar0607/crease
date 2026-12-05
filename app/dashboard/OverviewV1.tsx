@@ -8,6 +8,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { getExplorer } from './ai-traffic/data';
 import TrafficChart from './TrafficChart';
 import AiTrafficCard from './ai-traffic/AiTrafficCard';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
@@ -271,25 +273,28 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             </div>}
 
             {audience && <div className={s.audience}>{audience}</div>}
-            <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} />
-            {devices && <div className={s.audience}>{devices}</div>}
-
-            {report.series.some(point => point.visitors || point.sessions || point.previous_visitors || point.previous_sessions) && <section ref={chartRef} className={s.chart} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
+            <section ref={chartRef} className={s.chart} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <div className={s.sectionHead}>
-                <div>
-                  <span className={s.eyebrow}>TRAFFIC</span>
-                  <h3>Visitors &amp; sessions</h3>
-                  <p>Daily activity compared with the preceding period</p>
-                </div>
+                <div><h3>Traffic overview</h3><p>Human visits and automated requests over the selected period.</p></div>
               </div>
-              <TrafficChart
-                data={report.series}
-                sparse={sparse}
-                animate={previewMotion}
-                animationActive={chartVisible}
-                reducedMotion={reducedMotion}
-              />
-            </section>}
+              <Tabs defaultValue="combined">
+                <TabsList aria-label="Traffic view">
+                  <TabsTrigger value="combined">Combined</TabsTrigger>
+                  <TabsTrigger value="human">Visitors &amp; sessions</TabsTrigger>
+                  <TabsTrigger value="ai">AI traffic</TabsTrigger>
+                </TabsList>
+                <TabsContent value="combined">
+                  <TrafficChart data={report.series} sparse={sparse} ai={getExplorer(report.ai_traffic)?.current ?? null} />
+                </TabsContent>
+                <TabsContent value="human">
+                  <TrafficChart data={report.series} sparse={sparse} animate={previewMotion} animationActive={chartVisible} reducedMotion={reducedMotion} />
+                </TabsContent>
+                <TabsContent value="ai">
+                  <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} />
+                </TabsContent>
+              </Tabs>
+            </section>
+            {devices && <div className={s.audience}>{devices}</div>}
 
               {(report.acquisition.length > 0 || report.landing_pages.length > 0 || report.recent_activity.length > 0) && <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
                 <div className={s.sectionHead}>

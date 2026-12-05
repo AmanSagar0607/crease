@@ -37,3 +37,4 @@
 @media (prefers-reduced-motion: reduce) {
   .chartBody *, .chartBody *::before, .chartBody *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+.crawlerSwatch { width: 10px; height: 10px; border-radius: 2px; background: var(--foreground); opacity: .5; }
