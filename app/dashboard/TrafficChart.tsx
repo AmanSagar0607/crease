@@ -6,6 +6,8 @@ import { useId } from 'react';
 import { formatChartTime } from './chart-time';
 import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { agentLabel } from './ai-traffic/data';
+import { canonicalSeriesKey, resolveSeriesStyle } from './ai-traffic/series-theme';
 import type { Period } from './ai-traffic/data';
 import type { SeriesPoint } from './reporting';
 import { AreaGradient } from './AreaGradient';
@@ -43,13 +45,22 @@ export default function TrafficChart({
   const hourly = data[0]?.date.includes('T');
   const bucketKey = (date: string) => new Date(date).toISOString().slice(0, hourly ? 13 : 10);
   const crawlerCounts = new Map<string, number>();
+  const agents = new Map<string, { key: string; name: string; color: string; counts: Map<string, number> }>();
   for (const bucket of ai?.crawler_buckets ?? []) {
     const key = bucketKey(bucket.date);
     crawlerCounts.set(key, (crawlerCounts.get(key) ?? 0) + bucket.requests);
+    const id = canonicalSeriesKey(bucket.crawler, 'bot', bucket.organization);
+    let agent = agents.get(id);
+    if (!agent) {
+      agent = { key: `agent${agents.size}`, name: agentLabel(bucket.crawler), color: resolveSeriesStyle(id).accent, counts: new Map() };
+      agents.set(id, agent);
+    }
+    agent.counts.set(key, (agent.counts.get(key) ?? 0) + bucket.requests);
   }
   const chartData = ai ? data.map(point => ({
     ...point,
     crawlerRequests: crawlerCounts.get(bucketKey(point.date)) ?? 0,
+    ...Object.fromEntries([...agents.values()].map(agent => [agent.key, agent.counts.get(bucketKey(point.date)) ?? 0])),
   })) : data;
   const hasCrawlerTraffic = data.some(point => (crawlerCounts.get(bucketKey(point.date)) ?? 0) > 0);
   const hasTraffic = hasCrawlerTraffic || (showHuman && data.some((point) => point.visitors || point.sessions || point.previous_visitors || point.previous_sessions));
@@ -67,13 +78,14 @@ export default function TrafficChart({
       <div className={styles.legend} aria-label="Chart legend">
         {showHuman && <><span className={styles.visitors}><i aria-hidden="true" />Visitors</span>
         <span className={styles.sessions}><i aria-hidden="true" />Sessions</span></>}
+        {ai && !showHuman && [...agents.values()].map(agent => <span key={agent.key}><i className={styles.crawlerSwatch} style={{ background: agent.color, opacity: 1 }} aria-hidden="true" />{agent.name}</span>)}
         {ai && <span><i className={styles.crawlerSwatch} aria-hidden="true" />Crawler requests{showHuman ? " (right axis)" : ""}</span>}
         {showHuman && <span className={styles.previous}><i aria-hidden="true" />Previous period</span>}
       </div>
       {showHuman && sparse && !singleDay && <p className={styles.sparseNote}>Activity is sparse in this period; markers show observed days.</p>}
       <div className={styles.plot}>
         <ChartContainer
-          config={chartConfig}
+          config={{ ...chartConfig, ...Object.fromEntries([...agents.values()].map(agent => [agent.key, { label: agent.name, color: agent.color }])) }}
           className={styles.chartContainer}
           role="group"
           aria-label={!showHuman ? "Crawler requests over time in UTC." : ai ? "Visitors and sessions on the left axis. Crawler requests on the right axis. Times in UTC." : "Visitors and sessions compared with the previous period. Times in UTC."}
@@ -84,6 +96,7 @@ export default function TrafficChart({
             margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
           >
             <defs>
+              {[...agents.values()].map(agent => <AreaGradient key={agent.key} id={`${gradientId}-${agent.key}`} color={agent.color} />)}
               <AreaGradient id={gradientId} color="var(--color-visitors)" />
               <AreaGradient id={`${gradientId}-sessions`} color="var(--color-sessions)" />
             </defs>
@@ -111,8 +124,13 @@ export default function TrafficChart({
             />
             {ai && <YAxis yAxisId="crawler" orientation={showHuman ? "right" : "left"} width={34} domain={[0, (max: number) => Math.max(1, max)]}
               allowDecimals={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} tickLine={false} axisLine={false} />}
-            {ai && <Bar yAxisId="crawler" dataKey="crawlerRequests" name="Crawler requests" fill="var(--color-crawlerRequests)"
+            {ai && showHuman && <Bar yAxisId="crawler" dataKey="crawlerRequests" name="Crawler requests" fill="var(--color-crawlerRequests)"
               fillOpacity={0.5} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />}
+            {ai && !showHuman && [...agents.values()].map(agent => <Area key={agent.key} yAxisId="crawler"
+              dataKey={agent.key} name={agent.name} type="monotone" stroke={agent.color}
+              fill={`url(#${gradientId}-${agent.key})`} strokeWidth={1.5} dot={singleDay} isAnimationActive={false} />)}
+            {ai && !showHuman && <Line yAxisId="crawler" dataKey="crawlerRequests" name="Total requests"
+              type="monotone" stroke="var(--foreground)" strokeWidth={2.5} dot={singleDay} isAnimationActive={false} />}
             <ChartTooltip
               cursor={false}
               reverseDirection={{ x: true }}
