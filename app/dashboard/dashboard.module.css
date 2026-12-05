@@ -5093,7 +5093,11 @@
 .countryMapColumn > [data-slot='tabs-list'] { margin-bottom: 12px; }
 .countryMapTabPanel { margin: 0; outline: none; }
 .countryMapDetails .countryTabPanel { min-height: 0; }
-.countryMapDetails .countryFullList { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
+.countryMapDetails .countryFullList { max-height: none; overflow: visible; }
+.locationScroll { height: 360px; min-width: 0; }
+.locationScroll [data-slot='scroll-area-viewport'] { overscroll-behavior-y: contain; }
+.locationScroll .countryFullList { padding-right: 14px; }
+.locationMore { display: flex; justify-content: center; padding-top: 8px; }
 @media (max-width: 767px) { .countryMapLayout { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 
 .embeddedDashboard .breakdownCard[id='devices'] > .cardTop { margin-top: -20px; }

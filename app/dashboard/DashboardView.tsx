@@ -1,6 +1,7 @@
 'use client';
 import SectionHeading from './SectionHeading';
 import { Spinner } from '@/components/ui/spinner';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Empty, EmptyHeader, EmptyMedia, EmptyDescription } from '@/components/ui/empty';
 
 import Link from 'next/link';
@@ -834,7 +835,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
 
           </TabsContent>
           <TabsContent unstyled value="country" className={s.countryTabPanel}>
-            <ul className={s.countryFullList} aria-label="Visitors by country">
+            <LocationRows label="Visitors by country">
               {rows.map((row) => {
                 const countryCode = /^[A-Z]{2}$/i.test(row.label) ? row.label.toLowerCase() : null;
                 const countryName = countryCode ? getName(row.label.toUpperCase(), 'en') ?? row.label : row.label || 'Unknown';
@@ -849,7 +850,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
                   </button>
                 </li>;
               })}
-            </ul>
+            </LocationRows>
           </TabsContent>
           <TabsContent unstyled value="region" className={s.countryTabPanel}>
             {!selectedCountry ? <div className={s.geoLevelEmpty}><strong>Select a country to view regions</strong><span>Choose a country from the map or Country tab.</span><button type="button" className={s.geoBackButton} onClick={() => setView('country')}>Browse countries</button></div> : <>
@@ -876,10 +877,21 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
   );
 }
 
+function LocationRows({ children, label, hasMore = false, loading = false, onPage }: { children: ReactNode[]; label: string; hasMore?: boolean; loading?: boolean; onPage?: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const list = <ul className={s.countryFullList} aria-label={label}>{expanded ? children : children.slice(0, 5)}</ul>;
+  return <>
+    {expanded ? <ScrollArea className={s.locationScroll}>{list}
+      {hasMore && <Button type="button" variant="ghost" size="sm" onClick={onPage} disabled={loading}>{loading ? 'Loading…' : 'Load more locations'}</Button>}
+    </ScrollArea> : list}
+    {(children.length > 5 || hasMore) && <div className={s.locationMore}><Button type="button" variant="outline" size="sm" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? 'Show less' : 'Show more'}</Button></div>}
+  </>;
+}
+
 function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, onChoose }: { rows: GeographyRow[]; loading: boolean; error: string; totalRows: number; onPage: () => void; onBack: () => void; backLabel: string; onChoose?: (row: GeographyRow) => void }) {
   return <div className={s.geoListWrap}>
     <div className={s.geoListHeader}><button type="button" className={s.geoBackButton} onClick={onBack}>← {backLabel}</button><span>{rows.length} of {totalRows}</span></div>
-    {error ? <div className={s.geoLevelEmpty} role="alert"><strong>Couldn’t load geography</strong><span>{error}</span></div> : loading && !rows.length ? <div className={s.countryMapEmpty} role="status"><Spinner aria-hidden="true" /> Loading location data</div> : !rows.length ? <div className={s.geoLevelEmpty}><strong>No detailed locations yet</strong><span>New events will appear here when Cloudflare provides region and city data.</span></div> : <ul className={s.countryFullList} aria-label="Visitor locations">
+    {error ? <div className={s.geoLevelEmpty} role="alert"><strong>Couldn’t load geography</strong><span>{error}</span></div> : loading && !rows.length ? <div className={s.countryMapEmpty} role="status"><Spinner aria-hidden="true" /> Loading location data</div> : !rows.length ? <div className={s.geoLevelEmpty}><strong>No detailed locations yet</strong><span>New events will appear here when Cloudflare provides region and city data.</span></div> : <LocationRows key={backLabel} label="Visitor locations" hasMore={rows.length < totalRows} loading={loading} onPage={onPage}>
       {rows.map((row) => <li key={row.key}>
         <div className={s.geoRowHead}>
           {onChoose ? <button type="button" className={s.geoNameButton} disabled={!row.region_code} onClick={() => onChoose(row)}>{row.label}</button> : <span className={s.geoNameButton}>{row.label}</span>}
@@ -888,8 +900,7 @@ function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, o
         <div className={s.geoMetrics} aria-label={`${row.sessions} sessions, ${row.pageviews} page views`}><span>{row.sessions.toLocaleString()} sessions</span><span>{row.pageviews.toLocaleString()} pageviews</span>{row.conversions !== null && <span>{row.conversions.toLocaleString()} conversions</span>}</div>
         <span className={s.countryFullTrack} aria-hidden="true"><i style={{ width: `${Math.max(2, row.share)}%` }} /></span>
       </li>)}
-    </ul>}
-    {!error && rows.length < totalRows && <button type="button" className={s.geoBackButton} onClick={onPage} disabled={loading}>{loading ? <><Spinner aria-hidden="true" />Loading…</> : 'Show more locations'}</button>}
+    </LocationRows>}
     {!loading && !error && rows.some(row => row.visitors > 0) && <p className={s.countryDataNote}>Locations are approximate and may be incomplete.</p>}
   </div>;
 }
