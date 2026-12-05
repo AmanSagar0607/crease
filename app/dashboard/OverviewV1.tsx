@@ -5,7 +5,7 @@ import { DashboardSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Info, Users, Activity, Files, Target, Compass, Megaphone, CircleDollarSign, SquareArrowRight } from 'lucide-react';
+import { Info, Users, Activity, Files, Target, Compass, Megaphone, CircleDollarSign } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
@@ -20,7 +20,7 @@ import { ButtonGroup } from '@/components/ui/button-group';
 import aiStyles from './ai-traffic/ai-traffic.module.css';
 import TrafficChart from './TrafficChart';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
-import { attributionValue, sourceDescription, sourceLabel } from './attribution';
+import { attributionValue, sourceLabel } from './attribution';
 import CampaignLinkBuilder from './CampaignLinkBuilder';
 import MetricTrend from './MetricTrend';
 import { TableEmpty, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -192,8 +192,6 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
     () => (report?.series.filter((point) => point.visitors || point.sessions).length ?? 0) <= 2,
     [report],
   );
-  const acquisitionMax = Math.max(1, ...(report?.acquisition.slice(0, 5).map((row) => row.visitors) ?? []));
-  const landingPageMax = Math.max(1, ...(report?.landing_pages.slice(0, 5).map((row) => row.visitors) ?? []));
   const insightTabs = ([['acquisition', 'Acquisition'], ['pages', 'Landing pages'], ['activity', 'Recent activity']] as const)
     .filter(([key]) => key === 'acquisition' ? report?.acquisition.length : key === 'pages' ? report?.landing_pages.length : report?.recent_activity.length);
   const activeOverviewTab = insightTabs.some(([key]) => key === overviewTab) ? overviewTab : insightTabs[0]?.[0];
@@ -375,126 +373,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   ))}
                 </div>
                 <div className={s.insightRows} role="tabpanel" id="insight-tab-panel" aria-labelledby={`insight-tab-${activeOverviewTab}`}>
-                  {activeOverviewTab === 'acquisition' && (report.acquisition.length ? report.acquisition.slice(0, 5).map((row, index) => (
-                    <div className={`${s.insightRow} ${s.insightBarRow}`} key={`${row.source}-${row.medium}-${row.campaign}-${index}`}>
-                      <span className={s.insightBar} aria-hidden="true"><i style={{ width: `${Math.max(2, (row.visitors / acquisitionMax) * 100)}%` }} /></span>
-                      <div className={s.sourceDetailWrap}><SourceDetails row={row} model={model} /><small>{sourceDescription(row)}</small></div><b>{display(row.visitors)}<small>visitors</small></b>
-                    </div>
-                  )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No acquisition data for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
-                  {activeOverviewTab === 'pages' && (report.landing_pages.length ? report.landing_pages.slice(0, 5).map((row) => (
-                    <div className={`${s.insightRow} ${s.insightBarRow}`} key={row.path}>
-                      <span className={s.insightBar} aria-hidden="true"><i style={{ width: `${Math.max(2, (row.visitors / landingPageMax) * 100)}%` }} /></span>
-                      <span><strong>{displayPagePath(row.path)}</strong><small>Landing page</small></span><b>{display(row.visitors)}<small>visitors</small></b>
-                    </div>
-                  )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No landing page data for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
-                  {activeOverviewTab === 'activity' && (report.recent_activity.length ? report.recent_activity.slice(0, 5).map((row, index) => (
-                    <div className={s.insightRow} key={`${row.occurred_at}-${row.path}-${index}`}><span><strong>{row.name || 'Page view'}</strong><small>{displayPagePath(row.path)}</small></span><b className={s.insightTime}>{formatIstStamp(row.occurred_at)}</b></div>
-                  )) : <Empty className={s.insightEmpty}><EmptyHeader><EmptyDescription>No recent activity for this period yet.</EmptyDescription></EmptyHeader></Empty>)}
-                </div>
-              </section>}
-
-
-            </div>}
-
-            {(report.landing_pages.length > 0 || report.recent_activity.length > 0) && <div className={s.twoCol}>
-              {report.landing_pages.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="pages" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-                <div className={`${s.sectionHead} ${s.centeredSectionHead}`}>
-                  <div>
-                    <span className={s.eyebrow}>LANDING PAGES</span>
-                    <SectionHeading icon={<Files aria-hidden="true" />}>Landing pages</SectionHeading>
-                    <p>Entry pages for observed sessions</p>
-                  </div>
-
-                </div>
-                {report.landing_pages.length ? (
-                  <div className={s.scroll}>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead scope="col">Page</TableHead>
-                          <TableHead scope="col">Visitors</TableHead>
-                          <TableHead scope="col">Sessions</TableHead>
-                          <TableHead scope="col">Conversions</TableHead>
-                          <TableHead scope="col">Rate</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {report.landing_pages.slice(0, 8).map((row) => (
-                          <TableRow key={row.path}>
-                            <TableCell>{row.path}</TableCell>
-                            <TableCell>{display(row.visitors)}</TableCell>
-                            <TableCell>{display(row.sessions)}</TableCell>
-                            <TableCell>{display(row.conversions)}</TableCell>
-                            <TableCell>{display(row.conversion_rate, true)}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                ) : (
-                  <TableEmpty>Landing pages appear after page views arrive.</TableEmpty>
-                )}
-                              <div className={s.sectionFooter}>
-                  <ReportMoreLink
-                    href="#pages"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      onNavigate('pages');
-                    }}
-                  >
-                    Page analytics
-                  </ReportMoreLink>
-                </div>
-              </section>}
-
-              {report.recent_activity.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-                <div className={`${s.sectionHead} ${s.centeredSectionHead}`}>
-                  <div>
-                    <span className={s.eyebrow}>RECENT ACTIVITY</span>
-                    <SectionHeading icon={<Activity aria-hidden="true" />}>Recent activity</SectionHeading>
-                    <p>Event names and paths only</p>
-                  </div>
-                  <a
-                    href="#events"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      onNavigate('events');
-                    }}
-                  >
-                    Open events <SquareArrowRight size={16} aria-hidden="true" />
-                  </a>
-                </div>
-                {report.recent_activity.length ? (
-                  <ul className={s.activity}>
-                    {report.recent_activity.slice(0, 6).map((event, index) => (
-                      <li key={`${event.occurred_at}-${index}`}>
-                        <div>
-                          <strong>{eventLabel(event.name)}</strong>
-                          <span>{displayPagePath(event.path)}</span>
-                        </div>
-                        <time dateTime={event.occurred_at}>
-                          {formatIstStamp(event.occurred_at)}
-                        </time>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <Empty className={s.empty}><EmptyHeader><EmptyDescription>No events in this period.</EmptyDescription></EmptyHeader></Empty>
-                )}
-              </section>}
-            </div>}
-
-            {(report.acquisition.length > 0 || report.campaigns.length > 0) && <div className={s.twoCol}>
-              {report.acquisition.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="acquisition" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
-                <div className={s.sectionHead}>
-                  <div>
-                    <span className={s.eyebrow}>ACQUISITION</span>
-                    <SectionHeading icon={<Compass aria-hidden="true" />}>Acquisition</SectionHeading>
-                    <p>Attributed by {model.replaceAll('_', ' ')}. Visits without source information are grouped as Direct / unattributed.</p>
-                  </div>
-
-                </div>
-                <CampaignLinkBuilder />
+                  {activeOverviewTab === 'acquisition' && <>
                 <div className={s.sourceTools}>
                   <label>
                     Search sources
@@ -548,8 +427,78 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     Open acquisition
                   </ReportMoreLink>
                 </div>
+                <CampaignLinkBuilder />
+                  </>}
+                  {activeOverviewTab === 'pages' && <>
+                {report.landing_pages.length ? (
+                  <div className={s.scroll}>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead scope="col">Page</TableHead>
+                          <TableHead scope="col">Visitors</TableHead>
+                          <TableHead scope="col">Sessions</TableHead>
+                          <TableHead scope="col">Conversions</TableHead>
+                          <TableHead scope="col">Rate</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {report.landing_pages.slice(0, 8).map((row) => (
+                          <TableRow key={row.path}>
+                            <TableCell>{row.path}</TableCell>
+                            <TableCell>{display(row.visitors)}</TableCell>
+                            <TableCell>{display(row.sessions)}</TableCell>
+                            <TableCell>{display(row.conversions)}</TableCell>
+                            <TableCell>{display(row.conversion_rate, true)}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <TableEmpty>Landing pages appear after page views arrive.</TableEmpty>
+                )}
+                              <div className={s.sectionFooter}>
+                  <ReportMoreLink
+                    href="#pages"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onNavigate('pages');
+                    }}
+                  >
+                    Page analytics
+                  </ReportMoreLink>
+                </div>
+                  </>}
+                  {activeOverviewTab === 'activity' && <>
+                {report.recent_activity.length ? (
+                  <ul className={s.activity}>
+                    {report.recent_activity.slice(0, 6).map((event, index) => (
+                      <li key={`${event.occurred_at}-${index}`}>
+                        <div>
+                          <strong>{eventLabel(event.name)}</strong>
+                          <span>{displayPagePath(event.path)}</span>
+                        </div>
+                        <time dateTime={event.occurred_at}>
+                          {formatIstStamp(event.occurred_at)}
+                        </time>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty className={s.empty}><EmptyHeader><EmptyDescription>No events in this period.</EmptyDescription></EmptyHeader></Empty>
+                )}
+                <div className={s.sectionFooter}>
+                  <ReportMoreLink href="#events" onClick={(event) => { event.preventDefault(); onNavigate('events'); }}>Open events</ReportMoreLink>
+                </div>
+                  </>}
+                </div>
               </section>}
 
+
+            </div>}
+
+            {report.campaigns.length > 0 && <div className={s.twoCol}>
               {report.campaigns.length > 0 && <section className={s.panel} id="campaigns" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
                 <div className={s.sectionHead}>
                   <div>
