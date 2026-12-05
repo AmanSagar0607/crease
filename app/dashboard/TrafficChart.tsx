@@ -22,6 +22,7 @@ const chartConfig: ChartConfig = {
 type TrafficChartProps = {
   data: SeriesPoint[];
   ai?: Period | null;
+  showHuman?: boolean;
   sparse?: boolean;
   animate?: boolean;
   animationActive?: boolean;
@@ -32,6 +33,7 @@ type TrafficChartProps = {
 export default function TrafficChart({
   data,
   ai,
+  showHuman = true,
   sparse = false,
   animate = false,
   animationActive = false,
@@ -50,7 +52,7 @@ export default function TrafficChart({
     crawlerRequests: crawlerCounts.get(bucketKey(point.date)) ?? 0,
   })) : data;
   const hasCrawlerTraffic = data.some(point => (crawlerCounts.get(bucketKey(point.date)) ?? 0) > 0);
-  const hasTraffic = hasCrawlerTraffic || data.some((point) => point.visitors || point.sessions || point.previous_visitors || point.previous_sessions);
+  const hasTraffic = hasCrawlerTraffic || (showHuman && data.some((point) => point.visitors || point.sessions || point.previous_visitors || point.previous_sessions));
   const singleDay = data.length === 1;
   const shouldAnimate = animate && animationActive && !reducedMotion;
 
@@ -63,18 +65,18 @@ export default function TrafficChart({
       {ai === null && <p className={styles.sparseNote}>Crawler time-series data is unavailable for this report.</p>}
       {ai?.truncated && <p className={styles.sparseNote}>Crawler counts show the loaded subset. Narrow the report dates for more detail.</p>}
       <div className={styles.legend} aria-label="Chart legend">
-        <span className={styles.visitors}><i aria-hidden="true" />Visitors</span>
-        <span className={styles.sessions}><i aria-hidden="true" />Sessions</span>
-        {ai && <span><i className={styles.crawlerSwatch} aria-hidden="true" />Crawler requests (right axis)</span>}
-        <span className={styles.previous}><i aria-hidden="true" />Previous period</span>
+        {showHuman && <><span className={styles.visitors}><i aria-hidden="true" />Visitors</span>
+        <span className={styles.sessions}><i aria-hidden="true" />Sessions</span></>}
+        {ai && <span><i className={styles.crawlerSwatch} aria-hidden="true" />Crawler requests{showHuman ? " (right axis)" : ""}</span>}
+        {showHuman && <span className={styles.previous}><i aria-hidden="true" />Previous period</span>}
       </div>
-      {sparse && !singleDay && <p className={styles.sparseNote}>Activity is sparse in this period; markers show observed days.</p>}
+      {showHuman && sparse && !singleDay && <p className={styles.sparseNote}>Activity is sparse in this period; markers show observed days.</p>}
       <div className={styles.plot}>
         <ChartContainer
           config={chartConfig}
           className={styles.chartContainer}
           role="group"
-          aria-label={ai ? "Visitors and sessions on the left axis. Crawler requests on the right axis. Times in UTC." : "Visitors and sessions compared with the previous period. Times in UTC."}
+          aria-label={!showHuman ? "Crawler requests over time in UTC." : ai ? "Visitors and sessions on the left axis. Crawler requests on the right axis. Times in UTC." : "Visitors and sessions compared with the previous period. Times in UTC."}
         >
           <ComposedChart
             accessibilityLayer
@@ -97,6 +99,7 @@ export default function TrafficChart({
               minTickGap={32}
             />
             <YAxis
+              hide={!showHuman}
               width={38}
               domain={[0, 'dataMax']}
               tickCount={5}
@@ -106,7 +109,7 @@ export default function TrafficChart({
               axisLine={false}
               tickMargin={8}
             />
-            {ai && <YAxis yAxisId="crawler" orientation="right" width={34} domain={[0, (max: number) => Math.max(1, max)]}
+            {ai && <YAxis yAxisId="crawler" orientation={showHuman ? "right" : "left"} width={34} domain={[0, (max: number) => Math.max(1, max)]}
               allowDecimals={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} tickLine={false} axisLine={false} />}
             {ai && <Bar yAxisId="crawler" dataKey="crawlerRequests" name="Crawler requests" fill="var(--color-crawlerRequests)"
               fillOpacity={0.5} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />}
@@ -116,6 +119,7 @@ export default function TrafficChart({
               content={<ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />}
             />
             <Area
+              hide={!showHuman}
               type="monotone"
               dataKey="sessions"
               name="Sessions"
@@ -129,6 +133,7 @@ export default function TrafficChart({
               animationEasing="ease-out"
             />
             <Line
+              hide={!showHuman}
               type="monotone"
               dataKey="previous_sessions"
               name="Previous sessions"
@@ -143,6 +148,7 @@ export default function TrafficChart({
               animationEasing="ease-out"
             />
             <Line
+              hide={!showHuman}
               type="monotone"
               dataKey="previous_visitors"
               name="Previous visitors"
@@ -157,6 +163,7 @@ export default function TrafficChart({
               animationEasing="ease-out"
             />
             <Area
+              hide={!showHuman}
               type="monotone"
               dataKey="visitors"
               name="Visitors"

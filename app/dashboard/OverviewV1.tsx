@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getExplorer } from './ai-traffic/data';
 import OverviewRange from './ai-traffic/OverviewRange';
 import { DAY, HOUR, clampWindow, fitWindow, zoomWindow, type WindowRange } from './ai-traffic/chart-model';
@@ -16,7 +16,6 @@ import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import aiStyles from './ai-traffic/ai-traffic.module.css';
 import TrafficChart from './TrafficChart';
-import AiTrafficCard from './ai-traffic/AiTrafficCard';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
 import { attributionValue, sourceDescription, sourceLabel } from './attribution';
 import CampaignLinkBuilder from './CampaignLinkBuilder';
@@ -144,6 +143,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
   const [chartVisible, setChartVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const overviewRef = useRef<HTMLElement>(null);
+  const [trafficView, setTrafficView] = useState<"combined" | "human" | "ai">("combined");
   const [selection, setSelection] = useState<{ scope: string; range: WindowRange }>();
   const [previewRange, setPreviewRange] = useState<WindowRange | null>(null);
   const chartRef = useRef<HTMLElement>(null);
@@ -302,22 +302,18 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               <div className={s.sectionHead}>
                 <div><h3>Traffic overview</h3><p>Human visits and automated requests over the selected period.</p></div>
               </div>
-              <Tabs defaultValue="combined">
+              <Tabs value={trafficView} onValueChange={value => setTrafficView(value as typeof trafficView)}>
                 <TabsList aria-label="Traffic view">
-                  <TabsTrigger value="combined">Combined</TabsTrigger>
-                  <TabsTrigger value="human">Visitors &amp; sessions</TabsTrigger>
-                  <TabsTrigger value="ai">AI traffic</TabsTrigger>
+                  <TabsTrigger value="combined" id="traffic-combined" aria-controls="traffic-plot">Combined</TabsTrigger>
+                  <TabsTrigger value="human" id="traffic-human" aria-controls="traffic-plot">Visitors &amp; sessions</TabsTrigger>
+                  <TabsTrigger value="ai" id="traffic-ai" aria-controls="traffic-plot">AI traffic</TabsTrigger>
                 </TabsList>
-                <TabsContent value="combined">
-                  <TrafficChart data={visibleSeries} sparse={sparse} ai={explorer?.current ?? null} />
-                </TabsContent>
-                <TabsContent value="human">
-                  <TrafficChart data={visibleSeries} sparse={sparse} animate={previewMotion} animationActive={chartVisible} reducedMotion={reducedMotion} />
-                </TabsContent>
-                <TabsContent value="ai">
-                  <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} sharedRange={displayedRange} onSharedRangeChange={commitRange} />
-                </TabsContent>
-                <div className={aiStyles.root}>
+                <div id="traffic-plot" role="tabpanel" tabIndex={0} aria-labelledby={`traffic-${trafficView}`}>
+                  <TrafficChart data={visibleSeries} sparse={sparse} showHuman={trafficView !== 'ai'}
+                    ai={trafficView === 'human' ? undefined : explorer?.current ?? null}
+                    animate={previewMotion} animationActive={chartVisible} reducedMotion={reducedMotion} />
+                </div>
+                <div className={`${aiStyles.root} ${aiStyles.chartTile}`}>
                   <OverviewRange full={full} range={range} minimum={minimum} step={minimum} timezone="UTC"
                     onPreview={setPreviewRange} onCommit={commitRange}
                     controls={<ButtonGroup className={aiStyles.timelineControls} aria-label="Timeline range and zoom">
