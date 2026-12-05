@@ -479,3 +479,33 @@ button[data-slot='map-control-button']:focus-visible {
   outline-offset: -2px;
   box-shadow: none;
 }
+
+/* Keep Calendar's neutral shadcn states independent of brand button colors. */
+[data-slot='calendar'] {
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --muted: var(--secondary);
+  --ring: var(--muted-foreground);
+  --cell-size: 2.25rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-radius: 8px;
+}
+[data-slot='calendar'] button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+[data-slot='calendar'] button:not(:disabled):hover { background: var(--secondary); color: var(--foreground); }
+[data-slot='calendar'] button[data-selected-single='true'],
+[data-slot='calendar'] button[data-range-start='true'],
+[data-slot='calendar'] button[data-range-end='true'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+[data-slot='calendar'] button[data-selected-single='true']:hover { background: var(--foreground); color: var(--background); }
+[data-slot='calendar'] button:disabled { opacity: .35; }
+[data-slot='calendar'] button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+[data-slot='calendar'] button:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: -2px; box-shadow: none; }

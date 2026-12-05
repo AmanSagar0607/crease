@@ -50,7 +50,7 @@ function ReportDatePicker({ label, value, max, onChange }: {
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className={s.dateCalendar}>
-        <Calendar mode="single" selected={selected} defaultMonth={selected} disabled={{ after: parseISO(max) }}
+        <Calendar captionLayout="dropdown" mode="single" selected={selected} defaultMonth={selected} disabled={{ after: parseISO(max) }}
           onSelect={date => {
             if (!date) return;
             onChange(format(date, 'yyyy-MM-dd'));
