@@ -69,7 +69,7 @@
     var(--ai-line) 0 var(--timeline-start, 0%),
     var(--ai-muted) var(--timeline-start, 0%) var(--timeline-end, 100%),
     var(--ai-line) var(--timeline-end, 100%) 100%);
-  mask-image: repeating-linear-gradient(to right, black 0 2px, transparent 2px 12px);
+  mask-image: repeating-linear-gradient(to right, black 0 2px, transparent 2px 10px);
   pointer-events: none;
 }
 .rangeWindow {
@@ -281,3 +281,7 @@
 .tooltipExpandButton:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 2px; }
 .tooltipExpandButton:focus:not(:focus-visible) { outline: none; }
 .timelineControls > button[aria-pressed='true'] { background: var(--secondary); color: var(--foreground); }
+
+.rangeTrack { height: 40px; border-radius: 6px; }
+.rangeTrack::before { inset-block: 6px; }
+.rangeHandle i { width: 3px; height: 28px; border-radius: 2px; }
