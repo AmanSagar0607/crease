@@ -2,6 +2,8 @@
 .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .header h3 { margin: 0; font-size: 15px; }
 .header > button { width: auto; max-width: 65%; }
+.header > button:focus { outline: none; box-shadow: none; }
+.header > button:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 3px; border-color: var(--border); }
 .gauge { display: flex; justify-content: center; padding-top: 20px; }
 .gauge span { color: var(--muted-foreground); font-size: 12px; }
 .value { display: block; font-size: 36px; line-height: 1.2; letter-spacing: -.03em; }
@@ -12,7 +14,13 @@
 .metricMenu [data-slot='select-item']:focus, .metricMenu [data-slot='select-item'][data-highlighted] { background: var(--secondary); color: var(--foreground); }
 .metricMenu [data-slot='select-item'] * { color: inherit !important; }
 
-.singleTrend { margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--secondary); color: var(--color-blue-500); }
+.singleTrend { margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--secondary); color: var(--foreground); }
 .trendLabel { display: block; margin-bottom: 12px; color: var(--foreground); font-size: 12px; font-weight: 500; }
 .fullChart { display: block; width: 100%; height: 80px; overflow: visible; }
 .chartDates { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--muted-foreground); font-size: 10px; }
+.plot { position: relative; touch-action: pan-y; }
+.plot:focus { outline: none; }
+.plot:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 4px; border-radius: 4px; }
+.chartTooltip { position: absolute; top: 0; right: 0; max-width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--popover); color: var(--popover-foreground); box-shadow: 0 4px 12px rgb(0 0 0 / 12%); pointer-events: none; font-size: 11px; }
+.chartTooltip > span { color: var(--muted-foreground); }
+.chartTooltip > div { display: flex; justify-content: space-between; gap: 20px; }
