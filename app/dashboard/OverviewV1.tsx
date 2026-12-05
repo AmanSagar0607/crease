@@ -333,7 +333,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     ai={trafficView === 'human' ? undefined : explorer?.current ?? null}
                     animate={previewMotion} animationActive={chartVisible} reducedMotion={reducedMotion} />
                 </div>
-                <div className={`${aiStyles.root} ${aiStyles.chartTile}`}>
+                <div className={`${aiStyles.root} ${s.timelineWrapper}`}>
                   <OverviewRange full={full} range={range} minimum={minimum} step={minimum} timezone="UTC"
                     onPreview={setPreviewRange} onCommit={commitRange}
                     controls={<ButtonGroup className={aiStyles.timelineControls} aria-label="Timeline range and zoom">
