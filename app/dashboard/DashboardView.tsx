@@ -660,7 +660,6 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
     return { byAlpha3: countryCounts, total: rows.reduce((sum, row) => sum + row.count, 0) };
   }, [rows]);
   const visible = rows.slice(0, 6);
-  const unknown = rows.find((row) => row.label.trim().toLowerCase() === 'unknown');
   const colors = COUNTRY_MAP_COLORS[theme];
   const fillPaint = useMemo(() => ({
     'fill-color': [
@@ -804,7 +803,6 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
               <strong>{hover.name}</strong>
               <span>{hover.visitors.toLocaleString()} {hover.visitors === 1 ? 'visitor' : 'visitors'}</span>
             </div>}
-            {unknown && <span className={s.countryMapNote}>Unknown locations · {compact(unknown.count)}</span>}
           </div>
             </TabsContent>
           </Tabs>
