@@ -266,6 +266,7 @@
 .emptyReport p { margin: 0; max-width: 420px; font-size: 12px; }
 
 .tooltipRows { min-width: 0; }
+.chartTooltip { background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); }
 .tooltipRows[data-expanded] { max-height: min(240px, 40vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-inline-end: 6px; }
 .tooltipRows p { display: flex; align-items: center; gap: 7px; margin: 6px 0; }
 .tooltipRows p > i { width: 3px; height: 12px; flex: none; border-radius: 2px; }
