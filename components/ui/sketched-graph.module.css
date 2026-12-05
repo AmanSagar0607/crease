@@ -1,0 +1,18 @@
+.root { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--foreground); }
+.header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.header h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.header p { margin: 6px 0 0; color: var(--muted-foreground); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px 20px; padding: 0; margin: 0; list-style: none; color: var(--muted-foreground); font-size: 13px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 24px; flex: none; }
+.solid { border-top: 2px solid var(--foreground); }
+.dashed { border-top: 1px dashed var(--muted-foreground); }
+.hatched { height: 12px; border: 1px solid var(--muted-foreground); background: repeating-linear-gradient(135deg, transparent 0 5px, var(--muted-foreground) 5px 6px); }
+.chart { height: 320px; width: 100%; aspect-ratio: auto; padding: 8px 8px 4px; }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; border-top: 1px solid var(--border); }
+.totals > div { padding: 20px 24px; }
+.totals > div + div { border-inline-start: 1px solid var(--border); }
+.totals dt, .totals p { color: var(--muted-foreground); font-size: 12px; margin: 0; }
+.totals dd { margin: 6px 0; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { padding: 60px 24px; text-align: center; color: var(--muted-foreground); }
+@media(max-width: 560px) { .header { padding: 16px; } .chart { height: 260px; } .totals { grid-template-columns: 1fr; } .totals > div + div { border-inline-start: 0; border-top: 1px solid var(--border); } }
