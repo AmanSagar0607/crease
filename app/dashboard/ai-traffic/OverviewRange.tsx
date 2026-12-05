@@ -39,9 +39,10 @@ export default function OverviewRange({ controls, full, range, minimum, step, ti
     onPreview(null);
   };
   useEffect(() => {
+    // Live preview rerenders the parent without changing the committed bounds.
     if (gesture.current) cancel();
     else paint(range);
-  }, [range, full, timezone]);
+  }, [range.from, range.to, full.from, full.to, timezone]);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !event.isPrimary || gesture.current) return;
