@@ -33,6 +33,7 @@ export default function OverviewStats({ report, pageviews = [] }: { report: Repo
   const hatch = chartId + '-trend';
   const inspected = inspection?.scope === scope ? Math.min(inspection.index, series.length - 1) : -1;
   const selected = inspected >= 0 ? series[inspected] : null;
+  const tooltipPosition = series.length === 1 ? 50 : Math.max(0, inspected) / Math.max(1, series.length - 1) * 100;
   const dateLabel = (date: string) => new Date(date.slice(0, 10) + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   return <section className={s.card} aria-label="Overview statistics">
     <header className={s.header}><h3>Overview</h3>
@@ -67,7 +68,7 @@ export default function OverviewStats({ report, pageviews = [] }: { report: Repo
         <path d={path} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
         {selected && <><line x1={series.length === 1 ? 300 : inspected / (series.length - 1) * 600} x2={series.length === 1 ? 300 : inspected / (series.length - 1) * 600} y1="0" y2="100" stroke="var(--muted-foreground)" strokeDasharray="3 4" /><circle cx={series.length === 1 ? 300 : inspected / (series.length - 1) * 600} cy={90 - selected.value / max * 76} r="3" fill="var(--foreground)" stroke="var(--card)" /></>}
       </motion.svg>
-      {selected && <div className={s.chartTooltip} role="status"><span>{dateLabel(selected.date)} · UTC</span><div>{label}<strong>{display(selected.value)}</strong></div></div>}
+      {selected && <div className={s.chartTooltip} style={{ left: `${tooltipPosition}%`, transform: `translateX(-${tooltipPosition}%)` }} role="status"><span>{dateLabel(selected.date)} · UTC</span><div>{label}<strong>{display(selected.value)}</strong></div></div>}
       </div> : <small className={s.noTrend}>No daily data</small>}
       {series.length > 0 && <div className={s.chartDates}><span>{series[0].date.slice(0, 10)}</span><span>{series.at(-1)!.date.slice(0, 10)}</span></div>}
     </div>

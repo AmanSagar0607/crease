@@ -26,6 +26,6 @@
 .plot { position: relative; touch-action: pan-y; }
 .plot:focus { outline: none; }
 .plot:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 4px; border-radius: 4px; }
-.chartTooltip { position: absolute; top: 0; right: 0; max-width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--popover); color: var(--popover-foreground); box-shadow: 0 4px 12px rgb(0 0 0 / 12%); pointer-events: none; font-size: 11px; }
+.chartTooltip { position: absolute; top: 0; width: max-content; max-width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--popover); color: var(--popover-foreground); box-shadow: 0 4px 12px rgb(0 0 0 / 12%); pointer-events: none; font-size: 11px; }
 .chartTooltip > span { color: var(--muted-foreground); }
 .chartTooltip > div { display: flex; justify-content: space-between; gap: 20px; }
