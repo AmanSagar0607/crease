@@ -356,7 +356,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
 
               {(report.acquisition.length > 0 || report.landing_pages.length > 0 || report.recent_activity.length > 0) && <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
                 <div className={s.sectionHead}>
-                  <div><span className={s.eyebrow}>EXPLORE</span><SectionHeading id="quick-insights-title" icon={<Compass aria-hidden="true" />}>Traffic details</SectionHeading><p>Switch between your top sources, entry pages, and latest activity.</p></div>
+                  <div><span className={s.eyebrow}>EXPLORE</span><SectionHeading id="quick-insights-title" icon={<Compass aria-hidden="true" />}>Traffic details</SectionHeading></div>
                 </div>
                 <div className={s.insightTabs} data-reui-tabs role="tablist" aria-label="Traffic details" onKeyDown={(event) => {
                   const tabs = insightTabs.map(([key]) => key);
