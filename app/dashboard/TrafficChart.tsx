@@ -9,6 +9,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { ChartTooltip as AgentTooltip } from './ai-traffic/AiTrafficChart';
 import aiStyles from './ai-traffic/ai-traffic.module.css';
 import type { PlotPoint } from './ai-traffic/data';
+import AiProviderIcon from './ai-traffic/AiProviderIcon';
 import { agentLabel } from './ai-traffic/data';
 import { canonicalSeriesKey, resolveSeriesStyle } from './ai-traffic/series-theme';
 import type { Period } from './ai-traffic/data';
@@ -44,6 +45,11 @@ export default function TrafficChart({
   animationActive = false,
   reducedMotion = false,
 }: TrafficChartProps) {
+  const [legendExpanded, setLegendExpanded] = useState(false);
+  const [hoveredAgent, setHoveredAgent] = useState<string | null>(null);
+  const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
+  const highlightedAgent = hoveredAgent ?? selectedAgent;
+  const legendId = useId();
   const [tooltipIndex, setTooltipIndex] = useState<number | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipHovered = useRef(false);
@@ -92,13 +98,31 @@ export default function TrafficChart({
   }
 
   return (
-    <div className={styles.chartBody} onKeyDown={event => { if (event.key === "Escape") { tooltipHovered.current = false; keepTooltipOpen(); setTooltipIndex(null); } }}>
+    <div className={styles.chartBody} onKeyDown={event => { if (event.key === "Escape") { tooltipHovered.current = false; keepTooltipOpen(); setTooltipIndex(null); setSelectedAgent(null); setHoveredAgent(null); } }}>
       {ai === null && <p className={styles.sparseNote}>Crawler time-series data is unavailable for this report.</p>}
       {ai?.truncated && <p className={styles.sparseNote}>Crawler counts show the loaded subset. Narrow the report dates for more detail.</p>}
       <div className={styles.legend} aria-label="Chart legend">
         {showHuman && <><span className={styles.visitors}><i aria-hidden="true" />Visitors</span>
         <span className={styles.sessions}><i aria-hidden="true" />Sessions</span></>}
-        {ai && !showHuman && [...agents.values()].map(agent => <span key={agent.key}><i className={styles.crawlerSwatch} style={{ background: agent.color, opacity: 1 }} aria-hidden="true" />{agent.name}</span>)}
+        {ai && !showHuman && <div className={styles.agentLegend}>
+          <div id={legendId} className={styles.agentLegendRows} data-expanded={legendExpanded || undefined}>
+            {(legendExpanded ? [...agents.values()] : [...agents.values()].slice(0, 5)).map(agent => (
+              <button key={agent.id} type="button" className={styles.agentLegendButton}
+                aria-pressed={selectedAgent === agent.id}
+                onMouseEnter={() => setHoveredAgent(agent.id)} onMouseLeave={() => setHoveredAgent(null)}
+                onFocus={() => setHoveredAgent(agent.id)} onBlur={() => setHoveredAgent(null)}
+                onClick={() => setSelectedAgent(current => current === agent.id ? null : agent.id)}>
+                <AiProviderIcon name={agent.id} size={18} />
+                <i className={styles.crawlerSwatch} style={{ background: agent.color, opacity: 1 }} aria-hidden="true" />
+                {agent.name}
+              </button>
+            ))}
+          </div>
+          {agents.size > 5 && <button type="button" className={styles.legendToggle} aria-expanded={legendExpanded}
+            aria-controls={legendId} onClick={() => setLegendExpanded(value => !value)}>
+            {legendExpanded ? 'Show less' : `Show ${agents.size - 5} more`}
+          </button>}
+        </div>}
         {ai && <span><i className={styles.crawlerSwatch} aria-hidden="true" />Crawler requests{showHuman ? " (right axis)" : ""}</span>}
         {showHuman && <span className={styles.previous}><i aria-hidden="true" />Previous period</span>}
       </div>
@@ -156,8 +180,8 @@ export default function TrafficChart({
               fillOpacity={0.5} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />}
             {ai && !showHuman && [...agents.values()].map(agent => <Area key={agent.key} yAxisId="crawler"
               dataKey={agent.key} name={agent.name} type="monotone" stroke={agent.color}
-              fill={`url(#${gradientId}-${agent.key})`} strokeWidth={1.5} dot={singleDay} isAnimationActive={false} />)}
-            {ai && !showHuman && <Line yAxisId="crawler" dataKey="crawlerRequests" name="Total requests"
+              fill={`url(#${gradientId}-${agent.key})`} strokeWidth={highlightedAgent === agent.id ? 3 : 1.5} strokeOpacity={highlightedAgent && highlightedAgent !== agent.id ? .15 : 1} fillOpacity={highlightedAgent && highlightedAgent !== agent.id ? .1 : 1} dot={singleDay} isAnimationActive={false} />)}
+            {ai && !showHuman && <Line yAxisId="crawler" dataKey="crawlerRequests" name="Total requests" strokeOpacity={highlightedAgent ? .2 : 1}
               type="monotone" stroke="var(--foreground)" strokeWidth={2.5} dot={singleDay} isAnimationActive={false} />}
             <ChartTooltip
               active={ai && !showHuman && tooltipIndex !== null ? true : undefined}
