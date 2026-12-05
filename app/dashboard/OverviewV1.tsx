@@ -10,6 +10,11 @@ import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionM
 import s from './overview-v1.module.css';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { getExplorer } from './ai-traffic/data';
+import OverviewRange from './ai-traffic/OverviewRange';
+import { DAY, HOUR, clampWindow, fitWindow, zoomWindow, type WindowRange } from './ai-traffic/chart-model';
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+import aiStyles from './ai-traffic/ai-traffic.module.css';
 import TrafficChart from './TrafficChart';
 import AiTrafficCard from './ai-traffic/AiTrafficCard';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
@@ -139,7 +144,27 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
   const [chartVisible, setChartVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const overviewRef = useRef<HTMLElement>(null);
+  const [selection, setSelection] = useState<{ scope: string; range: WindowRange }>();
+  const [previewRange, setPreviewRange] = useState<WindowRange | null>(null);
   const chartRef = useRef<HTMLElement>(null);
+  const explorer = getExplorer(report?.ai_traffic);
+  const full = { from: Date.parse(report?.start ?? ''), to: Date.parse(report?.end ?? '') + DAY };
+  const scope = [projectId, report?.start, report?.end].join(':');
+  const minimum = Math.min(full.to - full.from, report?.start === report?.end ? HOUR : DAY);
+  const range = selection?.scope === scope ? clampWindow(selection.range, full, minimum) : full;
+  const displayedRange = previewRange ?? range;
+  const commitRange = (next: WindowRange) => {
+    setSelection({ scope, range: next });
+    setPreviewRange(null);
+  };
+  const fit = () => commitRange(fitWindow([
+    ...(report?.series.map(point => ({ date: point.date, total: point.visitors + point.sessions })) ?? []),
+    ...(explorer?.current.crawler_buckets.map(point => ({ date: point.date, total: point.requests })) ?? []),
+  ].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)), full));
+  const visibleSeries = report?.series.filter(point => {
+    const start = Date.parse(point.date);
+    return start < displayedRange.to && start + (point.date.includes('T') ? HOUR : DAY) > displayedRange.from;
+  }) ?? [];
   const acquisition = useMemo(() => {
     const needle = sourceSearch.trim().toLocaleLowerCase();
     const rows = report?.acquisition ?? [];
@@ -284,14 +309,24 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   <TabsTrigger value="ai">AI traffic</TabsTrigger>
                 </TabsList>
                 <TabsContent value="combined">
-                  <TrafficChart data={report.series} sparse={sparse} ai={getExplorer(report.ai_traffic)?.current ?? null} />
+                  <TrafficChart data={visibleSeries} sparse={sparse} ai={explorer?.current ?? null} />
                 </TabsContent>
                 <TabsContent value="human">
-                  <TrafficChart data={report.series} sparse={sparse} animate={previewMotion} animationActive={chartVisible} reducedMotion={reducedMotion} />
+                  <TrafficChart data={visibleSeries} sparse={sparse} animate={previewMotion} animationActive={chartVisible} reducedMotion={reducedMotion} />
                 </TabsContent>
                 <TabsContent value="ai">
-                  <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} />
+                  <AiTrafficCard projectId={projectId} report={report.ai_traffic} start={report.start} end={report.end} model={model} loading={loading} error={error} onRefresh={onRetry} sharedRange={displayedRange} onSharedRangeChange={commitRange} />
                 </TabsContent>
+                <div className={aiStyles.root}>
+                  <OverviewRange full={full} range={range} minimum={minimum} step={minimum} timezone="UTC"
+                    onPreview={setPreviewRange} onCommit={commitRange}
+                    controls={<ButtonGroup className={aiStyles.timelineControls} aria-label="Timeline range and zoom">
+                      <Button variant="outline" size="sm" onClick={() => commitRange(full)}>Full range</Button>
+                      <Button variant="outline" size="icon-sm" aria-label="Zoom out" onClick={() => commitRange(zoomWindow(range, full, 2, undefined, minimum))}>−</Button>
+                      <Button variant="outline" size="icon-sm" aria-label="Zoom in" onClick={() => commitRange(zoomWindow(range, full, .5, undefined, minimum))}>+</Button>
+                      <Button variant="outline" size="sm" onClick={fit}>Fit</Button>
+                    </ButtonGroup>} />
+                </div>
               </Tabs>
             </section>
             {devices && <div className={s.audience}>{devices}</div>}

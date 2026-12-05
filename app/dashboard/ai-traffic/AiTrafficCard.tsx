@@ -1,4 +1,5 @@
 'use client';
+import type { WindowRange } from './chart-model';
 import { AiTrafficSkeleton } from '../loading-ui';
 import { Children, cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Popover } from 'radix-ui';
@@ -19,14 +20,14 @@ import dynamic from 'next/dynamic';
 const ColorDiagnostics = process.env.NODE_ENV !== 'production' ? dynamic(() => import('./ColorDiagnostics')) : () => null;
 import ProviderIconScope from './ProviderIconScope';
 
-export type AiTrafficCardProps={projectId?:string;report?:AiTrafficReport|null;start:string;end:string;model:AttributionModel;loading?:boolean;error?:string;onRefresh?:()=>void;allowKeyActions?:boolean;colorPreferences?:StyleContext};
+export type AiTrafficCardProps={projectId?:string;report?:AiTrafficReport|null;start:string;end:string;model:AttributionModel;loading?:boolean;error?:string;onRefresh?:()=>void;allowKeyActions?:boolean;colorPreferences?:StyleContext;sharedRange?:WindowRange;onSharedRangeChange?:(range:WindowRange)=>void};
 const CATEGORY_ICONS={all:Bot,answers:Sparkles,indexing:Search,training:Brain,search:Search,other:Bot};
 function saveBlob(blob:Blob,name:string){const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export function AiTrafficTabs({value,onChange,children,label,panelId}:{value:string;onChange:(value:string)=>void;children:React.ReactNode;label:string;panelId?:string}) {return <Tabs value={value} onValueChange={onChange}><TabsList className={s.tabStrip} aria-label={label}>{Children.map(children,child=>isValidElement<{value:string;id?:string;'aria-controls'?:string}>(child)?cloneElement(child,{'aria-controls':panelId,id:`${panelId}-${label.replaceAll(' ','-')}-${child.props.value}`}):child)}</TabsList></Tabs>;}
 export function InsightsStrip({facts}:{facts:{text:string;onClick:()=>void;color?:string;id?:string}[]}) {return facts.length?<div className={s.insights} aria-label="Observed AI traffic insights">{facts.map((fact,index)=><button type="button" key={index} data-color-key={fact.id} data-color-part={fact.id?"summary chip":undefined} style={fact.color?{background:`color-mix(in srgb, ${fact.color} 12%, var(--ai-paper))`}:undefined} onClick={fact.onClick}><Sparkles size={12}/>{fact.text}</button>)}</div>:null;}
-export default function AiTrafficCard({projectId,report,start,end,model,loading=false,error='',onRefresh,allowKeyActions=true,colorPreferences}:AiTrafficCardProps){
+export default function AiTrafficCard({projectId,report,start,end,model,loading=false,error='',onRefresh,allowKeyActions=true,colorPreferences,sharedRange,onSharedRangeChange}:AiTrafficCardProps){
   const panelId=useId();
-  const explorer=getExplorer(report),{view,update,shaped,full,fitted,window:chartWindow,setPixels,daily}=useAiTrafficView(explorer,start,end,colorPreferences),[hovered,setHovered]=useState<string|null>(null),[requestsOpen,setRequestsOpen]=useState(false),[notice,setNotice]=useState(''),[updated,setUpdated]=useState<number|null>(null),[age,setAge]=useState(0),chartRef=useRef<HTMLDivElement>(null);
+  const explorer=getExplorer(report),{view,update,shaped,full,fitted,window:chartWindow,setPixels,daily}=useAiTrafficView(explorer,start,end,colorPreferences,sharedRange,onSharedRangeChange),[hovered,setHovered]=useState<string|null>(null),[requestsOpen,setRequestsOpen]=useState(false),[notice,setNotice]=useState(''),[updated,setUpdated]=useState<number|null>(null),[age,setAge]=useState(0),chartRef=useRef<HTMLDivElement>(null);
   const rootRef=useRef<HTMLElement>(null);
   const days=Math.round((Date.parse(end)-Date.parse(start))/86400000)+1;
   useEffect(()=>{if(report){setUpdated(Date.now());setAge(0);}},[report]);
@@ -54,7 +55,7 @@ export default function AiTrafficCard({projectId,report,start,end,model,loading=
       <div className={s.body}><div className={s.chartTile}>
       <div className={s.metricLine}><strong>{shaped.total.toLocaleString()}</strong><span>{shaped.metric==='requests'?'requests':shaped.metric==='pages'?'unique pages':shaped.metric==='crawlers'?'unique crawlers':shaped.metric==='sessions'?'sessions':'visitors'}</span>{(view.selected!==null||view.excluded.length>0)&&<button type="button" onClick={()=>update({selected:null,pinned:null})}>Clear filters <X size={12}/></button>}</div>
       <InsightsStrip facts={facts}/>
-      <ExplorerChart points={shaped.points} overview={daily?.points??[]} series={shaped.series} sourceBuckets={shaped.sourceBuckets} highlighted={highlighted} onHighlight={setHovered} metric={shaped.metric} granularity={shaped.granularity} chartRef={chartRef} view={view} update={update} full={full} fitted={fitted} window={chartWindow} onWidth={setPixels}/></div>{shaped.rankings.length > 0 && <RankedList pages={pages} referralMetric={view.metric === 'sessions' ? 'Sessions' : 'Visitors'} rows={shaped.rankings} total={shaped.total} grouping={view.grouping} highlighted={highlighted} pinned={view.pinned} onHighlight={setHovered} onPin={pinned=>update({pinned})} compare={view.compare} crawlerView={view.tab==='crawlers'}/>}</div>
+      <ExplorerChart points={shaped.points} overview={daily?.points??[]} series={shaped.series} sourceBuckets={shaped.sourceBuckets} highlighted={highlighted} onHighlight={setHovered} metric={shaped.metric} granularity={shaped.granularity} chartRef={chartRef} view={view} update={update} full={full} fitted={fitted} window={chartWindow} onWidth={setPixels} hideTimeline={Boolean(sharedRange)}/></div>{shaped.rankings.length > 0 && <RankedList pages={pages} referralMetric={view.metric === 'sessions' ? 'Sessions' : 'Visitors'} rows={shaped.rankings} total={shaped.total} grouping={view.grouping} highlighted={highlighted} pinned={view.pinned} onHighlight={setHovered} onPin={pinned=>update({pinned})} compare={view.compare} crawlerView={view.tab==='crawlers'}/>}</div>
     </>}
     </div>
     {process.env.NODE_ENV!=='production'&&<ColorDiagnostics rootRef={rootRef} series={shaped?.series??[]} grouping={view.grouping} preferences={colorPreferences}/>}

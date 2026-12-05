@@ -11,6 +11,7 @@ import { AreaGradient, areaGradientStops } from '../AreaGradient';
 import OverviewRange from './OverviewRange';
 
 type Props = {
+  hideTimeline?: boolean;
   points: PlotPoint[]; overview: PlotPoint[]; series: ChartSeries[]; sourceBuckets: {id:string;dates:number[]}[]; highlighted: string | null; onHighlight: (id: string | null) => void;
   metric: string; granularity: string; chartRef: React.RefObject<HTMLDivElement | null>; view: ViewState;
   update: (changes: Partial<ViewState>) => void; full: WindowRange; fitted: WindowRange; window: WindowRange; onWidth: (width: number) => void;
@@ -59,7 +60,7 @@ function CanvasPlot({ points, series, max, type, stacked, highlighted }: { point
   return <canvas ref={ref} className={s.denseCanvas} aria-hidden="true" />;
 }
 
-export default function ExplorerChart({ points, overview, series, sourceBuckets, highlighted, onHighlight, metric, granularity, chartRef, view, update, full, fitted, window: range, onWidth }: Props) {
+export default function ExplorerChart({ points, overview, series, sourceBuckets, highlighted, onHighlight, metric, granularity, chartRef, view, update, full, fitted, window: range, onWidth, hideTimeline }: Props) {
   const gradientId = useId();
   const [previewRange, setPreviewRange] = useState<WindowRange | null>(null);
   const displayedRange = previewRange ?? range;
@@ -177,7 +178,7 @@ export default function ExplorerChart({ points, overview, series, sourceBuckets,
       <div ref={selection} className={s.dragSelection} hidden /><div ref={crosshair} className={s.hoverLine} hidden aria-hidden="true" /><div ref={hover} className={`${s.denseTooltip} ${s.chartTooltip}`} hidden />
       {!nonempty && <div className={s.emptyChart}><strong>No {metric === 'requests' ? 'crawler requests' : 'activity'} in this window.</strong><span>Try the full range or clear your filters.</span></div>}{active && <div className={s.keyboardTooltip}><ChartTooltip active payload={[{ payload: active }]} series={series} hourly={hourly} timezone={timezone} bucketEnd={bucketEnd(active)} onSeeAll={seeAll} /></div>}
     </div>
-    {(overview.length > 14 || range.from > full.from || range.to < full.to) ? <OverviewRange controls={timelineControls} full={full} range={range} minimum={minimum} step={bucket} timezone={timezone} onPreview={setPreviewRange} onCommit={next => { commit(next); setPreviewRange(null); }} /> : <div className={s.timelineStandalone}>{timelineControls}</div>}
+    {!hideTimeline && ((overview.length > 14 || range.from > full.from || range.to < full.to) ? <OverviewRange controls={timelineControls} full={full} range={range} minimum={minimum} step={bucket} timezone={timezone} onPreview={setPreviewRange} onCommit={next => { commit(next); setPreviewRange(null); }} /> : <div className={s.timelineStandalone}>{timelineControls}</div>)}
     <div className={s.chartFooter}><p className={s.lowData}>{nonempty > 0 && nonempty < 3 ? `Only ${nonempty} ${granularity}${nonempty === 1 ? '' : 's'} of activity so far. Showing the ${granularity}s with data. Trends appear after about a week.` : 'Drag to pan · Shift+drag to zoom · Ctrl/⌘+wheel to zoom · Shift+arrows to inspect'}</p></div>
     {view.timezone === 'local' && <p className={s.lowData}>Local days group available UTC hour buckets by their start time. Hour boundaries remain UTC; partial hours cannot be split.</p>}
     {view.smallMultiples && <div className={s.smallMultiples}>{series.filter(row => row.id !== '__other').slice(0, 9).map(row => <button type="button" key={row.id} aria-pressed={view.pinned === row.id} onClick={() => update({ pinned: view.pinned === row.id ? null : row.id })}><span>{row.name}</span><ResponsiveContainer width="100%" height={100}><AreaChart data={visible} syncId="ai-small-multiples" accessibilityLayer={false}><XAxis dataKey="date" hide /><YAxis domain={[0, 'auto']} hide /><Area type="monotone" dataKey={row.key} stroke={row.color} fill={row.color} fillOpacity={.15} isAnimationActive={false} /></AreaChart></ResponsiveContainer></button>)}</div>}
