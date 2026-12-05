@@ -16,7 +16,7 @@ import { DAY, HOUR, clampWindow, fitWindow, zoomWindow, type WindowRange } from 
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import aiStyles from './ai-traffic/ai-traffic.module.css';
-import SectionTab from './SectionTab';
+import { ChevronDown } from 'lucide-react';
 import TrafficChart from './TrafficChart';
 import SourceDetails, { MissingAttribution } from './SourceDetails';
 import { attributionValue, sourceDescription, sourceLabel } from './attribution';
@@ -315,11 +315,12 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             {audience && <div className={s.audience}>{audience}</div>}
             <section ref={chartRef} className={`${s.chart} ${s.trafficCard}`} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <header className={s.trafficHeader}>
-                <SectionTab title="Traffic overview" expanded={trafficDescriptionOpen} controls="traffic-description"
-                  onToggle={() => setTrafficDescriptionOpen(open => !open)} />
-                <div id="traffic-description" className={s.trafficDescription} hidden={!trafficDescriptionOpen}>
-                  <p>Human visits and automated requests over the selected period.</p>
-                </div>
+                <h3 className={s.sectionTabWrapper} data-align="center">
+                  <span className={s.sectionTab}>
+                    <span>Traffic overview</span>
+                    <span className={s.sectionTabAction} aria-hidden="true"><ChevronDown size={16} /></span>
+                  </span>
+                </h3>
               </header>
               <Tabs value={trafficView} onValueChange={value => setTrafficView(value as typeof trafficView)}>
                 <TabsList aria-label="Traffic view">
