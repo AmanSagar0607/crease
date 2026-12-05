@@ -9,7 +9,8 @@ import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
 import s from './overview-v1.module.css';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getExplorer } from './ai-traffic/data';
+import RankedList from './ai-traffic/RankedList';
+import { DEFAULT_VIEW, shapeTraffic, sourcePages, getExplorer } from './ai-traffic/data';
 import OverviewRange from './ai-traffic/OverviewRange';
 import { DAY, HOUR, clampWindow, fitWindow, zoomWindow, type WindowRange } from './ai-traffic/chart-model';
 import { Button } from '@/components/ui/button';
@@ -144,6 +145,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
   const [reducedMotion, setReducedMotion] = useState(false);
   const overviewRef = useRef<HTMLElement>(null);
   const [trafficView, setTrafficView] = useState<"combined" | "human" | "ai">("combined");
+  const [pinnedAgent, setPinnedAgent] = useState<string | null>(null);
   const [selection, setSelection] = useState<{ scope: string; range: WindowRange }>();
   const [previewRange, setPreviewRange] = useState<WindowRange | null>(null);
   const chartRef = useRef<HTMLElement>(null);
@@ -165,6 +167,15 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
     const start = Date.parse(point.date);
     return start < displayedRange.to && start + (point.date.includes('T') ? HOUR : DAY) > displayedRange.from;
   }) ?? [];
+  const visibleAgents = useMemo(() => {
+    if (!explorer || !report) return null;
+    const current = { ...explorer.current, crawler_buckets: explorer.current.crawler_buckets.filter(bucket => {
+      const timestamp = Date.parse(bucket.date);
+      return timestamp >= displayedRange.from && timestamp < displayedRange.to;
+    }) };
+    return shapeTraffic({ ...explorer, current }, DEFAULT_VIEW, report.start, report.end);
+  }, [explorer, report, displayedRange.from, displayedRange.to]);
+  const agentPages = explorer && pinnedAgent ? sourcePages(explorer, DEFAULT_VIEW, pinnedAgent, displayedRange) : [];
   const acquisition = useMemo(() => {
     const needle = sourceSearch.trim().toLocaleLowerCase();
     const rows = report?.acquisition ?? [];
@@ -322,6 +333,10 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       <Button variant="outline" size="icon-sm" aria-label="Zoom in" onClick={() => commitRange(zoomWindow(range, full, .5, undefined, minimum))}>+</Button>
                       <Button variant="outline" size="sm" onClick={fit}>Fit</Button>
                     </ButtonGroup>} />
+                  {trafficView === 'ai' && visibleAgents && visibleAgents.rankings.length > 0 && <RankedList
+                    pages={agentPages} referralMetric="Visitors" rows={visibleAgents.rankings} total={visibleAgents.total}
+                    grouping="sources" highlighted={null} pinned={pinnedAgent} onHighlight={() => {}}
+                    onPin={setPinnedAgent} compare={false} crawlerView />}
                 </div>
               </Tabs>
             </section>
