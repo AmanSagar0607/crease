@@ -1018,3 +1018,7 @@
 .dateCalendar { width: fit-content; max-width: calc(100vw - 24px); padding: 4px; --ring: var(--muted-foreground); }
 .dateCalendar button:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: -2px; }
 @media (max-width: 767px) { .datePickerField { flex: 1; } }
+
+.toolbar .toolbarRow { justify-content: safe center; }
+.toolbar .toolbarRow > [data-slot='filters'] { flex: 0 0 auto; width: auto; }
+.toolbar .customRange { justify-content: safe center; }
