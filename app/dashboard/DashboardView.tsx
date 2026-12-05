@@ -766,6 +766,11 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
         ) : rows.length ? (
           <>
           <div className={s.countryMapLayout}>
+          <Tabs unstyled defaultValue="map" className={s.countryMapColumn}>
+            <TabsList unstyled className={s.countryTabsList} aria-label="Map view">
+              <TabsTrigger unstyled className={s.countryTab} value="map">Map</TabsTrigger>
+            </TabsList>
+            <TabsContent unstyled value="map" className={s.countryMapTabPanel}>
           <div className={s.demographicMap} role="region" aria-label="Interactive map of visitors by country">
             <InteractiveMap
               blank
@@ -803,6 +808,8 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
             </div>}
             {unknown && <span className={s.countryMapNote}>Unknown locations · {compact(unknown.count)}</span>}
           </div>
+            </TabsContent>
+          </Tabs>
           <div className={s.countryMapDetails}>
         <TabsList unstyled className={s.countryTabsList} aria-label="Visitor geography view">
           <TabsTrigger unstyled className={s.countryTab} value="country">Country</TabsTrigger>

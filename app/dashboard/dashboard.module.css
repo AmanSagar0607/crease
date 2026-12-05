@@ -5087,3 +5087,11 @@
 .embeddedDashboard .breakdownCard > .cardTop { display: flex; flex-wrap: wrap; margin-top: -16px; }
 .embeddedDashboard .breakdownCard > .cardTop > h3 { flex: 1 1 100%; }
 .embeddedDashboard .breakdownCard > .cardTop > .cardCount { margin-left: auto; margin-top: 8px; }
+
+.countryMapLayout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 20px; }
+.countryMapColumn, .countryMapDetails { min-width: 0; }
+.countryMapColumn > [data-slot='tabs-list'] { margin-bottom: 12px; }
+.countryMapTabPanel { margin: 0; outline: none; }
+.countryMapDetails .countryTabPanel { min-height: 0; }
+.countryMapDetails .countryFullList { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 767px) { .countryMapLayout { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
