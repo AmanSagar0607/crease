@@ -316,6 +316,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               <header className={s.trafficHeader}>
                 <h3 className={s.sectionTabWrapper} data-align="center">
                   <span className={s.sectionTab}>
+                    <Activity size={16} aria-hidden="true" />
                     <span>Traffic overview</span>
                   </span>
                 </h3>
