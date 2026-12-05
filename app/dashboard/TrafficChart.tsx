@@ -130,6 +130,8 @@ export default function TrafficChart({
           }} id={legendId} className={styles.agentLegendRows} data-expanded={legendExpanded || undefined}>
             {rankedAgents.map(agent => (
               <button key={agent.id} type="button" className={styles.agentLegendButton}
+                data-muted={Boolean(highlightedAgent && highlightedAgent !== agent.id) || undefined}
+                data-highlighted={highlightedAgent === agent.id || undefined}
                 aria-pressed={selectedAgent === agent.id}
                 onMouseEnter={() => setHoveredAgent(agent.id)} onMouseLeave={() => setHoveredAgent(null)}
                 onFocus={() => setHoveredAgent(agent.id)} onBlur={() => setHoveredAgent(null)}
@@ -201,8 +203,8 @@ export default function TrafficChart({
               fillOpacity={0.5} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />}
             {ai && !showHuman && [...agents.values()].map(agent => <Area key={agent.key} yAxisId="crawler"
               dataKey={agent.key} name={agent.name} type="monotone" stroke={agent.color}
-              fill={`url(#${gradientId}-${agent.key})`} strokeWidth={highlightedAgent === agent.id ? 3 : 1.5} strokeOpacity={highlightedAgent && highlightedAgent !== agent.id ? .15 : 1} fillOpacity={highlightedAgent && highlightedAgent !== agent.id ? .1 : 1} dot={singleDay} isAnimationActive={false} />)}
-            {ai && !showHuman && <Line yAxisId="crawler" dataKey="crawlerRequests" name="Total requests" strokeOpacity={highlightedAgent ? .2 : 1}
+              fill={`url(#${gradientId}-${agent.key})`} strokeWidth={highlightedAgent === agent.id ? 3 : 1.5} opacity={highlightedAgent && highlightedAgent !== agent.id ? .08 : 1} dot={singleDay} isAnimationActive={false} />)}
+            {ai && !showHuman && <Line yAxisId="crawler" dataKey="crawlerRequests" name="Total requests" strokeOpacity={highlightedAgent ? .08 : 1}
               type="monotone" stroke="var(--foreground)" strokeWidth={2.5} dot={singleDay} isAnimationActive={false} />}
             <ChartTooltip
               active={ai && !showHuman && tooltipIndex !== null ? true : undefined}

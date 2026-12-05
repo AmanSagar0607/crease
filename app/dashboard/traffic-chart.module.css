@@ -50,3 +50,8 @@
 .legendToggle { border-color: var(--border); background: var(--card); font-size: 11px; }
 .legendToggle:hover { background: var(--secondary); color: var(--foreground); }
 @media (prefers-reduced-motion: reduce) { .agentLegendRows, .agentLegendButton, .legendToggle { transition: none; } }
+
+.agentLegendButton[data-muted] { opacity: .35; }
+.agentLegendButton[data-highlighted] { opacity: 1; background: var(--secondary); color: var(--foreground); border-color: var(--border); }
+.chartContainer :global(.recharts-area), .chartContainer :global(.recharts-line) { transition: opacity 150ms ease, stroke-opacity 150ms ease; }
+@media (prefers-reduced-motion: reduce) { .chartContainer :global(.recharts-area), .chartContainer :global(.recharts-line) { transition: none; } }
