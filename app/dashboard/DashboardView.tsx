@@ -876,12 +876,12 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
 
 function LocationRows({ children, label, hasMore = false, loading = false, onPage }: { children: ReactNode[]; label: string; hasMore?: boolean; loading?: boolean; onPage?: () => void }) {
   const [expanded, setExpanded] = useState(false);
-  const list = <ul className={s.countryFullList} aria-label={label}>{expanded ? children : children.slice(0, 5)}</ul>;
+  const list = <ul className={s.countryFullList} aria-label={label}>{expanded ? children : children.slice(0, 4)}</ul>;
   return <>
     {expanded ? <ScrollArea className={s.locationScroll}>{list}
       {hasMore && <Button type="button" variant="ghost" size="sm" onClick={onPage} disabled={loading}>{loading ? 'Loading…' : 'Load more locations'}</Button>}
     </ScrollArea> : list}
-    {(children.length > 5 || hasMore) && <div className={s.locationMore}><Button type="button" variant="outline" size="sm" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? 'Show less' : 'Show more'}</Button></div>}
+    {(children.length > 4 || hasMore) && <div className={s.locationMore}><Button type="button" variant="outline" size="sm" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? 'See less' : 'See more'}</Button></div>}
   </>;
 }
 
