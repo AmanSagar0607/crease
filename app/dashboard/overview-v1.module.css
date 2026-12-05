@@ -976,9 +976,9 @@
 .overview .sectionFooter { display: flex; justify-content: center; padding-top: 16px; }
 .overview .panel[id='pages'] > .centeredSectionHead { padding-bottom: 0; }
 
-.overview .sourceCampaignTools { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); align-items: end; gap: 12px; }
+.overview .sourceCampaignTools { display: grid; grid-template-columns: minmax(0, 60fr) minmax(0, 37.5fr); align-items: end; column-gap: 2.5%; row-gap: 12px; }
 .overview .sourceCampaignTools > label { min-width: 0; }
 .overview .sourceCampaignAction { margin: 0; min-width: 0; }
-.overview .sourceCampaignAction > button { width: 100%; min-height: 42px; height: auto; white-space: normal; line-height: 1.3; padding: 8px; gap: 6px; background: var(--foreground); color: var(--background); border-color: var(--foreground); font-weight: 600; }
+.overview .sourceCampaignAction > button { width: 100%; min-height: 42px; height: auto; white-space: nowrap; line-height: 1.3; padding: 8px; gap: 6px; background: var(--foreground); color: var(--background); border-color: var(--foreground); font-weight: 600; }
 .overview .sourceCampaignAction > button:hover { background: color-mix(in srgb, var(--foreground) 88%, var(--background)); }
 @media (max-width: 600px) { .overview .sourceCampaignTools { grid-template-columns: minmax(0, 1fr); } }

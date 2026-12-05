@@ -32,7 +32,7 @@ export default function CampaignLinkBuilder({ className }: { className?: string 
     catch { setMessage('Could not copy automatically. Select and copy the link below.'); }
   }
   return <Sheet>
-    <div className={`${s.campaignTrigger} ${className ?? ''}`}><SheetTrigger asChild><Button type="button" variant="outline" size="sm"><Plus aria-hidden="true" />Create a campaign link</Button></SheetTrigger></div>
+    <div className={`${s.campaignTrigger} ${className ?? ''}`}><SheetTrigger asChild><Button type="button" variant="outline" size="sm"><Plus aria-hidden="true" />Create campaign</Button></SheetTrigger></div>
     <SheetContent side="right" showCloseButton={false} className={s.campaignSheet}>
     <SheetHeader className={s.campaignHeader}>
       <div className={s.campaignTitleRow}>
