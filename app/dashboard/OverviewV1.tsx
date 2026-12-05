@@ -1,9 +1,10 @@
 'use client';
+import SectionHeading from './SectionHeading';
 import { DashboardSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Info, Users, Activity, Files, Target } from 'lucide-react';
+import { Info, Users, Activity, Files, Target, Compass, Megaphone, CircleDollarSign } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AnalyticsSection } from './navigation';
 import { display, displayPagePath, eventLabel, formatIstStamp, type AttributionModel, type Metrics, type Report } from './reporting';
@@ -314,12 +315,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
             {audience && <div className={s.audience}>{audience}</div>}
             <section ref={chartRef} className={`${s.chart} ${s.trafficCard}`} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <header className={s.trafficHeader}>
-                <h3 className={s.sectionTabWrapper} data-align="center">
-                  <span className={s.sectionTab}>
-                    <Activity size={16} aria-hidden="true" />
-                    <span>Traffic overview</span>
-                  </span>
-                </h3>
+                <SectionHeading icon={<Activity aria-hidden="true" />}>Traffic overview</SectionHeading>
               </header>
               <Tabs value={trafficView} onValueChange={value => setTrafficView(value as typeof trafficView)}>
                 <TabsList aria-label="Traffic view">
@@ -352,7 +348,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
 
               {(report.acquisition.length > 0 || report.landing_pages.length > 0 || report.recent_activity.length > 0) && <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
                 <div className={s.sectionHead}>
-                  <div><span className={s.eyebrow}>EXPLORE</span><h3 id="quick-insights-title">Traffic details</h3><p>Switch between your top sources, entry pages, and latest activity.</p></div>
+                  <div><span className={s.eyebrow}>EXPLORE</span><SectionHeading id="quick-insights-title" icon={<Compass aria-hidden="true" />}>Traffic details</SectionHeading><p>Switch between your top sources, entry pages, and latest activity.</p></div>
                 </div>
                 <div className={s.insightTabs} data-reui-tabs role="tablist" aria-label="Traffic details" onKeyDown={(event) => {
                   const tabs = insightTabs.map(([key]) => key);
@@ -393,7 +389,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>LANDING PAGES</span>
-                    <h3>First pages visited</h3>
+                    <SectionHeading icon={<Files aria-hidden="true" />}>Landing pages</SectionHeading>
                     <p>Entry pages for observed sessions</p>
                   </div>
                   <a
@@ -440,7 +436,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>RECENT ACTIVITY</span>
-                    <h3>Latest events</h3>
+                    <SectionHeading icon={<Activity aria-hidden="true" />}>Recent activity</SectionHeading>
                     <p>Event names and paths only</p>
                   </div>
                   <a
@@ -478,7 +474,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>ACQUISITION</span>
-                    <h3>Where visitors find you</h3>
+                    <SectionHeading icon={<Compass aria-hidden="true" />}>Acquisition</SectionHeading>
                     <p>Attributed by {model.replaceAll('_', ' ')}. Visits without source information are grouped as Direct / unattributed.</p>
                   </div>
                   <a
@@ -540,7 +536,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 <div className={s.sectionHead}>
                   <div>
                     <span className={s.eyebrow}>CAMPAIGNS</span>
-                    <h3>Campaign performance</h3>
+                    <SectionHeading icon={<Megaphone aria-hidden="true" />}>Campaign performance</SectionHeading>
                     <p>Observed campaign traffic</p>
                   </div>
                   <a
@@ -585,17 +581,17 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               </div>
               <div className={s.inactiveCards}>
                 {!conversionEvent && <article className={s.inactiveCard}>
-                  <h3>Conversion goals</h3>
+                  <SectionHeading icon={<Target aria-hidden="true" />}>Conversion goals</SectionHeading>
                   <p>Not configured. Add a goal to measure converted visitors and conversion rate.</p>
                   <a href="#goals" onClick={(event) => { event.preventDefault(); onNavigate('goals'); }}>Add a goal →</a>
                 </article>}
                 {report.campaigns.length === 0 && <article className={s.inactiveCard}>
-                  <h3>Campaigns</h3>
+                  <SectionHeading icon={<Megaphone aria-hidden="true" />}>Campaigns</SectionHeading>
                   <p>Campaign reporting appears when visitors arrive with UTM campaign parameters.</p>
                   <a href="#campaigns" onClick={(event) => { event.preventDefault(); onNavigate('campaigns'); }}>Campaign setup →</a>
                 </article>}
                 <article className={s.inactiveCard} id="revenue">
-                  <h3>Revenue</h3>
+                  <SectionHeading icon={<CircleDollarSign aria-hidden="true" />}>Revenue</SectionHeading>
                   <p>No verified revenue recorded. Browser events are never treated as revenue.</p>
                   <a href="#revenue" onClick={(event) => { event.preventDefault(); onNavigate('revenue'); }}>What’s required →</a>
                 </article>

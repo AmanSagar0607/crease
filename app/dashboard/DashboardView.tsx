@@ -1,4 +1,5 @@
 'use client';
+import SectionHeading from './SectionHeading';
 import { Spinner } from '@/components/ui/spinner';
 import { Empty, EmptyHeader, EmptyMedia, EmptyDescription } from '@/components/ui/empty';
 
@@ -755,7 +756,7 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
   return (
     <section className={`${s.breakdownCard} ${s.countryDemographic}`} aria-labelledby="country-demographic-title">
       <div className={s.cardTop}>
-        <h3 id="country-demographic-title"><GlobeIcon />Users by country</h3>
+        <SectionHeading id="country-demographic-title" icon={<GlobeIcon />}>Users by country</SectionHeading>
         <span className={s.cardCount}>{rows.length ? `${compact(total)} VISITORS` : 'NO DATA'}</span>
       </div>
       <Tabs unstyled value={view} onValueChange={changeGeoView} className={s.countryTabs}>

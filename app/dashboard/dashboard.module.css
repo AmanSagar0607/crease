@@ -5083,3 +5083,7 @@
 @media (max-width: 550px) {
   .countryMapDetails .countryLegend { grid-template-columns: minmax(0, 1fr); }
 }
+
+.embeddedDashboard .breakdownCard > .cardTop { display: flex; flex-wrap: wrap; margin-top: -16px; }
+.embeddedDashboard .breakdownCard > .cardTop > h3 { flex: 1 1 100%; }
+.embeddedDashboard .breakdownCard > .cardTop > .cardCount { margin-left: auto; margin-top: 8px; }

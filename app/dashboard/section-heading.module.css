@@ -1,0 +1,7 @@
+.heading { --tab-bg: var(--foreground); --tab-text: var(--card); --tab-radius: 16px; display: flex; justify-content: center; width: 100%; margin: 0; padding: 0; }
+:global(html[data-theme='dark']) .heading { --tab-bg: color-mix(in srgb, var(--card) 80%, var(--background)); --tab-text: var(--foreground); }
+.tab { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; max-width: calc(100% - 32px); padding: 0 20px; border-radius: 0 0 var(--tab-radius) var(--tab-radius); background: var(--tab-bg); color: var(--tab-text); font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; }
+.tab::before, .tab::after { content: ''; position: absolute; top: 0; width: var(--tab-radius); height: var(--tab-radius); pointer-events: none; }
+.tab::before { right: 100%; background: radial-gradient(circle at bottom left, transparent calc(var(--tab-radius) - .5px), var(--tab-bg) var(--tab-radius)); }
+.tab::after { left: 100%; background: radial-gradient(circle at bottom right, transparent calc(var(--tab-radius) - .5px), var(--tab-bg) var(--tab-radius)); }
+.tab > svg { width: 16px; height: 16px; flex: none; }
