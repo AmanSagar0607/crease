@@ -4,6 +4,8 @@ import { ArrowDownRight, ArrowUpRight, Check, Copy, Pin, X } from 'lucide-react'
 import { percentChange, type Ranking } from './data';
 import s from './ai-traffic.module.css';
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetHeader, SheetFooter } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import AiProviderIcon from './AiProviderIcon';
 
@@ -56,14 +58,19 @@ function AgentDetails({ row, pages, metric, crawlerView, closeRef, onClose }: {
       <button ref={closeRef} type="button" className={s.iconButton} onClick={onClose} aria-label="Close source details"><X size={14} /></button>
     </SheetHeader>
     <input className={s.agentSearch} type="search" aria-label="Filter pages" placeholder="Filter pages" value={query} onChange={event => setQuery(event.target.value)} />
-    <div className={s.rankingHead}><span>Page</span><span>{metric}</span></div>
-    <ScrollArea className={s.agentPageScroll}>
-    <ul className={s.agentPages}>
-      {filtered.length ? filtered.map(({ path, count }) => (
-        <li key={path}><span title={path}>{path}</span><strong>{count.toLocaleString()}</strong></li>
-      )) : <li>{query ? 'No matching pages' : 'No page activity in this range'}</li>}
-    </ul>
+    <ScrollArea type="always" className={s.agentPageScroll}>
+      <Table className={s.agentPageTable} aria-label={`Pages visited by ${row.label}`}>
+        <TableHeader><TableRow><TableHead>Page</TableHead><TableHead>{metric}</TableHead></TableRow></TableHeader>
+        <TableBody>
+          {filtered.length ? filtered.map(({ path, count }) => (
+            <TableRow key={path}><TableCell><span title={path}>{path}</span></TableCell><TableCell>{count.toLocaleString()}</TableCell></TableRow>
+          )) : <TableRow><TableCell colSpan={2}>{query ? 'No matching pages' : 'No page activity in this range'}</TableCell></TableRow>}
+        </TableBody>
+      </Table>
     </ScrollArea>
-    {crawlerView && <SheetFooter className={s.agentSheetFooter}>{row.verified ? 'Verified source' : 'Includes unverified requests'}</SheetFooter>}
+    <SheetFooter className={s.agentSheetFooter}>
+      {crawlerView && <span>{row.verified ? 'Verified source' : 'Includes unverified requests'}</span>}
+      <Button type="button" variant="outline" onClick={onClose}>Close</Button>
+    </SheetFooter>
   </aside>;
 }

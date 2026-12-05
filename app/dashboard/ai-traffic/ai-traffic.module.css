@@ -285,3 +285,17 @@
 .rangeTrack { height: 40px; border-radius: 6px; }
 .rangeTrack::before { inset-block: 6px; }
 .rangeHandle i { width: 3px; height: 28px; border-radius: 2px; }
+
+.agentSheet { width: min(480px, 100vw) !important; max-width: 480px !important; padding: 24px; background: var(--popover); color: var(--popover-foreground); }
+.agentSheet > .rankingPanel { overflow: hidden; }
+.agentSheet .agentHeading { flex: none; align-items: flex-start; gap: 10px; padding-bottom: 20px; }
+.agentSheet .agentSearch { flex: none; border-color: var(--border); background: var(--background); color: var(--foreground); margin-bottom: 12px; }
+.agentPageScroll { flex: 1 1 0; min-height: 0; padding-inline-end: 12px; }
+.agentPageTable { width: 100%; table-layout: fixed; }
+.agentPageTable th { color: var(--muted-foreground); font-size: 11px; font-weight: 500; text-transform: uppercase; }
+.agentPageTable th, .agentPageTable td { padding: 12px 8px; border-bottom: 1px solid var(--border); }
+.agentPageTable th:last-child, .agentPageTable td:last-child { width: 88px; text-align: right; font-variant-numeric: tabular-nums; }
+.agentPageTable td:first-child { overflow-wrap: anywhere; font-size: 13px; font-weight: 400; }
+.agentSheetFooter { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-color: var(--border); }
+.agentSheetFooter > button { width: 100%; }
+@media (max-width: 480px) { .agentSheet { padding: 20px 16px; } }
