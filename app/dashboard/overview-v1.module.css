@@ -955,6 +955,6 @@
 .aiTrafficGrid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; }
 .aiTrafficGrid[data-split] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 .aiTrafficGraph { min-width: 0; }
-.overview .aiAgentColumn { min-width: 0; border: 0; background: transparent; border-radius: 0; }
+.overview .aiAgentColumn { grid-column: auto; min-width: 0; border: 0; background: transparent; border-radius: 0; }
 .overview .aiAgentColumn[hidden] { display: none; }
 @media (max-width: 767px) { .aiTrafficGrid[data-split] { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
