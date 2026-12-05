@@ -1,4 +1,5 @@
 'use client';
+import { ReportMoreLink } from '@/components/ui/report-more-link';
 import SectionHeading from './SectionHeading';
 import { DashboardSkeleton } from './loading-ui';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
@@ -434,15 +435,15 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   <TableEmpty>Landing pages appear after page views arrive.</TableEmpty>
                 )}
                               <div className={s.sectionFooter}>
-                  <a className={s.sectionFooterAction}
+                  <ReportMoreLink
                     href="#pages"
                     onClick={(event) => {
                       event.preventDefault();
                       onNavigate('pages');
                     }}
                   >
-                    Page analytics <SquareArrowRight size={16} aria-hidden="true" />
-                  </a>
+                    Page analytics
+                  </ReportMoreLink>
                 </div>
               </section>}
 
@@ -537,15 +538,15 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   </TableEmpty>
                 )}
                               <div className={s.sectionFooter}>
-                  <a className={s.sectionFooterAction}
+                  <ReportMoreLink
                     href="#acquisition"
                     onClick={(event) => {
                       event.preventDefault();
                       onNavigate('acquisition');
                     }}
                   >
-                    Open acquisition <SquareArrowRight size={16} aria-hidden="true" />
-                  </a>
+                    Open acquisition
+                  </ReportMoreLink>
                 </div>
               </section>}
 
