@@ -133,7 +133,7 @@
 .chartTile .lowData { margin: 4px 0 0; }
 .root .rankingPanel { height: auto; min-height: 0; padding: 8px; }
 .root .rankingHead { padding: 4px 6px 8px; }
-.root .rankingScroll { flex: 1 1 0; min-height: 0; }
+.root .rankingScroll { flex: 1 1 auto; min-height: 0; max-height: 280px; }
 .root .rankedButton { height: 34px; }
 .root .collectorFooter { padding-inline-end: 16px; }
 .root .collectorFooter .health { padding-block: 8px; }
