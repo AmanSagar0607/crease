@@ -5014,10 +5014,10 @@
   .embeddedDashboard.dashboard .main { padding: 16px 14px 32px; }
 }
 
-/* Give analytics the reference chart width when the available viewport permits it. */
+/* Keep analytics centered with a compact reading width. */
 .embeddedDashboard.dashboard .main {
-  width: min(64rem, calc(100% - 64px));
-  max-width: 64rem;
+  width: min(56rem, calc(100% - 64px));
+  max-width: 56rem;
   padding-inline: 0;
 }
 @media (max-width: 560px) {
