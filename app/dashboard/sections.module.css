@@ -995,3 +995,10 @@
 .reportFilterEditor input:focus-visible {
   border-color: var(--muted-foreground) !important;
 }
+
+.datePickerField { display: grid; gap: 5px; min-width: 130px; color: var(--muted-foreground); font-size: .8125rem; }
+.datePickerTrigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); font: inherit; cursor: pointer; }
+.datePickerTrigger:hover { background: var(--secondary); }
+.dateCalendar { width: fit-content; max-width: calc(100vw - 24px); padding: 4px; --ring: var(--muted-foreground); }
+.dateCalendar button:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: -2px; }
+@media (max-width: 767px) { .datePickerField { flex: 1; } }

@@ -1,6 +1,10 @@
 'use client';
 
-import { Activity, RefreshCw } from 'lucide-react';
+import { useId, useState } from 'react';
+import { format, parseISO, isValid } from 'date-fns';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Activity, CalendarDays, RefreshCw } from 'lucide-react';
 import { Filters } from '@/components/reui/filters/filters';
 import { createFilterQuery, createFilterRule, flattenFilterRules } from '@/components/reui/filters/filters-query';
 import type { FilterField, FilterQuery } from '@/components/reui/filters/filters-types';
@@ -29,6 +33,33 @@ const fields: FilterField[] = [
   {id:'conversion',label:'Conversion event',type:'text',className:s.reportFilterEditor,operators:[{value:'is',label:'is'}]},
 ];
 const scalar = (value: unknown) => Array.isArray(value) ? String(value[0] ?? '') : String(value ?? '');
+
+function ReportDatePicker({ label, value, max, onChange }: {
+  label: string; value: string; max: string; onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const labelId = useId();
+  const parsed = parseISO(value);
+  const selected = isValid(parsed) ? parsed : undefined;
+  return <div className={s.datePickerField}>
+    <span id={labelId}>{label}</span>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" className={s.datePickerTrigger} aria-label={label} aria-describedby={labelId}>
+          {selected ? format(selected, 'MMM d, yyyy') : 'Choose date'}<CalendarDays size={14} aria-hidden="true" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className={s.dateCalendar}>
+        <Calendar mode="single" selected={selected} defaultMonth={selected} disabled={{ after: parseISO(max) }}
+          onSelect={date => {
+            if (!date) return;
+            onChange(format(date, 'yyyy-MM-dd'));
+            setOpen(false);
+          }} />
+      </PopoverContent>
+    </Popover>
+  </div>;
+}
 
 export default function ReportToolbar(props: Props) {
   const {preset,range,draft,model,conversionEvent,onPresetChange,onDraftChange,onApplyRange,
@@ -64,8 +95,8 @@ export default function ReportToolbar(props: Props) {
 
     </div>
     {preset==='custom' && <div className={s.customRange}>
-      <label><span>From</span><input type="date" value={draft.start} max={draft.end} onChange={event=>onDraftChange({...draft,start:event.target.value})}/></label>
-      <label><span>To</span><input type="date" value={draft.end} max={new Date().toISOString().slice(0,10)} onChange={event=>onDraftChange({...draft,end:event.target.value})}/></label>
+      <ReportDatePicker label="From" value={draft.start} max={draft.end < new Date().toISOString().slice(0,10) ? draft.end : new Date().toISOString().slice(0,10)} onChange={start => onDraftChange({...draft,start})} />
+      <ReportDatePicker label="To" value={draft.end} max={new Date().toISOString().slice(0,10)} onChange={end => onDraftChange({...draft,end})} />
       <button type="button" disabled={invalidCustomRange(draft)} onClick={onApplyRange}>Apply dates</button>
       {invalidCustomRange(draft) && <span className={s.rangeError}>Choose up to 90 UTC calendar days ending no later than today.</span>}
     </div>}
