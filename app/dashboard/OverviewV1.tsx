@@ -403,15 +403,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     <SectionHeading icon={<Files aria-hidden="true" />}>Landing pages</SectionHeading>
                     <p>Entry pages for observed sessions</p>
                   </div>
-                  <a
-                    href="#pages"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      onNavigate('pages');
-                    }}
-                  >
-                    Page analytics <SquareArrowRight size={16} aria-hidden="true" />
-                  </a>
+
                 </div>
                 {report.landing_pages.length ? (
                   <div className={s.scroll}>
@@ -441,6 +433,17 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 ) : (
                   <TableEmpty>Landing pages appear after page views arrive.</TableEmpty>
                 )}
+                              <div className={s.sectionFooter}>
+                  <a className={s.sectionFooterAction}
+                    href="#pages"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onNavigate('pages');
+                    }}
+                  >
+                    Page analytics <SquareArrowRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
               </section>}
 
               {report.recent_activity.length > 0 && <section className={`${s.panel} ${s.fullWidthPanel}`} id="events" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
@@ -488,15 +491,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     <SectionHeading icon={<Compass aria-hidden="true" />}>Acquisition</SectionHeading>
                     <p>Attributed by {model.replaceAll('_', ' ')}. Visits without source information are grouped as Direct / unattributed.</p>
                   </div>
-                  <a
-                    href="#acquisition"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      onNavigate('acquisition');
-                    }}
-                  >
-                    Open acquisition →
-                  </a>
+
                 </div>
                 <CampaignLinkBuilder />
                 <div className={s.sourceTools}>
@@ -541,6 +536,17 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     {sourceSearch ? 'No acquisition sources match this search.' : 'No acquisition sources in this period.'}
                   </TableEmpty>
                 )}
+                              <div className={s.sectionFooter}>
+                  <a className={s.sectionFooterAction}
+                    href="#acquisition"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onNavigate('acquisition');
+                    }}
+                  >
+                    Open acquisition <SquareArrowRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
               </section>}
 
               {report.campaigns.length > 0 && <section className={s.panel} id="campaigns" data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
