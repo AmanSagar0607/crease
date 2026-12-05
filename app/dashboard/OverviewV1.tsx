@@ -374,7 +374,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 </div>
                 <div className={s.insightRows} role="tabpanel" id="insight-tab-panel" aria-labelledby={`insight-tab-${activeOverviewTab}`}>
                   {activeOverviewTab === 'acquisition' && <>
-                <div className={s.sourceTools}>
+                <div className={`${s.sourceTools} ${s.sourceCampaignTools}`}>
                   <label>
                     Search sources
                     <input
@@ -384,6 +384,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       placeholder="Source, medium or campaign"
                     />
                   </label>
+                  <CampaignLinkBuilder className={s.sourceCampaignAction} />
                 </div>
                 <p className={s.sourceNote}>
                   Showing {acquisition.length} source {acquisition.length === 1 ? 'group' : 'groups'}. Open acquisition for filters, sorting, and export.
@@ -427,7 +428,6 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                     Open acquisition
                   </ReportMoreLink>
                 </div>
-                <CampaignLinkBuilder />
                   </>}
                   {activeOverviewTab === 'pages' && <>
                 {report.landing_pages.length ? (

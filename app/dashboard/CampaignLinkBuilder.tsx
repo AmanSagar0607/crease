@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { X } from 'lucide-react';
 import s from './attribution.module.css';
 
-export default function CampaignLinkBuilder() {
+export default function CampaignLinkBuilder({ className }: { className?: string }) {
   const id = useId();
   const [result, setResult] = useState('');
   const [message, setMessage] = useState('');
@@ -32,7 +32,7 @@ export default function CampaignLinkBuilder() {
     catch { setMessage('Could not copy automatically. Select and copy the link below.'); }
   }
   return <Sheet>
-    <div className={s.campaignTrigger}><SheetTrigger asChild><Button type="button" variant="outline" size="sm">Create a campaign link</Button></SheetTrigger></div>
+    <div className={`${s.campaignTrigger} ${className ?? ''}`}><SheetTrigger asChild><Button type="button" variant="outline" size="sm">Create a campaign link</Button></SheetTrigger></div>
     <SheetContent side="right" showCloseButton={false} className={s.campaignSheet}>
     <SheetHeader className={s.campaignHeader}>
       <div className={s.campaignTitleRow}>
