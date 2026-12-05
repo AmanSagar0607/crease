@@ -3,23 +3,16 @@
 .header h3 { margin: 0; font-size: 15px; }
 .header > button { width: auto; max-width: 65%; }
 .gauge { display: flex; justify-content: center; padding-top: 20px; }
-.gauge span, .trend > span { color: var(--muted-foreground); font-size: 12px; }
+.gauge span { color: var(--muted-foreground); font-size: 12px; }
 .value { display: block; font-size: 36px; line-height: 1.2; letter-spacing: -.03em; }
 .breakdown { display: flex; justify-content: center; gap: 20px; margin: 12px 0; font-size: 12px; color: var(--muted-foreground); }
 .context { min-height: 64px; }
-.trend { min-height: 220px; display: grid; align-content: center; gap: 8px; padding-top: 24px; }
-.trend small { color: var(--muted-foreground); }
-.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; padding: 8px; background: var(--secondary); border-radius: 10px; }
-.totals button { min-width: 0; padding: 10px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--muted-foreground); text-align: left; }
-.totals button[aria-pressed='true'], .totals button:hover { background: var(--card); color: var(--foreground); }
-.totals button:focus:not(:focus-visible) { outline: none; }
-.totals button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.totals span { display: block; font-size: 11px; }
-.totals strong { font-size: 20px; font-variant-numeric: tabular-nums; }
-.miniChart { display: block; width: 100%; height: 40px; margin-top: 12px; color: var(--color-blue-500); }
-.totals button:nth-child(2) .miniChart { color: var(--color-cyan-500); }
-.totals button:nth-child(3) .miniChart { color: var(--color-teal-600); }
 .noTrend { display: flex; height: 52px; align-items: center; font-size: 10px; }
 .metricMenu [data-slot='select-item'] { color: var(--foreground); }
 .metricMenu [data-slot='select-item']:focus, .metricMenu [data-slot='select-item'][data-highlighted] { background: var(--secondary); color: var(--foreground); }
 .metricMenu [data-slot='select-item'] * { color: inherit !important; }
+
+.singleTrend { margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--secondary); color: var(--color-blue-500); }
+.trendLabel { display: block; margin-bottom: 12px; color: var(--foreground); font-size: 12px; font-weight: 500; }
+.fullChart { display: block; width: 100%; height: 80px; overflow: visible; }
+.chartDates { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--muted-foreground); font-size: 10px; }

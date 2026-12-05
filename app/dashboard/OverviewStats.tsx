@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Gauge } from '@/components/panelo-ui/blocks/stats/two/charts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import MetricTrend from './MetricTrend';
@@ -19,6 +20,14 @@ export default function OverviewStats({ report, pageviews = [] }: { report: Repo
   const [metric, setMetric] = useState<Metric>('visitors');
   const label = metrics.find(item => item.key === metric)!.label;
   const value = report.metrics[metric];
+  const reducedMotion = useReducedMotion();
+  const series = metric === 'pageviews' ? pageviews.map(point => ({ date: point.date, value: point.pageviews })) : report.series.map(point => ({ date: point.date, value: point[metric] }));
+  const max = Math.max(1, ...series.map(point => point.value));
+  const points = series.length === 1
+    ? [[0, 36 - series[0].value / max * 30], [100, 36 - series[0].value / max * 30]]
+    : series.map((point, index) => [index / (series.length - 1) * 100, 36 - point.value / max * 30]);
+  const path = points.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ');
+  const hatch = chartId + '-trend';
   return <section className={s.card} aria-label="Overview statistics">
     <header className={s.header}><h3>Overview</h3>
       <Select value={metric} onValueChange={value => { if (metrics.some(item => item.key === value)) setMetric(value as Metric); }}>
@@ -39,18 +48,15 @@ export default function OverviewStats({ report, pageviews = [] }: { report: Repo
       {metric === 'visitors' ? <p className={s.breakdown}><span>{display(report.metrics.new_visitors)} new</span><span>{display(report.metrics.returning_visitors)} returning</span></p> : <p className={s.breakdown}>{metric === 'sessions' ? 'Sessions in this period' : 'Total page loads in this period'}</p>}
       <MetricTrend label={label} current={value} previous={report.previous[metric]} />
     </div>
-    <div className={s.totals}>{metrics.map(item => {
-      const values = item.key === 'pageviews' ? pageviews.map(point => point.pageviews) : report.series.map(point => point[item.key as 'visitors' | 'sessions']);
-      const max = Math.max(1, ...values);
-      const points = values.map((value, index) => `${values.length === 1 ? 50 : index / (values.length - 1) * 100},${36 - value / max * 30}`).join(' ');
-      const hatch = `${chartId}-${item.key}`;
-      return <button type="button" key={item.key} aria-label={`${item.label}: ${display(report.metrics[item.key])}. Show metric`} aria-pressed={metric === item.key} onClick={() => setMetric(item.key)}>
-        <span>{item.label}</span>
-        {values.length ? <svg className={s.miniChart} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-          <defs><pattern id={hatch} width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="currentColor" strokeWidth=".5" opacity=".4" /></pattern></defs>
-          {values.length > 1 ? <><polygon points={`0,40 ${points} 100,40`} fill={`url(#${hatch})`} /><polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></> : <circle cx="50" cy={36 - values[0] / max * 30} r="2" fill="currentColor" />}
-        </svg> : <small className={s.noTrend}>No daily data</small>}
-      </button>;
-    })}</div>
+    <div className={s.singleTrend} role="img" aria-label={`${label} daily trend, ${series.length} data points`}>
+      <span className={s.trendLabel}>{label}</span>
+      {series.length ? <motion.svg key={metric + report.start + report.end} className={s.fullChart} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"
+        initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : .2 }}>
+        <defs><pattern id={hatch} width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="currentColor" strokeWidth=".5" opacity=".4" /></pattern></defs>
+        <motion.path d={`${path} L100 40 L0 40 Z`} fill={`url(#${hatch})`} initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : .35 }} />
+        <motion.path d={path} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" initial={reducedMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reducedMotion ? 0 : .4, ease: 'easeOut' }} />
+      </motion.svg> : <small className={s.noTrend}>No daily data</small>}
+      {series.length > 0 && <div className={s.chartDates}><span>{series[0].date.slice(0, 10)}</span><span>{series.at(-1)!.date.slice(0, 10)}</span></div>}
+    </div>
   </section>;
 }
