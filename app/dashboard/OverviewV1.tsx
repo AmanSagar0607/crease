@@ -323,6 +323,8 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   <TabsTrigger value="human" id="traffic-human" aria-controls="traffic-plot">Visitors &amp; sessions</TabsTrigger>
                   <TabsTrigger value="ai" id="traffic-ai" aria-controls="traffic-plot">AI traffic</TabsTrigger>
                 </TabsList>
+                <div className={s.aiTrafficGrid} data-split={trafficView === 'ai' && Boolean(visibleAgents?.rankings.length) || undefined}>
+                  <div className={s.aiTrafficGraph}>
                 <div id="traffic-plot" role="tabpanel" tabIndex={0} aria-labelledby={`traffic-${trafficView}`}>
                   <TrafficChart data={visibleSeries} sparse={sparse} showHuman={trafficView !== 'ai'}
                     ai={trafficView === 'human' ? undefined : explorer?.current ?? null}
@@ -337,10 +339,15 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                       <Button variant="outline" size="icon-sm" aria-label="Zoom in" onClick={() => commitRange(zoomWindow(range, full, .5, undefined, minimum))}>+</Button>
                       <Button variant="outline" size="sm" aria-pressed={rangeMode === "fit"} onClick={fit}>Fit</Button>
                     </ButtonGroup>} />
+
+                </div>
+                  </div>
+                  <div className={`${aiStyles.root} ${s.aiAgentColumn}`} hidden={trafficView !== 'ai' || !visibleAgents?.rankings.length}>
                   {trafficView === 'ai' && visibleAgents && visibleAgents.rankings.length > 0 && <RankedList
                     pages={agentPages} referralMetric="Visitors" rows={visibleAgents.rankings} total={visibleAgents.total}
                     grouping="sources" highlighted={null} pinned={pinnedAgent} onHighlight={() => {}}
                     onPin={setPinnedAgent} compare={false} crawlerView />}
+                  </div>
                 </div>
               </Tabs>
             </section>
