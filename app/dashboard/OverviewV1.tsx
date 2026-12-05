@@ -312,7 +312,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
               ))}
             </div>}
 
-            {audience && <div className={s.audience}>{audience}</div>}
+
             <section ref={chartRef} className={`${s.chart} ${s.trafficCard}`} data-preview-reveal data-preview-visible={previewMotion ? 'false' : undefined}>
               <header className={s.trafficHeader}>
                 <SectionHeading icon={<Activity aria-hidden="true" />}>Traffic overview</SectionHeading>
@@ -344,6 +344,7 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                 </div>
               </Tabs>
             </section>
+            {audience && <div className={s.audience}>{audience}</div>}
             {devices && <div className={s.audience}>{devices}</div>}
 
               {(report.acquisition.length > 0 || report.landing_pages.length > 0 || report.recent_activity.length > 0) && <section className={`${s.panel} ${s.quickInsights}`} aria-labelledby="quick-insights-title">
