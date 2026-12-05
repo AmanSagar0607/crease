@@ -146,23 +146,25 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
   const overviewRef = useRef<HTMLElement>(null);
   const [trafficView, setTrafficView] = useState<"combined" | "human" | "ai">("combined");
   const [pinnedAgent, setPinnedAgent] = useState<string | null>(null);
-  const [selection, setSelection] = useState<{ scope: string; range: WindowRange }>();
+  const [selection, setSelection] = useState<{ scope: string; range: WindowRange; mode: "fit" | "full" | "custom" }>();
   const [previewRange, setPreviewRange] = useState<WindowRange | null>(null);
   const chartRef = useRef<HTMLElement>(null);
   const explorer = getExplorer(report?.ai_traffic);
   const full = { from: Date.parse(report?.start ?? ''), to: Date.parse(report?.end ?? '') + DAY };
   const scope = [projectId, report?.start, report?.end].join(':');
   const minimum = Math.min(full.to - full.from, report?.start === report?.end ? HOUR : DAY);
-  const range = selection?.scope === scope ? clampWindow(selection.range, full, minimum) : full;
-  const displayedRange = previewRange ?? range;
-  const commitRange = (next: WindowRange) => {
-    setSelection({ scope, range: next });
-    setPreviewRange(null);
-  };
-  const fit = () => commitRange(fitWindow([
+  const fittedRange = fitWindow([
     ...(report?.series.map(point => ({ date: point.date, total: point.visitors + point.sessions })) ?? []),
     ...(explorer?.current.crawler_buckets.map(point => ({ date: point.date, total: point.requests })) ?? []),
-  ].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)), full));
+  ].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)), full);
+  const range = selection?.scope === scope ? clampWindow(selection.range, full, minimum) : fittedRange;
+  const displayedRange = previewRange ?? range;
+  const commitRange = (next: WindowRange, mode: "fit" | "full" | "custom" = "custom") => {
+    setSelection({ scope, range: next, mode });
+    setPreviewRange(null);
+  };
+  const fit = () => commitRange(fittedRange, "fit");
+  const rangeMode = selection?.scope === scope ? selection.mode : "fit";
   const visibleSeries = report?.series.filter(point => {
     const start = Date.parse(point.date);
     return start < displayedRange.to && start + (point.date.includes('T') ? HOUR : DAY) > displayedRange.from;
@@ -328,10 +330,10 @@ export default function OverviewV1({ projectId, report, loading, error, onRetry,
                   <OverviewRange full={full} range={range} minimum={minimum} step={minimum} timezone="UTC"
                     onPreview={setPreviewRange} onCommit={commitRange}
                     controls={<ButtonGroup className={aiStyles.timelineControls} aria-label="Timeline range and zoom">
-                      <Button variant="outline" size="sm" onClick={() => commitRange(full)}>Full range</Button>
+                      <Button variant="outline" size="sm" aria-pressed={rangeMode === "full"} onClick={() => commitRange(full, "full")}>Full range</Button>
                       <Button variant="outline" size="icon-sm" aria-label="Zoom out" onClick={() => commitRange(zoomWindow(range, full, 2, undefined, minimum))}>−</Button>
                       <Button variant="outline" size="icon-sm" aria-label="Zoom in" onClick={() => commitRange(zoomWindow(range, full, .5, undefined, minimum))}>+</Button>
-                      <Button variant="outline" size="sm" onClick={fit}>Fit</Button>
+                      <Button variant="outline" size="sm" aria-pressed={rangeMode === "fit"} onClick={fit}>Fit</Button>
                     </ButtonGroup>} />
                   {trafficView === 'ai' && visibleAgents && visibleAgents.rankings.length > 0 && <RankedList
                     pages={agentPages} referralMetric="Visitors" rows={visibleAgents.rankings} total={visibleAgents.total}

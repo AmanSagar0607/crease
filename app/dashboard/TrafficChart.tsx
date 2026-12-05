@@ -66,6 +66,7 @@ export default function TrafficChart({
     return () => observer.disconnect();
   }, [ai, showHuman]);
   const [tooltipIndex, setTooltipIndex] = useState<number | null>(null);
+  const [tooltipPosition, setTooltipPosition] = useState<{ x: number; y: number }>();
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipHovered = useRef(false);
   const keepTooltipOpen = () => {
@@ -164,6 +165,8 @@ export default function TrafficChart({
               if (state.activeTooltipIndex == null || !Number.isInteger(index)) return;
               keepTooltipOpen();
               setTooltipIndex(index);
+              const x = state.activeCoordinate?.x;
+              if (typeof x === 'number') setTooltipPosition({ x: Math.max(0, Math.min(x + 12, (legendRows.current?.clientWidth ?? 360) - 280)), y: 12 });
             }}
             onMouseLeave={closeTooltip}
             accessibilityLayer
@@ -207,6 +210,7 @@ export default function TrafficChart({
             {ai && !showHuman && <Line yAxisId="crawler" dataKey="crawlerRequests" name="Total requests" strokeOpacity={highlightedAgent ? .08 : 1}
               type="monotone" stroke="var(--foreground)" strokeWidth={2.5} dot={singleDay} isAnimationActive={false} />}
             <ChartTooltip
+              position={ai && !showHuman ? tooltipPosition : undefined}
               active={ai && !showHuman && tooltipIndex !== null ? true : undefined}
               cursor={false}
               wrapperStyle={{ pointerEvents: "auto", zIndex: 20 }}
@@ -214,7 +218,7 @@ export default function TrafficChart({
               content={ai && !showHuman ? ({ active, payload }) => {
                 const point = tooltipIndex !== null ? chartData[tooltipIndex] : payload?.[0]?.payload;
                 return <div className={aiStyles.overlay} onMouseEnter={() => { tooltipHovered.current = true; keepTooltipOpen(); }} onMouseLeave={() => { tooltipHovered.current = false; closeTooltip(); }}><AgentTooltip active={active || tooltipIndex !== null} inlineExpand hourly={hourly}
-                  series={[...agents.values()]} payload={point ? [{ payload: { ...point, total: point.crawlerRequests, spike: false } as PlotPoint }] : []} /></div>;
+                  series={selectedAgent ? [...agents.values()].filter(agent => agent.id === selectedAgent) : [...agents.values()]} payload={point ? [{ payload: { ...point, total: selectedAgent ? Number(point[agents.get(selectedAgent)?.key ?? ""] ?? 0) : point.crawlerRequests, spike: false } as PlotPoint }] : []} /></div>;
               } : <ChartTooltipContent indicator="dot" labelFormatter={formatChartTime} />}
             />
             <Area

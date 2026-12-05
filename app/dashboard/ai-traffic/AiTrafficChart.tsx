@@ -22,7 +22,7 @@ export function ChartTooltip({ active, payload, series, hourly = false, timezone
     <section className={s.tooltipRows} data-expanded={expanded || undefined} tabIndex={expanded ? 0 : undefined} aria-label="Agent request counts">
     {(expanded ? rows : rows.slice(0, 5)).map(row => <p key={row.id}><i data-color-part="tooltip chip" data-color-key={row.id} style={{ background: row.color }} />{row.id !== '__other' && !row.name.startsWith('/') && <AiProviderIcon name={row.id} size={16} />}<span>{row.name}</span><b>{row.value.toLocaleString()}</b></p>)}
     </section>
-    {rows.length > 5 && <button type="button" aria-expanded={expanded} onClick={inlineExpand ? () => setExpanded(value => !value) : onSeeAll}>{expanded ? "Show less" : `+${rows.length - 5} more · See all sources`}</button>}
+    {rows.length > 5 && <button className={s.tooltipExpandButton} type="button" aria-expanded={expanded} onClick={inlineExpand ? () => setExpanded(value => !value) : onSeeAll}>{expanded ? "Show less" : `Show more (+${rows.length - 5})`}</button>}
     <p className={s.tooltipTotal}><span>Total</span><b>{Number(point.raw_total ?? point.total).toLocaleString()}</b></p>
     <small>{days === 0 ? 'Within the last day' : `${days} ${days === 1 ? 'day' : 'days'} ago`} · {timezone}</small>
   </div>;
