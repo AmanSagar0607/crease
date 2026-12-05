@@ -50,6 +50,20 @@ export default function TrafficChart({
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
   const highlightedAgent = hoveredAgent ?? selectedAgent;
   const legendId = useId();
+  const legendRows = useRef<HTMLDivElement>(null);
+  const [legendOverflow, setLegendOverflow] = useState(false);
+  useEffect(() => {
+    const rows = legendRows.current;
+    if (!rows) return;
+    const measure = () => {
+      const first = rows.firstElementChild as HTMLElement | null;
+      setLegendOverflow(Boolean(first && rows.scrollHeight > first.offsetHeight + 2));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(rows);
+    measure();
+    return () => observer.disconnect();
+  }, [ai, showHuman]);
   const [tooltipIndex, setTooltipIndex] = useState<number | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipHovered = useRef(false);
@@ -105,8 +119,10 @@ export default function TrafficChart({
         {showHuman && <><span className={styles.visitors}><i aria-hidden="true" />Visitors</span>
         <span className={styles.sessions}><i aria-hidden="true" />Sessions</span></>}
         {ai && !showHuman && <div className={styles.agentLegend}>
-          <div id={legendId} className={styles.agentLegendRows} data-expanded={legendExpanded || undefined}>
-            {(legendExpanded ? [...agents.values()] : [...agents.values()].slice(0, 5)).map(agent => (
+          <div ref={legendRows} onFocusCapture={event => {
+            if (event.target.getBoundingClientRect().bottom > event.currentTarget.getBoundingClientRect().bottom) setLegendExpanded(true);
+          }} id={legendId} className={styles.agentLegendRows} data-expanded={legendExpanded || undefined}>
+            {[...agents.values()].map(agent => (
               <button key={agent.id} type="button" className={styles.agentLegendButton}
                 aria-pressed={selectedAgent === agent.id}
                 onMouseEnter={() => setHoveredAgent(agent.id)} onMouseLeave={() => setHoveredAgent(null)}
@@ -118,9 +134,9 @@ export default function TrafficChart({
               </button>
             ))}
           </div>
-          {agents.size > 5 && <button type="button" className={styles.legendToggle} aria-expanded={legendExpanded}
+          {(legendOverflow || legendExpanded) && <button type="button" className={styles.legendToggle} aria-expanded={legendExpanded}
             aria-controls={legendId} onClick={() => setLegendExpanded(value => !value)}>
-            {legendExpanded ? 'Show less' : `Show ${agents.size - 5} more`}
+            {legendExpanded ? 'Less' : 'More'}
           </button>}
         </div>}
         {ai && <span><i className={styles.crawlerSwatch} aria-hidden="true" />Crawler requests{showHuman ? " (right axis)" : ""}</span>}
