@@ -54,12 +54,15 @@ export function Gauge({
   active,
   children,
   className,
+  decorativeTail = false,
 }: {
   parts: GaugePart[];
   goal: number;
   active: string | null;
   children: ReactNode;
   className?: string;
+  /** A fixed hatched end cap for composition charts; it does not represent a goal. */
+  decorativeTail?: boolean;
 }) {
   const id = useId();
   const total = parts.reduce((n, p) => n + p.value, 0);
@@ -69,12 +72,12 @@ export function Gauge({
   const segments = [...parts]
     .sort((a, b) => b.value - a.value)
     .map((p) => {
-      const span = (p.value / scale) * SWEEP;
+      const span = (p.value / scale) * (decorativeTail ? SWEEP - 42 : SWEEP);
       const seg = { ...p, d: sector(at, at - span + GAP) };
       at -= span;
       return seg;
     });
-  const rest = total < goal ? sector(at, START - SWEEP) : "";
+  const rest = decorativeTail || total < goal ? sector(at, START - SWEEP) : "";
   return (
     <div
       className={cn("relative", className)}

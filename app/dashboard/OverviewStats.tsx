@@ -25,21 +25,19 @@ export default function OverviewStats({ report }: { report: Report }) {
         <SelectContent>{metrics.map(item => <SelectItem key={item.key} value={item.key}>{item.label}</SelectItem>)}</SelectContent>
       </Select>
     </header>
-    {metric === 'visitors' ? <>
-      <div className={s.gauge} role="img" aria-label={`${value} unique visitors: ${report.metrics.new_visitors} new, ${report.metrics.returning_visitors} returning`}>
-        <Gauge parts={[
-          { id: 'new', value: report.metrics.new_visitors, color: 'var(--chart-1)' },
-          { id: 'returning', value: report.metrics.returning_visitors, color: 'var(--chart-2)' },
-        ]} goal={Math.max(1, report.metrics.new_visitors + report.metrics.returning_visitors)} active={null}>
-          <strong className={s.value}>{display(value)}</strong><span>Unique visitors</span>
-        </Gauge>
-      </div>
-      <p className={s.breakdown}><span>{display(report.metrics.new_visitors)} new</span><span>{display(report.metrics.returning_visitors)} returning</span></p>
+    <div className={s.gauge} role="img" aria-label={metric === 'visitors' ? `${value} unique visitors: ${report.metrics.new_visitors} new, ${report.metrics.returning_visitors} returning` : `${value} ${label} in this period`}>
+      <Gauge parts={metric === 'visitors' ? [
+        { id: 'new', value: report.metrics.new_visitors, color: 'var(--color-blue-500)' },
+        { id: 'returning', value: report.metrics.returning_visitors, color: 'var(--color-teal-600)' },
+      ] : [{ id: metric, value, color: metric === 'sessions' ? 'var(--color-cyan-500)' : 'var(--color-blue-500)' }]}
+        goal={Math.max(1, metric === 'visitors' ? report.metrics.new_visitors + report.metrics.returning_visitors : value)} active={null} decorativeTail>
+        <strong className={s.value}>{display(value)}</strong><span>{label}</span>
+      </Gauge>
+    </div>
+    <div className={s.context}>
+      {metric === 'visitors' ? <p className={s.breakdown}><span>{display(report.metrics.new_visitors)} new</span><span>{display(report.metrics.returning_visitors)} returning</span></p> : <p className={s.breakdown}>{metric === 'sessions' ? 'Sessions in this period' : 'Total page loads in this period'}</p>}
       <MetricTrend label={label} current={value} previous={report.previous[metric]} />
-    </> : <div className={s.trend}><strong className={s.value}>{display(value)}</strong><span>{label}</span>
-      <MetricTrend label={label} current={value} previous={report.previous[metric]} values={metric === 'sessions' ? report.series.map(point => ({ date: point.date, value: point.sessions })) : undefined} />
-      {metric === 'pageviews' && <small>Total page loads in this period</small>}
-    </div>}
+    </div>
     <div className={s.totals}>{metrics.map(item => <button type="button" key={item.key} aria-pressed={metric === item.key} onClick={() => setMetric(item.key)}><span>{item.label}</span><strong>{display(report.metrics[item.key])}</strong></button>)}</div>
   </section>;
 }
