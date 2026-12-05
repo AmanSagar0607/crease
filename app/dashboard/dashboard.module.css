@@ -5092,6 +5092,13 @@
 .countryMapColumn, .countryMapDetails { min-width: 0; }
 .countryMapColumn > [data-slot='tabs-list'] { margin-bottom: 12px; }
 .countryMapTabPanel { margin: 0; outline: none; }
+@media (min-width: 768px) {
+  .countryMapLayout { align-items: stretch; }
+  .countryMapColumn { display: flex; flex-direction: column; }
+  .countryMapColumn > [data-slot='tabs-list'] { align-self: flex-start; flex: none; }
+  .countryMapTabPanel { display: flex; flex: 1; min-height: 280px; }
+  .countryMapTabPanel > .demographicMap { flex: 1; height: auto; min-width: 0; }
+}
 .countryMapDetails .countryTabPanel { min-height: 0; }
 .countryMapDetails .countryFullList { max-height: none; overflow: visible; }
 .locationScroll { height: 360px; min-width: 0; }

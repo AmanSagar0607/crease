@@ -854,7 +854,6 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
           </TabsContent>
           <TabsContent unstyled value="region" className={s.countryTabPanel}>
             {!selectedCountry ? <div className={s.geoLevelEmpty}><strong>Select a country to view regions</strong><span>Choose a country from the map or Country tab.</span><button type="button" className={s.geoBackButton} onClick={() => setView('country')}>Browse countries</button></div> : <>
-              {geoRows.some((row) => !row.region_code) && <p className={s.countryDataNote}>Some visits include only a country. Their region and city are unavailable for this period.</p>}
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('country'); setSelectedCountry(null); setSelectedRegion(null); }} backLabel={getName(selectedCountry, 'en') ?? selectedCountry} onChoose={(row) => chooseRegion(row.region_code)} />
             </>}
           </TabsContent>
@@ -864,8 +863,6 @@ function CountryDemographicCard({ rows, loading, projectId, range }: { rows: Bre
               <GeoList rows={geoRows} loading={geoLoading} error={geoError} totalRows={geoTotalRows} onPage={() => setGeoPage((value) => value + 1)} onBack={() => { setView('region'); setSelectedRegion(null); setGeoRows([]); setGeoPage(1); }} backLabel={selectedRegion} />
             </>}
           </TabsContent>
-          {((view === 'map' || view === 'country') ? total > 0 : !geoLoading && !geoError && geoRows.some(row => row.visitors > 0)) && <p className={s.countryMapAttribution}>Locations are approximate. Legacy country data may include GeoLite Data created by <a href="https://www.maxmind.com/" target="_blank" rel="noreferrer">MaxMind</a>.</p>}
-          {unknown && <p className={s.countryDataNote}>Unknown means a country could not be resolved when those events arrived; older events aren’t backfilled.</p>}
           </div>
           </div>
           </>
@@ -901,7 +898,6 @@ function GeoList({ rows, loading, error, totalRows, onPage, onBack, backLabel, o
         <span className={s.countryFullTrack} aria-hidden="true"><i style={{ width: `${Math.max(2, row.share)}%` }} /></span>
       </li>)}
     </LocationRows>}
-    {!loading && !error && rows.some(row => row.visitors > 0) && <p className={s.countryDataNote}>Locations are approximate and may be incomplete.</p>}
   </div>;
 }
 
