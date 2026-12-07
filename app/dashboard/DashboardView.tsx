@@ -1,5 +1,6 @@
 'use client';
 import SectionHeading from './SectionHeading';
+import DashboardHeader from './DashboardHeader';
 import { Spinner } from '@/components/ui/spinner';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Empty, EmptyHeader, EmptyMedia, EmptyDescription } from '@/components/ui/empty';
@@ -21,22 +22,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useWorldData } from '@/lib/use-world-data';
 import GitHubInstall from './GitHubInstall';
 import VercelGitSettings from './VercelGitSettings';
-import ZappaWordmark from '../zappa-wordmark';
 import VerifiedBadge from './VerifiedBadge';
 import ProjectOnboarding from './ProjectOnboarding';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { Dock, DockCard } from '@/components/ui/dock';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { Button } from '@/components/ui/button';
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList } from '@/components/ui/breadcrumb';
 import { ProjectDeleteDialog } from '@/components/ui/project-delete-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu';
 import OverviewV1 from './OverviewV1';
@@ -66,57 +63,6 @@ import { dateRange, displayPagePath, type AttributionModel, type Preset, type Ra
 import s from './dashboard.module.css';
 
 registerLocale(englishLocale);
-
-function DashboardDock({
-  tab,
-  activeSection,
-  onSelectAnalytics,
-  onSelectTab,
-}: {
-  tab: Tab;
-  activeSection: AnalyticsSection;
-  onSelectAnalytics: (section: AnalyticsSection) => void;
-  onSelectTab: (section: Tab) => void;
-}) {
-  const analyticsItems = NAV_GROUPS.flatMap((group) => group.items);
-  return (
-    <nav className={s.dashboardDockLayer} aria-label="Dashboard navigation">
-      <Dock className={s.dashboardDock}>
-        {analyticsItems.map((item, index) => (
-          <DockCard
-            key={item.id}
-            id={String(index)}
-            href={`#${item.id}`}
-            label={item.label}
-            active={tab === 'analytics' && activeSection === item.id}
-            className={s.dashboardDockItem}
-            onClick={(event) => { event.preventDefault(); onSelectAnalytics(item.id); }}
-          >
-            <item.icon aria-hidden="true" />
-          </DockCard>
-        ))}
-        <span className={s.dashboardDockDivider} aria-hidden="true" />
-        {PROJECT_NAV.map((section, index) => {
-          const Icon = PROJECT_ICONS[section];
-          const label = section[0].toUpperCase() + section.slice(1);
-          return (
-            <DockCard
-              key={section}
-              id={String(analyticsItems.length + index)}
-              href={`#${section}`}
-              label={label}
-              active={tab === section}
-              className={s.dashboardDockItem}
-              onClick={(event) => { event.preventDefault(); onSelectTab(section); }}
-            >
-              <Icon aria-hidden="true" />
-            </DockCard>
-          );
-        })}
-      </Dock>
-    </nav>
-  );
-}
 
 type User = { id: string; login: string };
 export type Project = {
@@ -1561,137 +1507,21 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
 
   return (
     <TooltipProvider>
-    <div className={`${s.dashboard} ${isProjectDashboard || isDesignLab ? s.analyticsDashboard : ''} ${isEmbedded ? s.embeddedDashboard : ''}`}>
+    <div className={`${s.dashboard} ${isProjectDashboard || isDesignLab ? s.analyticsDashboard : ''} ${isEmbedded ? s.embeddedDashboard : !isDesignLab ? s.compactDashboard : ''}`}>
       <a className={s.skip} href="#main">
         Skip to content
       </a>
 
-      {!isDesignLab && !isEmbedded && (
-      <header className={`${s.header} ${isProjectDashboard ? s.analyticsHeader : ''}`}>
-        <div className={s.headerInner}>
-          <div className={s.headerIdentity}>
-            <Link className={s.brand} href="/" aria-label="Zappa home"><ZappaWordmark /></Link>
-            {isProjectDashboard && !isDesignLab && project && (
-              <div className={s.headerProjectControls}>
-                <label className={s.headerProjectSelect}>
-                  <span className={s.srOnly}>Switch website</span>
-                  <select
-                    value={selected}
-                    onChange={(event) => {
-                      if (event.target.value === '__add__') {
-                        setShowProjects(true);
-                        setSelected('');
-                        router.push('/dashboard?view=projects#add-website');
-                      } else if (event.target.value === '__all__') {
-                        setShowProjects(true);
-                        setSelected('');
-                        router.push('/dashboard?view=projects');
-                      } else {
-                        router.push(`/dashboard/projects/${encodeURIComponent(event.target.value)}`);
-                      }
-                    }}
-                  >
-                    <option value="__all__">All websites…</option>
-                    <option value="__add__">+ Add website…</option>
-                    {projects.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.domain}</option>)}
-                  </select>
-                  <ChevronIcon />
-                </label>
-                <ButtonGroup className={s.headerProjectActions}>
-                  <Button variant="ghost" size="sm" asChild className={s.utilityAction}><Link href="/docs"><ExternalLink aria-hidden="true" />Docs</Link></Button>
-                  {user && <Button variant="outline" size="sm" asChild className={`${s.utilityAction} ${s.utilityActionPrimary}`}><Link href="/dashboard?view=projects#add-website" onClick={() => { setShowProjects(true); setSelected(''); }}>+ Website</Link></Button>}
-                </ButtonGroup>
-              </div>
-            )}
-            {isProjectDashboard && !isDesignLab && !project && (
-              <div className={s.headerProjectControlsSkeleton} aria-hidden="true">
-                <span />
-                <span />
-              </div>
-            )}
-          </div>
-          <div className={s.account}>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className={s.headerAvatarButton} type="button" aria-label={`Open account menu for ${user?.login ?? 'Account'}`}>
-                  <span className={s.avatar} aria-hidden="true">{user?.login.slice(0, 1).toUpperCase() ?? 'A'}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" sideOffset={8} className={s.profileMenu}>
-                <DropdownMenuLabel className={s.profileMenuIdentity}>
-                  <span className={s.avatar} aria-hidden="true">{user?.login.slice(0, 1).toUpperCase() ?? 'A'}</span>
-                  <span><strong>{user?.login ?? 'Account'}</strong><small>Zappa workspace</small></span>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild><Link href="/account"><UserRound aria-hidden="true" />My account</Link></DropdownMenuItem>
-                {project && <DropdownMenuItem onSelect={() => selectTab('settings')}><SlidersHorizontal aria-hidden="true" />Project settings</DropdownMenuItem>}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>
-                  {resolvedTheme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-                  Use {resolvedTheme === 'dark' ? 'light' : 'dark'} appearance
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={logout}><LogOut aria-hidden="true" />Sign out</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-      </header>
-      )}
-
-      {!isDesignLab && !isProjectDashboard && (
-        <div className={s.utilityNavWrap}>
-          <div className={s.utilityNav}>
-            <Breadcrumb className={s.dashboardBreadcrumb}>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild><Link href="/dashboard?view=projects" onClick={() => { setShowProjects(true); setSelected(''); }}>Projects</Link></BreadcrumbLink>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-            <ButtonGroup className={s.utilityActions}>
-              <Button variant="ghost" size="sm" asChild className={s.utilityAction}><Link href="/docs"><ExternalLink aria-hidden="true" />Docs</Link></Button>
-              {user && <Button variant="outline" size="sm" asChild className={`${s.utilityAction} ${s.utilityActionPrimary}`}><Link href="/dashboard?view=projects#add-website" onClick={() => { setShowProjects(true); setSelected(''); }}>+ Website</Link></Button>}
-            </ButtonGroup>
-          </div>
-        </div>
-      )}
-
-      {isProjectDashboard && !isDesignLab && !isEmbedded && (
-        <div className={s.projectTopNavWrap}>
-          {project ? <div className={s.projectTopNav}>
-            <nav className={s.projectTopNavLinks} aria-label="Project analytics">
-              {NAV_GROUPS.flatMap((group) => group.items).map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  aria-current={tab === 'analytics' && activeSection === item.id ? 'page' : undefined}
-                  onClick={(event) => { event.preventDefault(); selectAnalyticsSection(item.id); }}
-                >
-                  <item.icon aria-hidden="true" />
-                  <span>{item.label}</span>
-                </a>
-              ))}
-            </nav>
-            <nav className={s.projectTopNavTools} aria-label="Project tools">
-              {PROJECT_NAV.map((section) => {
-                const Icon = PROJECT_ICONS[section];
-                const label = section[0].toUpperCase() + section.slice(1);
-                return (
-                  <a
-                    key={section}
-                    href={`#${section}`}
-                    aria-current={tab === section ? 'page' : undefined}
-                    onClick={(event) => { event.preventDefault(); selectTab(section); }}
-                  >
-                    <Icon aria-hidden="true" />
-                    <span>{label}</span>
-                  </a>
-                );
-              })}
-            </nav>
-          </div> : <div className={s.projectTopNavSkeleton} aria-hidden="true"><span /><span /></div>}
-        </div>
-      )}
+      {!isDesignLab && !isEmbedded && <DashboardHeader login={user?.login} dark={resolvedTheme === 'dark'} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onSignOut={() => void logout()} navigation={<>
+        <DropdownMenuItem asChild><Link href="/dashboard/home">All websites</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/dashboard/home?new=1">Add website</Link></DropdownMenuItem>
+        {project && <>
+          <DropdownMenuSeparator />
+          {NAV_GROUPS.flatMap(group => group.items).map(item => <DropdownMenuItem key={item.id} onSelect={() => selectAnalyticsSection(item.id)}><item.icon aria-hidden="true" />{item.label}</DropdownMenuItem>)}
+          <DropdownMenuSeparator />
+          {PROJECT_NAV.map(section => { const Icon = PROJECT_ICONS[section]; return <DropdownMenuItem key={section} onSelect={() => selectTab(section)}><Icon aria-hidden="true" />{section[0].toUpperCase() + section.slice(1)}</DropdownMenuItem>; })}
+        </>}
+      </>} />}
 
       <main className={isDesignLab ? `${s.main} ${s.designLabMain}` : s.main} id="main">
         {isDesignLab ? (
@@ -2433,14 +2263,6 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
           </div>
         </div>
       </footer>
-      )}
-      {project && !isDesignLab && !isEmbedded && (
-        <DashboardDock
-          tab={tab}
-          activeSection={activeSection}
-          onSelectAnalytics={selectAnalyticsSection}
-          onSelectTab={selectTab}
-        />
       )}
     </div>
     </TooltipProvider>

@@ -1,4 +1,4 @@
-.homeDashboard { display: flex; flex-direction: row; min-height: 100vh; font-size: 14px; line-height: 1.45; }
+.homeDashboard { display: flex; flex-direction: column; min-height: 100vh; font-size: 14px; line-height: 1.45; }
 .homeDashboard{--page:var(--app-chrome-background);background:var(--app-chrome-background)}
 .homeDashboard button, .homeDashboard input { font: inherit; }
 .homeDashboard a:focus-visible, .homeDashboard button:focus-visible, .homeDashboard input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -34,7 +34,7 @@
 .account strong, .account small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account small { color: var(--muted); }
 .avatar, .cardMark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 6px; background: var(--soft2); font-weight: 600; }
-.workspace { min-width: 0; width: calc(100% - 240px); margin-left: 240px; }
+.workspace { min-width: 0; width: 100%; margin-left: 0; }
 .topbar { position: sticky; z-index: 10; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 58px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--app-chrome-background); }
 .topbar > div { display: flex; align-items: center; gap: 12px; }
 .topbar svg { width: 16px; height: 16px; }

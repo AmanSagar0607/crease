@@ -5125,3 +5125,8 @@
 @media (max-width: 600px) {
   .embeddedDashboard .breakdownCard[id='devices'] > .cardTop > .cardCount { position: static; display: block; margin-top: 4px; text-align: right; }
 }
+
+/* The compact shell uses one content column and a single header. */
+.compactDashboard.dashboard { display: flex; flex-direction: column; min-width: 0; }
+.compactDashboard.dashboard .main { grid-column: auto; grid-row: auto; width: min(100%, 1240px); max-width: 1240px; min-width: 0; margin-inline: auto; flex: 1; }
+.compactDashboard.dashboard .footer { grid-column: auto; grid-row: auto; width: min(100%, 1240px); margin-inline: auto; }
