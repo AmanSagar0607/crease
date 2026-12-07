@@ -405,3 +405,6 @@
 
 .embedded { background: var(--paper); }
 .main:has(.embedded) { background: var(--paper); }
+
+/* Keep the navbar surround and report canvas on one surface while loading and loaded. */
+.homeDashboard .workspace { min-height: 100vh; background: var(--paper); }
