@@ -1,7 +1,7 @@
 .card { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--foreground); }
 .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin: -16px -16px 0; padding: 0 16px; }
 .header > h3 { flex: 0 0 calc(100% + 32px); margin: 0 -16px; }
-.header > button { width: auto; max-width: 65%; }
+.header > button { width: auto; max-width: 65%; color: var(--foreground); background: var(--card); }
 .header > button:focus { outline: none; box-shadow: none; }
 .header > button:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 3px; border-color: var(--border); }
 .gauge { display: flex; justify-content: center; height: 144px; padding-top: 8px; }
