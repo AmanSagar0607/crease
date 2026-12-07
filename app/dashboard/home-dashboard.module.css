@@ -157,7 +157,7 @@
 .navGroup > a, .navGroup > span { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 12px; border-radius: 6px; }
 .navGroup > a:hover { background: var(--app-nav-hover); }
 .navGroup > .disabled { padding-inline-start: 12px; }
-.embedded { --workspace-content-width: 56rem; min-width: 0; }
+.embedded { --workspace-content-width: 46rem; min-width: 0; }
 .navGroup a:focus-visible, .navGroup a:hover { color: var(--ink); }
 .columns.withProjects { grid-template-columns: minmax(0, 900px); align-content: start; padding: 32px; }
 .columns.withProjects .projects { position: static; width: 100%; max-width: 736px; margin-inline: auto; max-height: none; border: 0; padding: 0; }

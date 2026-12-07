@@ -269,7 +269,7 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
     <div className={`${s.dashboard} ${h.homeDashboard}`}>
       <a className={s.skip} href="#home-main">Skip to content</a>
       <div className={h.workspace}>
-        <DashboardHeader contentWidth={sidebarProjectId || routeProject ? 896 : 736} login={user?.login} name={user?.name} imageUrl={user?.imageUrl} onAddWebsite={openCreate} dark={dark} onHome={showProjects} onTheme={onTheme} onSignOut={onSignOut} navigation={<>
+        <DashboardHeader contentWidth={736} login={user?.login} name={user?.name} imageUrl={user?.imageUrl} onAddWebsite={openCreate} dark={dark} onHome={showProjects} onTheme={onTheme} onSignOut={onSignOut} navigation={<>
           <DropdownMenuItem onSelect={showProjects}><Home aria-hidden="true" />Sites</DropdownMenuItem>
           <DropdownMenuItem onSelect={showDomainsList}><Globe aria-hidden="true" />Domains</DropdownMenuItem>
         </>} />
