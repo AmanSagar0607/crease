@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { DeleteButton } from '@/components/ui/delete-button';
+import { Spinner } from '@/components/ui/spinner';
 import styles from './project-delete-dialog.module.css';
 
 export function ProjectDeleteDialog({ name, busy, error, onCancel, onConfirm }: {
@@ -32,12 +32,9 @@ export function ProjectDeleteDialog({ name, busy, error, onCancel, onConfirm }: 
         {error && <p className={styles.error} role="alert">{error}</p>}
         <DialogFooter className={styles.footer}>
           <Button ref={cancelRef} className={styles.cancel} variant="outline" onClick={onCancel} disabled={busy}>Cancel</Button>
-          <DeleteButton
-            className={`${styles.delete} ${busy ? styles.busy : ''}`}
-            onConfirm={onConfirm}
-            onCancel={() => cancelRef.current?.focus()}
-            aria-label="Delete project"
-          />
+          <Button className={styles.delete} variant="destructive" onClick={onConfirm} disabled={busy} aria-busy={busy}>
+            {busy ? <><Spinner aria-hidden="true" />Deleting…</> : 'Delete'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
