@@ -98,7 +98,8 @@
 .revealContent dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .revealActions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
 .revealActions button { min-height: 36px; cursor: pointer; }
-.revealActions .primary { display: inline-flex; align-items: center; gap: 8px; }
+.revealActions .primary { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--lineStrong); background: var(--secondary); color: var(--foreground); }
+.revealActions .primary:hover { background: var(--muted); border-color: var(--muted-foreground); }
 .revealActions button:last-child { padding: 6px 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .cardReveal svg { transition: none; } }
 .card { display: block; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
