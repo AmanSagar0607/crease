@@ -19,3 +19,6 @@
 .addWebsite:hover { background: var(--soft2); }
 .addWebsite:focus-visible, .trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 560px) { .actions { gap: 6px; } .trigger { max-width: 120px; } .trigger .name { display: none; } .inner { gap: 12px; } }
+
+.menu [data-slot="dropdown-menu-item"], .menu [data-slot="dropdown-menu-sub-trigger"] { min-height: 30px; padding-block: 5px; font-size: 12px; }
+.menu [data-slot="dropdown-menu-separator"] { margin-block: 3px; }

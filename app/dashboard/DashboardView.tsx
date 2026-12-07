@@ -1513,8 +1513,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
       </a>
 
       {!isDesignLab && !isEmbedded && <DashboardHeader login={user?.login} name={user?.name} imageUrl={user?.imageUrl} dark={resolvedTheme === 'dark'} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onSignOut={() => void logout()} navigation={<>
-        <DropdownMenuItem asChild><Link href="/dashboard/home">All websites</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link href="/dashboard/home?new=1">Add website</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link href="/dashboard/home">Sites</Link></DropdownMenuItem>
         {project && <>
           <DropdownMenuSeparator />
           {NAV_GROUPS.flatMap(group => group.items).map(item => <DropdownMenuItem key={item.id} onSelect={() => selectAnalyticsSection(item.id)}><item.icon aria-hidden="true" />{item.label}</DropdownMenuItem>)}
