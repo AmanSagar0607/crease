@@ -5,6 +5,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Gauge } from '@/components/panelo-ui/blocks/stats/two/charts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import MetricTrend from './MetricTrend';
+import SectionHeading from './SectionHeading';
+import { LayoutDashboard } from 'lucide-react';
 import { display, type Report } from './reporting';
 import s from './overview-stats.module.css';
 
@@ -36,7 +38,7 @@ export default function OverviewStats({ report, pageviews = [] }: { report: Repo
   const tooltipPosition = series.length === 1 ? 50 : Math.max(0, inspected) / Math.max(1, series.length - 1) * 100;
   const dateLabel = (date: string) => new Date(date.slice(0, 10) + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   return <section className={s.card} aria-label="Overview statistics">
-    <header className={s.header}><h3>Overview</h3>
+    <header className={s.header}><SectionHeading icon={<LayoutDashboard aria-hidden="true" />}>Overview</SectionHeading>
       <Select value={metric} onValueChange={value => { if (metrics.some(item => item.key === value)) setMetric(value as Metric); }}>
         <SelectTrigger aria-label="Overview metric"><SelectValue /></SelectTrigger>
         <SelectContent className={s.metricMenu}>{metrics.map(item => <SelectItem key={item.key} value={item.key}>{item.label}</SelectItem>)}</SelectContent>
