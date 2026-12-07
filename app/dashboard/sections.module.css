@@ -1022,3 +1022,8 @@
 .toolbar .toolbarRow { justify-content: safe center; }
 .toolbar .toolbarRow > [data-slot='filters'] { flex: 0 0 auto; width: auto; }
 .toolbar .customRange { justify-content: safe center; }
+
+/* Filters and reporting context share one compact, horizontally scrollable row. */
+.toolbar .toolbarRow { justify-content: flex-start; }
+.toolbar .filterStatus { flex: 0 0 auto; flex-wrap: nowrap; align-items: center; gap: 12px; margin: 0 0 0 auto; padding-inline-start: 12px; border-inline-start: 1px solid var(--line); white-space: nowrap; }
+.toolbar .filterStatus > :last-child { margin-inline-start: 0; }

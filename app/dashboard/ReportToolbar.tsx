@@ -91,6 +91,7 @@ export default function ReportToolbar(props: Props) {
         }} />
       {onRefresh && <button className={s.refreshIconButton} type="button" onClick={onRefresh} disabled={refreshing} aria-label="Refresh analytics"><RefreshCw aria-hidden="true" className={refreshing?s.spinning:undefined}/></button>}
       {onLiveActivity && <button className={s.liveActivityButton} type="button" onClick={onLiveActivity}><Activity aria-hidden="true"/>Live events</button>}
+    <div className={s.filterStatus}><span>UTC calendar days</span>{updatedLabel && <span>{updatedLabel}</span>}<span aria-live="polite">{range.start} – {range.end}</span></div>
 
 
     </div>
@@ -100,6 +101,5 @@ export default function ReportToolbar(props: Props) {
       <button type="button" disabled={invalidCustomRange(draft)} onClick={onApplyRange}>Apply dates</button>
       {invalidCustomRange(draft) && <span className={s.rangeError}>Choose up to 90 UTC calendar days ending no later than today.</span>}
     </div>}
-    <div className={s.filterStatus}><span>UTC calendar days</span>{updatedLabel && <span>{updatedLabel}</span>}<span aria-live="polite">{range.start} – {range.end}</span></div>
   </section>;
 }
