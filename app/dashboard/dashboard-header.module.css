@@ -15,10 +15,6 @@
 .menu .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin-inline: 6px; padding: 10px; border-radius: 6px; color: var(--muted-foreground); font-size: 13px; font-weight: 400; }
 .menu .separator { margin: 6px 0; }
 .themeRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 6px 16px; color: var(--muted-foreground); font-size: 13px; }
-.themeOptions { display: flex; align-items: center; padding: 2px; border: 1px solid var(--line); border-radius: 999px; }
-.themeOptions button { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 4px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
-.themeOptions button[aria-pressed='true'] { background: var(--soft2); color: var(--ink); box-shadow: 0 1px 3px #00000012; }
-.themeOptions svg { width: 15px; height: 15px; }
 .upgradeWrap { padding: 6px 8px 2px; }
 .menu .upgrade { display: flex; align-items: center; justify-content: center; min-height: 32px; border-radius: 6px; background: var(--foreground); color: var(--background); font-size: 12px; font-weight: 600; }
 .menu .upgrade:focus { background: var(--foreground); color: var(--background); opacity: .9; }

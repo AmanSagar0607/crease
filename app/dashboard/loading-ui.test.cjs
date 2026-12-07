@@ -17,7 +17,7 @@ Module._load = function (request, parent, main) {
   if (request.startsWith('@/')) request = path.join(root, request.slice(2));
   return originalLoad.call(this, request, parent, main);
 };
-const { ProjectCardSkeleton, ChartSkeleton, TableSkeleton, DashboardSkeleton } = require('./loading-ui.tsx');
+const { ProjectCardSkeleton, ChartSkeleton, TableSkeleton, DashboardSkeleton, ReportSkeleton } = require('./loading-ui.tsx');
 const AuthDataCache = require('../auth-data-cache.tsx').default;
 const element = React.createElement;
 
@@ -40,7 +40,7 @@ test('table loading preserves ReUI headers, row heights, and column counts', () 
 test('dashboard and chart loading reuse responsive content classes with one reduced-motion rule', () => {
   const html = renderToStaticMarkup(element(DashboardSkeleton));
   assert.match(html, /class="kpis"/);
-  assert.equal((html.match(/class="kpi"/g) || []).length, 3);
+  assert.equal((html.match(/class="kpi statCard"/g) || []).length, 3);
   assert.match(html, /overviewAudience/);
   assert.match(renderToStaticMarkup(element(ChartSkeleton)), /class="plot chartPlot"/);
   const css = fs.readFileSync(path.join(__dirname, 'loading-ui.module.css'), 'utf8');
@@ -79,4 +79,33 @@ test('sidebar and navbar use the same theme-aware chrome background', () => {
   });
   assert.equal(backgrounds.get('.sidebar'), 'var(--app-chrome-background)');
   assert.equal(backgrounds.get('.topbar'), backgrounds.get('.sidebar'));
+});
+
+
+test('project report loading matches graphs, tables, settings and live content', () => {
+  const overview = renderToStaticMarkup(element(ReportSkeleton, { section: 'overview' }));
+  assert.match(overview, /Loading dashboard/);
+  assert.match(overview, /<svg/);
+  for (const section of ['pages', 'campaigns', 'events', 'api-keys', 'logs', 'domains']) {
+    const html = renderToStaticMarkup(element(ReportSkeleton, { section }));
+    assert.match(html, /data-slot="table"/);
+    assert.doesNotMatch(html, /Loading website|cardHead|projectArea/);
+  }
+  for (const section of ['settings', 'installation', 'apis', 'integrations', 'create']) {
+    const html = renderToStaticMarkup(element(ReportSkeleton, { section }));
+    assert.match(html, /Loading settings/);
+    assert.doesNotMatch(html, /data-slot="table"|Loading website/);
+  }
+  assert.match(renderToStaticMarkup(element(ReportSkeleton, { section: 'live' })), /Loading live activity/);
+  const funnel = renderToStaticMarkup(element(ReportSkeleton, { section: 'funnels' }));
+  assert.match(funnel, /Loading funnel/);
+  assert.doesNotMatch(funnel, /data-slot="table"/);
+  assert.doesNotMatch(renderToStaticMarkup(element(ReportSkeleton, { section: 'pending' })), /Loading website|data-slot="table"/);
+});
+
+test('graph placeholders have a chart silhouette instead of a solid plot block', () => {
+  const html = renderToStaticMarkup(element(ChartSkeleton));
+  assert.match(html, /<svg[^>]+aria-hidden="true"/);
+  assert.match(html, /class="chartLine"/);
+  assert.doesNotMatch(html, /chartInk/);
 });

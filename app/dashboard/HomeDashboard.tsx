@@ -13,7 +13,7 @@ import { CountButton, CountBadge } from '@/components/examples/c-button-45';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Toggle } from '@/components/ui/toggle';
 import { Spinner } from '@/components/ui/spinner';
-import { ChartSkeleton, ProjectCardSkeleton } from './loading-ui';
+import { ChartSkeleton, ProjectCardSkeleton, WorkspaceReportSkeleton } from './loading-ui';
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { now } from 'timezone-date-utils';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -190,7 +190,7 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
   const pathname = usePathname();
   const router = useRouter();
   const developer = developerContext || developerRoute(pathname);
-  const routeProject = developer?.projectId || '';
+  const routeProject = developer?.projectId || decodeURIComponent(pathname.match(/^\/dashboard\/projects\/([^/]+)\/?$/)?.[1] || '');
   const routeSection = developer?.section || '';
   const [activeSection, setActiveSection] = useState('overview');
   useEffect(() => {
@@ -200,12 +200,14 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
     return () => window.removeEventListener('hashchange', syncSection);
   }, [routeSection]);
   const [addOpen, setAddOpen] = useState(false);
-  const [sidebarProjectId, setSidebarProjectId] = useState('');
+  const [sidebarProjectId, setSidebarProjectId] = useState(routeProject);
+  const [routeReady, setRouteReady] = useState(false);
   useEffect(() => {
     const syncProject = () => {
       setSidebarProjectId(routeProject || new URLSearchParams(window.location.search).get('projectId') || '');
       setActiveSection(routeSection || window.location.hash.slice(1) || 'overview');
       setAddOpen(new URLSearchParams(window.location.search).get('new')==='1');
+      setRouteReady(true);
     };
     syncProject();
     window.addEventListener('popstate', syncProject);
@@ -268,7 +270,7 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
           </>}
         </>} />
         <main id="home-main" className={h.main}>
-          {busy ? <div className={`${h.columns} ${h.withProjects}`}><section className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>{showDomains ? 'Domains' : 'Projects'}{projects.length > 0 && <CountBadge count={projects.length} className={h.projectCount} />}</h2></div><div className={h.cards} role="status" aria-busy="true"><span className="sr-only">Loading projects…</span>{Array.from({ length: projects.length || 6 }, (_, item) => <ProjectCardSkeleton key={item} />)}</div></section></div> : error && !user ? <div className={h.error} role="alert"><p>{error}</p><CountButton type="button" onClick={onRetry}>Retry</CountButton></div> : sidebarProjectId && !sidebarProject && !addOpen && !setup ? <div className={h.error} role="alert"><p>Project not found or you do not have access.</p><button type="button" onClick={showProjects}>Back to projects</button></div> : showDomains ? <DomainsView projects={projects} selected={sidebarProject ?? null} onOpen={item => openProject(item, 'domains')} onAll={showDomainsList} onAdd={openCreate} onVerified={onDomainVerified} /> : showDashboard && sidebarProject ? <div className={h.embedded}>{routeSection==='api-keys'?<ApiKeysPage key={sidebarProject.id} project={sidebarProject} configured={collectorState.report?.ai_traffic.crawler_key_configured}/>:routeSection==='apis'||routeSection==='logs'?<DeveloperApis key={sidebarProject.id} project={sidebarProject} state={collectorState} apiOrigin={developerApiOrigin} logs={routeSection==='logs'} start={developerRange!.start} end={developerRange!.end}/>:<DashboardView key={sidebarProject.id} clerkEnabled projectId={sidebarProject.id} mode="embedded" initialTab={routeSection==='installation'?'installation':undefined}/>}</div> : <div className={`${h.columns} ${projects.length ? h.withProjects : ''}`}>
+          {busy && (!routeReady || routeProject || sidebarProjectId || showDomains || addOpen) ? <WorkspaceReportSkeleton section={!routeReady ? (routeProject ? routeSection || 'overview' : 'pending') : addOpen ? 'create' : showDomains ? 'domains' : routeSection || activeSection} /> : busy ? <div className={`${h.columns} ${h.withProjects}`}><section className={h.projects} aria-label="Projects"><div className={h.projectsHead}><h2>{showDomains ? 'Domains' : 'Projects'}{projects.length > 0 && <CountBadge count={projects.length} className={h.projectCount} />}</h2></div><div className={h.cards} role="status" aria-busy="true"><span className="sr-only">Loading projects…</span>{Array.from({ length: projects.length || 4 }, (_, item) => <ProjectCardSkeleton key={item} />)}</div></section></div> : error && !user ? <div className={h.error} role="alert"><p>{error}</p><CountButton type="button" onClick={onRetry}>Retry</CountButton></div> : sidebarProjectId && !sidebarProject && !addOpen && !setup ? <div className={h.error} role="alert"><p>Project not found or you do not have access.</p><button type="button" onClick={showProjects}>Back to projects</button></div> : showDomains ? <DomainsView projects={projects} selected={sidebarProject ?? null} onOpen={item => openProject(item, 'domains')} onAll={showDomainsList} onAdd={openCreate} onVerified={onDomainVerified} /> : showDashboard && sidebarProject ? <div className={h.embedded}>{routeSection==='api-keys'?<ApiKeysPage key={sidebarProject.id} project={sidebarProject} configured={collectorState.report?.ai_traffic.crawler_key_configured}/>:routeSection==='apis'||routeSection==='logs'?<DeveloperApis key={sidebarProject.id} project={sidebarProject} state={collectorState} apiOrigin={developerApiOrigin} logs={routeSection==='logs'} start={developerRange!.start} end={developerRange!.end}/>:<DashboardView key={sidebarProject.id} clerkEnabled projectId={sidebarProject.id} mode="embedded" initialTab={routeSection==='installation'?'installation':undefined}/>}</div> : <div className={`${h.columns} ${projects.length ? h.withProjects : ''}`}>
             {(!projects.length || addOpen || setup) && <div className={h.setup}>
               <Empty className={h.welcome}><EmptyHeader><EmptyMedia variant="icon"><Globe aria-hidden="true" /></EmptyMedia><EmptyTitle><h1>{projects.length ? "Add another website" : "No projects yet"}</h1></EmptyTitle><EmptyDescription>{projects.length ? "Create another project to measure a new website." : "Create your first project below, then install the tracker to see your visitors."}</EmptyDescription></EmptyHeader></Empty>
               {!setup && error && <div className={h.error} role="alert">{error}</div>}

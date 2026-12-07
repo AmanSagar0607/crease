@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { LogOut, Monitor, Moon, PlusCircle, Sun } from 'lucide-react';
+import { LogOut, PlusCircle } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useTheme } from '../theme-provider';
+import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import ZappaWordmark from '../zappa-wordmark';
 import styles from './dashboard-header.module.css';
 
@@ -13,7 +13,6 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
   login?: string; name?: string; imageUrl?: string; onAddWebsite?: () => void; dark: boolean; onTheme: () => void; onSignOut: () => void;
   navigation?: ReactNode; onHome?: () => void;
 }) {
-  const { theme, setTheme } = useTheme();
   const name = displayName?.trim() || (login && !login.includes('@') ? login : 'Account');
   const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   const homeClick = onHome ? (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -33,9 +32,7 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
             <DropdownMenuItem asChild className={styles.row}><Link href="/account">Account Settings</Link></DropdownMenuItem>
             {onAddWebsite ? <DropdownMenuItem className={styles.row} onSelect={onAddWebsite}>Add website<PlusCircle aria-hidden="true" /></DropdownMenuItem> : <DropdownMenuItem asChild className={styles.row}><Link href="/dashboard/home?new=1">Add website<PlusCircle aria-hidden="true" /></Link></DropdownMenuItem>}
             <DropdownMenuSeparator className={styles.separator} />
-            <div className={styles.themeRow}><span>Theme</span><div className={styles.themeOptions} role="group" aria-label="Theme">
-              {([{value:'system',label:'System theme',icon:Monitor},{value:'light',label:'Light theme',icon:Sun},{value:'dark',label:'Dark theme',icon:Moon}] as const).map(({value,label,icon:Icon}) => <DropdownMenuItem key={value} asChild onSelect={event => event.preventDefault()}><button type="button" aria-label={label} aria-pressed={theme === value} onClick={() => setTheme(value)}><Icon aria-hidden="true" /></button></DropdownMenuItem>)}
-            </div></div>
+            <div className={styles.themeRow}><span>Theme</span><ThemeSwitcher small /></div>
             <DropdownMenuSeparator className={styles.separator} />
             <DropdownMenuItem className={styles.row} onSelect={onSignOut}>Log Out<LogOut aria-hidden="true" /></DropdownMenuItem>
             <DropdownMenuSeparator className={styles.separator} />

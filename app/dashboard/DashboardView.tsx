@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth, useClerk } from '@clerk/nextjs';
 import useSWR from 'swr';
 import dynamic from 'next/dynamic';
-import { ChartSkeleton, DashboardSkeleton } from './loading-ui';
+import { ChartSkeleton, DashboardSkeleton, ReportSkeleton } from './loading-ui';
 import { Component, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '@/app/theme-provider';
 import { alpha2ToAlpha3, alpha3ToAlpha2, alpha2ToNumeric, getName, registerLocale } from 'i18n-iso-countries';
@@ -1534,7 +1534,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
             error={error || summaryError || overviewReport.error}
           />
         ) : busy ? (
-          <DashboardSkeleton />
+          <ReportSkeleton section={initialTab || (tab === 'analytics' ? activeSection : tab)} />
         ) : !user ? (
           <div className={s.redirecting} role="status">
             <p className={s.eyebrow}>SIGNED OUT</p>
