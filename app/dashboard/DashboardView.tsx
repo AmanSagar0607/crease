@@ -380,7 +380,7 @@ function BreakdownCard({
   deviceFacets?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const [deviceFacet, setDeviceFacet] = useState('device');
+  const [deviceFacet, setDeviceFacet] = useState('browser');
   const activeRows = deviceFacet === 'browser' ? browserRows : deviceFacet === 'os' ? operatingSystemRows : rows;
   const shown = expanded ? activeRows : activeRows.slice(0, 5);
   const max = activeRows[0]?.count || 1;
