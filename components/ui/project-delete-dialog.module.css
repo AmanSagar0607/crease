@@ -18,8 +18,8 @@
 .footer button { width: 100%; min-height: 40px; border-radius: 10px; font-size: 14px; box-shadow: none; }
 .cancel { border: 1px solid var(--border); background: var(--popover); color: var(--foreground); }
 .cancel:hover { border-color: var(--border); background: var(--muted); color: var(--foreground); }
-.footer .delete { border: 1px solid transparent; background: #b42318; color: #fff; }
-.footer .delete:hover { background: #912018; color: #fff; }
+.footer .delete { width: 48px; justify-self: end; }
+.footer .busy { pointer-events: none; opacity: .6; }
 .footer button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; box-shadow: none; }
 .footer .cancel:focus-visible { border-color: var(--border); outline-color: var(--muted-foreground); }
 .error { margin: 0; padding: 0 24px 16px; color: var(--destructive); font-size: 13px; text-align: center; }

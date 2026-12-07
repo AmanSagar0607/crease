@@ -4,13 +4,14 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Copy, ExternalLink, FileText, List, Menu, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Copy, ExternalLink, FileText, Menu, Search, X } from 'lucide-react';
 import ThemeToggle from '../theme-toggle';
 import ZappaWordmark from '../zappa-wordmark';
 import s from './docs.module.css';
 import DocsAccount from './DocsAccount';
 import { docsFont } from './font';
 import { Dialog as DialogPrimitive } from 'radix-ui';
+import { RailToc } from '@/components/ui/rail-toc';
 
 const pages = [
   { slug: 'introduction', title: 'Introduction', group: 'Getting started', description: 'Understand what Zappa collects, how tracking works, and where to go next.' },
@@ -119,7 +120,6 @@ export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [active, setActive] = useState('');
   const filtered = useMemo(() => pages.filter((p) => (p.title + ' ' + p.description + ' ' + p.group).toLowerCase().includes(query.toLowerCase())), [query]);
   const index = pages.findIndex((p) => p.slug === slug);
   const prev = pages[index - 1];
@@ -130,14 +130,6 @@ export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  useEffect(() => {
-    const nodes = sections.map((h) => document.getElementById(h.id)).filter(Boolean) as HTMLElement[];
-    if (!nodes.length) return;
-    const observer = new IntersectionObserver((entries) => { const current = entries.filter((e) => e.isIntersecting).sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (current) setActive(current.target.id); }, { rootMargin: '-12% 0px -72% 0px' });
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [slug]);
-
   const navigation = (prefix: string) => <>
     <nav className={s.sideScroll} aria-label="Documentation pages">{groups.map(group => <section className={s.group} key={group.title}>
       <button type="button" className={s.groupButton} onClick={() => setExpanded(value => value.includes(group.title) ? value.filter(item => item !== group.title) : [...value, group.title])} aria-expanded={expanded.includes(group.title)} aria-controls={`${prefix}-group-${group.title.replaceAll(' ', '-')}`}>{group.title}<ChevronDown size={13} aria-hidden="true" className={expanded.includes(group.title) ? '' : s.closed}/></button>
@@ -182,7 +174,7 @@ export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
         <nav className={s.prevNext}>{prev ? <Link href={hrefFor(prev.slug)}><small><ArrowLeft size={12}/> Previous</small><strong>{prev.title}</strong></Link> : <span/>}{next ? <Link href={hrefFor(next.slug)} className={s.next}><small>Next <ArrowRight size={12}/></small><strong>{next.title}</strong></Link> : <span/>}</nav>
         <footer className={s.articleFooter}>Need help? <a href="https://github.com/AmanSagar0607/crease/issues" target="_blank" rel="noreferrer">Open an issue <ExternalLink size={11}/></a><span>Privacy-first analytics, built for developers.</span></footer>
       </main>
-      <aside className={s.toc} aria-label="On this page"><div><List size={16} aria-hidden="true"/>On this page</div><nav>{sections.map(section => <a key={section.id} className={active === section.id ? s.tocActive : ''} aria-current={active === section.id ? 'location' : undefined} href={'#' + section.id}>{section.title}</a>)}</nav></aside>
+      <aside className={s.toc}><RailToc items={sections.map(section => ({ id: section.id, label: section.title }))} /></aside>
     </div>
   </div>;
 }
