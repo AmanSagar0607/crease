@@ -509,3 +509,14 @@ button[data-slot='map-control-button']:focus-visible {
 [data-slot='calendar'] button:disabled { opacity: .35; }
 [data-slot='calendar'] button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 [data-slot='calendar'] button:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: -2px; box-shadow: none; }
+/* Pointer focus should not look like a selected control. Keep a quiet,
+   consistent keyboard indicator instead of stacking outlines and rings. */
+html body :is(button, a, [role='button']):focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+html body :is(button, a, [role='button']):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--muted-foreground) 55%, transparent) !important;
+  outline-offset: 3px !important;
+  box-shadow: none !important;
+}
