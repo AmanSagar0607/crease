@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { LogOut, PlusCircle, UserRound, CreditCard, Settings, LifeBuoy, BookOpen, ChevronDown } from 'lucide-react';
+import { LogOut, Plus, UserRound, Settings, LifeBuoy, BookOpen, ChevronDown } from 'lucide-react';
 import { DashboardMenuContent } from '@/components/examples/c-dropdown-menu-10';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -28,7 +28,7 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
     <div className={styles.inner} style={{'--header-content-width': `${contentWidth}px`} as CSSProperties}>
       <Link href="/dashboard/home" aria-label="Zappa home" className={styles.brand} onClick={homeClick}><ZappaWordmark /></Link>
       <div className={styles.actions}>
-        <Link href="/docs" className={styles.navButton}>Docs</Link>
+        {onAddWebsite ? <button type="button" className={styles.navButton} onClick={onAddWebsite}><Plus size={16} aria-hidden="true" />Add site</button> : <Link href="/dashboard/home?new=1" className={styles.navButton}><Plus size={16} aria-hidden="true" />Add site</Link>}
         {navigation ? <DropdownMenu open={dashboardOpen} onOpenChange={setDashboardOpen} modal={false}>
           <DropdownMenuTrigger asChild><button type="button" className={styles.navButton} onPointerEnter={event => { if (event.pointerType === 'mouse') keepDashboardOpen(); }} onPointerLeave={closeDashboard}>Dashboard<ChevronDown size={14} aria-hidden="true" className={dashboardOpen ? styles.chevronOpen : undefined} /></button></DropdownMenuTrigger>
           <DashboardMenuContent className={`w-56 ${styles.submenu}`} onPointerEnter={keepDashboardOpen} onPointerLeave={event => { if (!(event.relatedTarget instanceof Element && event.relatedTarget.closest('[role="menu"]'))) closeDashboard(); }}>{navigation}</DashboardMenuContent>
@@ -39,9 +39,7 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
             <DropdownMenuLabel className={styles.identity}><Avatar className={styles.avatar}><AvatarImage src={imageUrl} alt="" /><AvatarFallback>{initials}</AvatarFallback></Avatar><div><strong>{name}</strong><span>Personal account</span></div></DropdownMenuLabel>
             <DropdownMenuSeparator className={styles.separator} />
             <DropdownMenuItem asChild className={styles.row}><Link href="/account"><UserRound aria-hidden="true" />Profile</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild className={styles.row}><Link href="/account#subscription"><CreditCard aria-hidden="true" />Billing</Link></DropdownMenuItem>
             <DropdownMenuItem asChild className={styles.row}><Link href="/account"><Settings aria-hidden="true" />Settings</Link></DropdownMenuItem>
-            {onAddWebsite ? <DropdownMenuItem className={styles.row} onSelect={onAddWebsite}>Add website<PlusCircle aria-hidden="true" /></DropdownMenuItem> : <DropdownMenuItem asChild className={styles.row}><Link href="/dashboard/home?new=1">Add website<PlusCircle aria-hidden="true" /></Link></DropdownMenuItem>}
             <DropdownMenuSeparator className={styles.separator} />
             <div className={styles.themeRow}><span>Theme</span><ThemeSwitcher small /></div>
             <DropdownMenuSeparator className={styles.separator} />
@@ -49,8 +47,6 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
             <DropdownMenuItem asChild className={styles.row}><Link href="/docs"><BookOpen aria-hidden="true" />Documentation</Link></DropdownMenuItem>
             <DropdownMenuSeparator className={styles.separator} />
             <DropdownMenuItem className={`${styles.row} ${styles.logout}`} onSelect={onSignOut}><LogOut aria-hidden="true" />Log out</DropdownMenuItem>
-            <DropdownMenuSeparator className={styles.separator} />
-            <div className={styles.upgradeWrap}><DropdownMenuItem asChild><Link href="/account#subscription" className={styles.upgrade}>Upgrade to Pro</Link></DropdownMenuItem></div>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

@@ -10,7 +10,7 @@
 .trigger:hover, .trigger[data-state='open'] { background: var(--soft2); }
 .avatar { width: 32px; height: 32px; }
 .avatarFallback { background: #a347b8; color: white; font-size: 12px; }
-.menu { width: 258px; max-width: calc(100vw - 24px); padding: 6px 0; border-radius: 14px; box-shadow: 0 8px 24px #0000000d; }
+.menu { width: 228px; max-width: calc(100vw - 24px); padding: 4px 0; border-radius: 12px; box-shadow: 0 8px 24px #0000000d; }
 .identity { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; font-size: 13px; font-weight: 400; }
 .identity > div { display: grid; gap: 3px; min-width: 0; }
 .menu [role='menuitem'].row { justify-content: flex-start; }
@@ -19,7 +19,10 @@
 .identity strong { font-weight: 500; }
 .identity span { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin-inline: 6px; padding: 10px; border-radius: 6px; color: var(--muted-foreground); font-size: 13px; font-weight: 400; }
-.menu .separator { margin: 6px 0; }
+.menu .separator { margin: 3px 0; }
+.menu [role='menuitem'].row { min-height: 32px; padding: 6px 10px; }
+.menu .identity { padding: 10px 12px; }
+.menu .themeRow { min-height: 36px; padding: 4px 12px; }
 .themeRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 6px 16px; color: var(--muted-foreground); font-size: 13px; }
 .upgradeWrap { padding: 6px 8px 2px; }
 .menu .upgrade { display: flex; align-items: center; justify-content: center; min-height: 32px; border-radius: 6px; background: var(--foreground); color: var(--background); font-size: 12px; font-weight: 600; }
