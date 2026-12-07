@@ -28,6 +28,7 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
     <div className={styles.inner} style={{'--header-content-width': `${contentWidth}px`} as CSSProperties}>
       <Link href="/dashboard/home" aria-label="Zappa home" className={styles.brand} onClick={homeClick}><ZappaWordmark /></Link>
       <div className={styles.actions}>
+        <Link href="/docs" className={styles.navButton}>Docs</Link>
         {onAddWebsite ? <button type="button" className={styles.navButton} onClick={onAddWebsite}><Plus size={16} aria-hidden="true" />Add site</button> : <Link href="/dashboard/home?new=1" className={styles.navButton}><Plus size={16} aria-hidden="true" />Add site</Link>}
         {navigation ? <DropdownMenu open={dashboardOpen} onOpenChange={setDashboardOpen} modal={false}>
           <DropdownMenuTrigger asChild><button type="button" className={styles.navButton} onPointerEnter={event => { if (event.pointerType === 'mouse') keepDashboardOpen(); }} onPointerLeave={closeDashboard}>Dashboard<ChevronDown size={14} aria-hidden="true" className={dashboardOpen ? styles.chevronOpen : undefined} /></button></DropdownMenuTrigger>

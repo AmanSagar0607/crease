@@ -520,3 +520,9 @@ html body :is(button, a, [role='button']):focus-visible {
   outline-offset: 3px !important;
   box-shadow: none !important;
 }
+/* Menu primitives move focus with the pointer; their row highlight is the
+   focus indicator, so do not stack the global button/link outline on it. */
+html body [role^='menuitem']:is(:focus, :focus-visible, :hover) {
+  outline: none !important;
+  box-shadow: none !important;
+}
