@@ -410,8 +410,12 @@
 
 /* Keep the navbar surround and report canvas on one surface while loading and loaded. */
 .homeDashboard .workspace { min-height: 100vh; background: var(--paper); }
-.analyticsRail { position: fixed; left: max(16px, calc((100vw - 1240px) / 2 - 180px)); top: 112px; width: 160px; max-height: calc(100dvh - 140px); overflow-y: auto; z-index: 20; }
-.analyticsRail [data-slot='hook-sidebar-item'] { border: 0; background: transparent; box-shadow: none; font: inherit; font-size: 13px; min-height: 34px; }
+.analyticsRail { position: fixed; left: max(16px, calc((100vw - 1240px) / 2 - 220px)); top: 112px; width: 200px; max-height: calc(100dvh - 136px); overflow: visible; z-index: 20; }
+.analyticsRail [data-slot='hook-sidebar-item'] { display: block; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-block: 10px; padding-right: 16px; border: 0; background: transparent; box-shadow: none; font: inherit; font-size: 13px; min-height: 40px; }
+.sidebarScrollArea { height: min(680px, calc(100dvh - 184px)); padding-right: 12px; }
+.sidebarScrollArea [data-slot='scroll-area-scrollbar'] { width: 6px; border: 0; padding: 1px; }
+.sidebarScrollArea [data-slot='scroll-area-thumb'] { background: color-mix(in srgb, var(--muted-foreground) 40%, transparent); }
+@media(max-width:1450px) { .sidebarScrollArea { height: auto; max-height: 240px; } .sidebarScrollArea [data-slot='scroll-area-viewport'] { max-height: 240px; } }
 @media(max-width:1450px) { .analyticsRail { position: sticky; top: 96px; transform: none; width: auto; max-height: none; margin: 12px 32px; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; } .analyticsRail [data-slot='hook-sidebar'] > div { flex-direction: row; flex-wrap: wrap; } .analyticsRail [data-slot='hook-sidebar'] > div > span { display: none; } .analyticsRail [data-slot='hook-sidebar-item'][data-active='true'] { background: var(--secondary); } }
 .analyticsToggle { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 12px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--secondary); color: var(--muted-foreground); cursor: pointer; }
 .analyticsToggle:hover { color: var(--foreground); }

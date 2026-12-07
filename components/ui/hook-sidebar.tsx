@@ -187,6 +187,7 @@ export function HookSidebar({
             itemRefs.current[index] = el;
           };
           const rowProps = {
+            title: text,
             "data-slot": "hook-sidebar-item",
             "data-active": isActive,
             onMouseEnter: () => {
