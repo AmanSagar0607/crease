@@ -95,11 +95,14 @@
 .articleFooter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--docs-space-3); padding-block: var(--docs-space-7); border-top: 1px solid var(--docs-border); font-size: var(--docs-xs); color: var(--docs-muted); }
 .articleFooter a { display: inline-flex; gap: var(--docs-space-1); align-items: center; color: var(--docs-heading); }.articleFooter>span { margin-left: auto; }
 .toc { position: sticky; top: 116px; align-self: start; padding: 46px 0 24px 24px; font-size: var(--docs-sm); }
-.toc>div { display: flex; align-items: center; gap: var(--docs-space-3); margin-bottom: var(--docs-space-7); color: var(--docs-muted); }
-.toc nav { display: grid; border-left: 1px solid var(--docs-border-strong); margin-left: var(--docs-space-3); }
-.toc a { position: relative; padding: var(--docs-space-2) var(--docs-space-5); color: var(--docs-muted); line-height: 20px; font-weight: 400; }
-.toc a:hover, .toc .tocActive { color: var(--docs-heading); }
-.toc .tocActive::before { position: absolute; inset: 0 auto 0 -1px; width: 1px; background: var(--docs-heading); content: ''; }
+.toc nav { width: 100%; border: 0; margin: 0; --foreground: var(--docs-heading); --background: var(--docs-surface); }
+.toc [data-slot='rail-toc-title'] { margin: 0 0 16px; color: var(--docs-muted); }
+.toc [data-slot='rail-toc-list'] { position: relative; list-style: none; padding: 0; margin: 0; }
+.toc li { list-style: none; padding: 0; margin: 0; }
+.toc li::marker { content: ''; }
+.toc li button { display: block; width: 100%; min-height: 40px; margin: 0; padding-block: 10px; padding-right: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--docs-muted); font: inherit; line-height: 20px; text-align: left; cursor: pointer; }
+.toc li button:hover, .toc li button[aria-current='location'] { background: transparent; color: var(--docs-heading); }
+.toc li button[aria-current='location'] { font-weight: 500; }
 .overlay { position: fixed; inset: 0; z-index: 70; background: #18191e66; }
 .dialog { position: fixed; z-index: 71; top: 16vh; left: 50%; width: min(560px,calc(100vw - 32px)); transform: translateX(-50%); border: 1px solid var(--docs-border-strong); border-radius: var(--docs-radius-md); box-shadow: var(--docs-shadow); overflow: hidden; outline: none; }
 .searchInput { display: flex; align-items: center; gap: var(--docs-space-5); padding: var(--docs-space-5) var(--docs-space-6); border-bottom: 1px solid var(--docs-border); }
