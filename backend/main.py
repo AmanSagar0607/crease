@@ -746,6 +746,22 @@ async def create_project(data: ProjectInput, user=Depends(session_user)):
     return {**result, 'write_key': write_key, 'verification_token': verification_token, 'verified': False}
 
 
+class ProjectRenameInput(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+@app.patch('/api/projects/{project_id}/name')
+async def rename_project(project_id: str, data: ProjectRenameInput, user=Depends(session_user)):
+    name = data.name.strip()
+    if not name:
+        raise HTTPException(422, 'Project name is required')
+    with engine.begin() as db:
+        owned(db, project_id, user['id'])
+        db.execute(text('UPDATE projects SET name=:name WHERE id=:id AND user_id=:user'),
+                   {'name': name, 'id': project_id, 'user': user['id']})
+    return {'name': name}
+
+
 @app.patch('/api/projects/{project_id}/favourite')
 async def update_project_favourite(project_id: str, data: ProjectFavouriteInput, user=Depends(session_user)):
     with engine.begin() as db:
