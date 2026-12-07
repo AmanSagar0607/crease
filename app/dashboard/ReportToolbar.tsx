@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { format, parseISO, isValid } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Activity, ArrowLeft, CalendarDays, RefreshCw } from 'lucide-react';
+import { HeartPulse, ArrowLeft, CalendarDays, RefreshCw } from 'lucide-react';
 import { Filters } from '@/components/reui/filters/filters';
 import { createFilterQuery, createFilterRule, flattenFilterRules } from '@/components/reui/filters/filters-query';
 import type { FilterField, FilterQuery } from '@/components/reui/filters/filters-types';
@@ -92,8 +92,8 @@ export default function ReportToolbar(props: Props) {
             && rules.every(rule => rule.operator === 'is' && !rule.negated);
         }} />
       {onRefresh && <button className={s.refreshIconButton} type="button" onClick={onRefresh} disabled={refreshing} aria-label="Refresh analytics"><RefreshCw aria-hidden="true" className={refreshing?s.spinning:undefined}/></button>}
-      {onLiveActivity && <button className={s.liveActivityButton} type="button" onClick={onLiveActivity}><Activity aria-hidden="true"/>Live events</button>}
-    {lastEventAt && isValid(parseISO(lastEventAt)) && <div className={s.filterStatus}><time dateTime={lastEventAt} title={`Last event · ${Intl.DateTimeFormat().resolvedOptions().timeZone}`} aria-live="polite">Last event {format(parseISO(lastEventAt), 'd MMMM yyyy, h:mm a').replace(':00 ', ' ').replace('AM', 'am').replace('PM', 'pm')}</time></div>}
+      {onLiveActivity && <button className={s.liveActivityButton} type="button" onClick={onLiveActivity} aria-label="Live events" title="Live events"><HeartPulse aria-hidden="true" />Events</button>}
+      {lastEventAt && isValid(parseISO(lastEventAt)) && <div className={s.filterStatus}><time dateTime={lastEventAt} title={`Last event · ${format(parseISO(lastEventAt), 'd MMMM yyyy, p zzzz')}`} aria-live="polite">Last event {format(parseISO(lastEventAt), 'd MMM, h:mm aaa')}</time></div>}
 
 
     </div>
