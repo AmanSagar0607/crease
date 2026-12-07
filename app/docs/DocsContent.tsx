@@ -4,12 +4,13 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Command, ExternalLink, FileText, Menu, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Copy, ExternalLink, FileText, List, Menu, Search, X } from 'lucide-react';
 import ThemeToggle from '../theme-toggle';
 import ZappaWordmark from '../zappa-wordmark';
 import s from './docs.module.css';
 import DocsAccount from './DocsAccount';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { docsFont } from './font';
+import { Dialog as DialogPrimitive } from 'radix-ui';
 
 const pages = [
   { slug: 'introduction', title: 'Introduction', group: 'Getting started', description: 'Understand what Zappa collects, how tracking works, and where to go next.' },
@@ -76,12 +77,14 @@ const snippets: Record<string, { language: string; code: string }[]> = {
 const slugFor = (path: string) => path.split('/').filter(Boolean)[1] || 'introduction';
 const hrefFor = (slug: string) => slug === 'introduction' ? '/docs' : '/docs/' + slug;
 
-function CopyCode({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
+function CopyCode({ code, markdown = false }: { code: string; markdown?: boolean }) {
+  const [state, setState] = useState<'idle' | 'copying' | 'copied' | 'error'>('idle');
+  useEffect(() => { if (state !== 'copied' && state !== 'error') return; const timer = window.setTimeout(() => setState('idle'), 2500); return () => window.clearTimeout(timer); }, [state]);
   async function copy() {
-    try { await navigator.clipboard.writeText(code); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch {}
+    setState('copying');
+    try { await navigator.clipboard.writeText(code); setState('copied'); } catch { setState('error'); }
   }
-  return <button className={s.copy} onClick={copy}>{copied ? <><Check size={13}/> Copied</> : 'Copy'}</button>;
+  return <button type="button" className={markdown ? s.copyMarkdown : s.copy} onClick={copy} disabled={state === 'copying'} aria-label={markdown ? 'Copy page as Markdown' : 'Copy code'}><span aria-live="polite">{state === 'copied' ? <><Check size={14} aria-hidden="true"/> Copied</> : state === 'error' ? 'Copy failed. Retry' : <>{markdown && <Copy size={14} aria-hidden="true"/>}{state === 'copying' ? 'Copying…' : markdown ? 'Copy Markdown' : 'Copy'}</>}</span></button>;
 }
 
 export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
@@ -91,6 +94,27 @@ export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
   const slug = slugFor(pathname);
   const page = pages.find((p) => p.slug === slug) || pages[0];
   const sections = content[slug] || [];
+  const introductions: Record<string, string> = {
+    introduction: 'Zappa is privacy-focused web analytics for developers. Understand page views, sessions, acquisition sources, custom events, and AI-related traffic without adding a complex analytics stack.',
+    quickstart: 'This guide adds the Zappa browser tracker to a JavaScript website. Use the project-specific project ID and write key shown in your dashboard’s Installation screen.',
+    nextjs: 'Install the official Zappa Analytics package and connect tracking to your existing consent state.',
+    'custom-events': 'Capture product actions alongside automatic page views to understand the events that matter to your application.',
+    'ai-crawlers': 'Browser analytics cannot see crawlers that do not run JavaScript. Crawler collection is a separate server or edge integration.',
+    'collector-api': 'The collector endpoint accepts authenticated event batches from the browser SDK and supported integrations.',
+  };
+  const markdownNotes: Record<string, string> = {
+    'privacy-boundaries': '> **Consent first**\n> Call Zappa.init only after your consent policy permits analytics. If consent is withdrawn, call Zappa.optOut() in the browser SDK.',
+    configure: '> **Keep this key private**\n> Never expose ZAPPA_CRAWLER_KEY in browser code or a NEXT_PUBLIC_ environment variable.',
+    limits: '> **Crawlers and referrals are different**\n> AI referrals require a human click-through from a recognized AI source. Crawler requests do not create referral sessions.',
+  };
+  const markdown = [
+    `# ${page.title}`, page.description, introductions[slug],
+    ...(snippets[slug] || []).map(item => `\`\`\`${item.language}\n${item.code}\n\`\`\``),
+    ...sections.map(section => [`## ${section.title}`, ...section.body, markdownNotes[section.id]].filter(Boolean).join('\n\n')),
+    slug === 'collector-api' ? '| Status | Meaning |\n| --- | --- |\n| 401 | Invalid write key |\n| 403 | Unverified project or rejected origin |\n| 404 | Unknown project |\n| 413 | Payload too large |\n| 422 | Invalid event |\n| 429 | Configured rate limit reached |' : '',
+    slug === 'custom-events' ? '> **Supported properties**\n> Numbers and booleans only, up to 20 properties per event.' : '',
+  ].filter(Boolean).join('\n\n');
+
   const [expanded, setExpanded] = useState(groups.map((g) => g.title));
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -102,7 +126,7 @@ export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
   const next = pages[index + 1];
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen(true); } if (e.key === 'Escape') { setSearchOpen(false); setMobileOpen(false); } };
+    const onKey = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setMobileOpen(false); setSearchOpen(true); } if (e.key === 'Escape') { setSearchOpen(false); setMobileOpen(false); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -114,35 +138,38 @@ export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
     return () => observer.disconnect();
   }, [slug]);
 
+  const navigation = (prefix: string) => <>
+    <nav className={s.sideScroll} aria-label="Documentation pages">{groups.map(group => <section className={s.group} key={group.title}>
+      <button type="button" className={s.groupButton} onClick={() => setExpanded(value => value.includes(group.title) ? value.filter(item => item !== group.title) : [...value, group.title])} aria-expanded={expanded.includes(group.title)} aria-controls={`${prefix}-group-${group.title.replaceAll(' ', '-')}`}>{group.title}<ChevronDown size={13} aria-hidden="true" className={expanded.includes(group.title) ? '' : s.closed}/></button>
+      <div id={`${prefix}-group-${group.title.replaceAll(' ', '-')}`} hidden={!expanded.includes(group.title)}>{group.slugs.map(itemSlug => { const item = pages.find(candidate => candidate.slug === itemSlug)!; return <Link key={item.slug} href={hrefFor(item.slug)} onClick={() => setMobileOpen(false)} className={slug === item.slug ? s.activeLink : s.navLink} aria-current={slug === item.slug ? 'page' : undefined}>{item.title}</Link>; })}</div>
+    </section>)}</nav>
+    <div className={s.sideFoot}><Link href="/docs/quickstart"><BookOpen size={16} aria-hidden="true"/><span>Quickstart</span></Link><a href="https://github.com/AmanSagar0607/crease/issues" target="_blank" rel="noreferrer"><ExternalLink size={16} aria-hidden="true"/><span>Get help</span></a></div>
+  </>;
+
   return <div className={s.docs}>
     <a className={s.skip} href="#doc-content">Skip to content</a>
-    <header className={s.header}><div className={s.headerInner}>
-      <Link href="/" className={s.brand} aria-label="Zappa home"><ZappaWordmark/></Link><span className={s.divider}/>
-      <Link href="/docs" className={s.docsLabel}>Docs</Link>
-      <nav className={s.topLinks}><Link href="/pricing">Pricing</Link><a href="https://github.com/AmanSagar0607/crease" target="_blank" rel="noreferrer">GitHub <ExternalLink size={12}/></a></nav>
-      <button className={s.searchTrigger} onClick={() => setSearchOpen(true)}><Search size={15}/> Search docs <kbd><Command size={10}/> K</kbd></button>
-      <ThemeToggle className={s.themeControl}/><DocsAccount authEnabled={authEnabled}/>
-      <button className={s.menu} onClick={() => setMobileOpen((v) => !v)} aria-label="Toggle navigation" aria-expanded={mobileOpen}>{mobileOpen ? <X/> : <Menu/>}</button>
-    </div></header>
+    <header className={s.header}>
+      <div className={s.headerInner}>
+        <Link href="/" className={s.brand} aria-label="Zappa home"><ZappaWordmark/></Link>
+        <DialogPrimitive.Root open={searchOpen} onOpenChange={setSearchOpen}>
+          <DialogPrimitive.Trigger asChild><button type="button" className={s.searchTrigger} aria-label="Search documentation"><Search size={15} aria-hidden="true"/><span>Search...</span><kbd>Ctrl K</kbd></button></DialogPrimitive.Trigger>
+          <DialogPrimitive.Portal><DialogPrimitive.Overlay className={s.overlay}/><DialogPrimitive.Content className={`${docsFont.variable} ${s.dialog}`} aria-describedby="docs-search-description">
+            <DialogPrimitive.Title className="sr-only">Search documentation</DialogPrimitive.Title><p className="sr-only" id="docs-search-description">Find a Zappa guide or API reference. Tab through results and press Enter to open one.</p>
+            <div className={s.searchInput}><Search size={17} aria-hidden="true"/><input aria-label="Search documentation" autoFocus placeholder="Search documentation…" value={query} onChange={event => setQuery(event.target.value)}/><kbd>Esc</kbd><DialogPrimitive.Close asChild><button type="button" aria-label="Close search"><X size={16}/></button></DialogPrimitive.Close></div>
+            <div className={s.results}>{filtered.map(item => <Link href={hrefFor(item.slug)} key={item.slug} onClick={() => setSearchOpen(false)}><FileText size={16} aria-hidden="true"/><span><strong>{item.title}</strong><small>{item.group} · {item.description}</small></span><ArrowRight size={14} aria-hidden="true"/></Link>)}{!filtered.length && <p role="status">No guides found. Try “events” or “Next.js”.</p>}</div><footer>Search Zappa documentation <span>Tab to navigate · Enter to open</span></footer>
+          </DialogPrimitive.Content></DialogPrimitive.Portal>
+        </DialogPrimitive.Root>
+        <div className={s.headerActions}><a className={s.github} href="https://github.com/AmanSagar0607/crease" target="_blank" rel="noreferrer">GitHub <ExternalLink size={13} aria-hidden="true"/></a><ThemeToggle iconOnly className={s.themeControl}/><DocsAccount authEnabled={authEnabled}/></div>
+        <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}><DialogPrimitive.Trigger asChild><button type="button" className={s.menu} aria-label="Open documentation navigation"><Menu size={20}/></button></DialogPrimitive.Trigger><DialogPrimitive.Portal><DialogPrimitive.Overlay className={s.overlay}/><DialogPrimitive.Content className={`${docsFont.variable} ${s.mobileDialog}`} aria-describedby={undefined}><div className={s.mobileHeading}><DialogPrimitive.Title>Documentation</DialogPrimitive.Title><DialogPrimitive.Close asChild><button type="button" aria-label="Close navigation"><X size={20}/></button></DialogPrimitive.Close></div>{navigation('mobile')}</DialogPrimitive.Content></DialogPrimitive.Portal></DialogPrimitive.Root>
+      </div>
+      <nav className={s.topLinks} aria-label="Documentation sections"><Link href="/docs" className={slug !== 'nextjs' && slug !== 'collector-api' ? s.activeTab : undefined}>Docs</Link><Link href="/docs/nextjs" className={slug === 'nextjs' ? s.activeTab : undefined}>Integrations</Link><Link href="/docs/collector-api" className={slug === 'collector-api' ? s.activeTab : undefined}>API Reference</Link></nav>
+    </header>
     <div className={s.layout}>
-      <aside className={s.sidebar + (mobileOpen ? ' ' + s.open : '')} aria-label="Documentation navigation">
-        <div className={s.sideHeading}>DOCUMENTATION <button onClick={() => setSearchOpen(true)} aria-label="Search docs"><Search size={14}/></button></div>
-        <ScrollArea className={s.sideScroll} type="scroll">{groups.map((group) => <section className={s.group} key={group.title}>
-          <button className={s.groupButton} onClick={() => setExpanded((v) => v.includes(group.title) ? v.filter((x) => x !== group.title) : [...v, group.title])} aria-expanded={expanded.includes(group.title)}>{group.title}<ChevronDown size={13} className={expanded.includes(group.title) ? '' : s.closed}/></button>
-          {expanded.includes(group.title) && group.slugs.map((itemSlug) => { const item = pages.find((p) => p.slug === itemSlug)!; return <Link key={item.slug} href={hrefFor(item.slug)} onClick={() => setMobileOpen(false)} className={slug === item.slug ? s.activeLink : s.navLink}><FileText size={16} aria-hidden="true"/>{item.title}</Link>; })}
-        </section>)}</ScrollArea>
-        <div className={s.sideFoot}><DocsAccount sidebar authEnabled={authEnabled}/></div>
-      </aside>
-      <main className={s.article} id="doc-content">
-        <div className={s.breadcrumb}><Link href="/docs">Docs</Link><ChevronRight size={12}/>{page.group}<ChevronRight size={12}/><strong>{page.title}</strong></div>
-        <div className={s.articleHead}><span>{page.group}</span><h1>{page.title}</h1><p>{page.description}</p></div>
+      <aside className={s.sidebar} aria-label="Documentation navigation">{navigation('desktop')}</aside>
+      <main className={s.article} id="doc-content" tabIndex={-1}>
+        <div className={s.articleHead}><h1>{page.title}</h1><p>{page.description}</p><div className={s.articleActions}><CopyCode code={markdown} markdown/><Link href="/dashboard/home" className={s.openDashboard}>Open dashboard <ArrowRight size={13} aria-hidden="true"/></Link></div></div>
         <div className={s.body}>
-          {slug === 'introduction' && <p>Zappa is privacy-focused web analytics for developers. Understand page views, sessions, acquisition sources, custom events, and AI-related traffic without adding a complex analytics stack.</p>}
-          {slug === 'quickstart' && <p>This guide adds the Zappa browser tracker to a JavaScript website. Use the project-specific project ID and write key shown in your dashboard’s Installation screen.</p>}
-          {slug === 'nextjs' && <p>Install the official Zappa Analytics package and connect tracking to your existing consent state.</p>}
-          {slug === 'custom-events' && <p>Capture product actions alongside automatic page views to understand the events that matter to your application.</p>}
-          {slug === 'ai-crawlers' && <p>Browser analytics cannot see crawlers that do not run JavaScript. Crawler collection is a separate server or edge integration.</p>}
-          {slug === 'collector-api' && <p>The collector endpoint accepts authenticated event batches from the browser SDK and supported integrations.</p>}
+          {introductions[slug] && <p>{introductions[slug]}</p>}
           {(snippets[slug] || []).map((item, i) => <div className={s.codeWrap} key={i}><div className={s.codeHead}>{item.language}<CopyCode code={item.code}/></div><pre className={s.code}><code>{item.code}</code></pre></div>)}
           {sections.map((section, i) => <section key={section.id}><h2 id={section.id}>{section.title}</h2>{section.body.map((line, j) => <p key={j}>{line}</p>)}
             {slug === 'introduction' && section.id === 'privacy-boundaries' && <aside className={s.callout}><strong>Consent first</strong><p>Call Zappa.init only after your consent policy permits analytics. If consent is withdrawn, call Zappa.optOut() in the browser SDK.</p></aside>}
@@ -155,8 +182,7 @@ export default function DocsContent({ authEnabled }: { authEnabled: boolean }) {
         <nav className={s.prevNext}>{prev ? <Link href={hrefFor(prev.slug)}><small><ArrowLeft size={12}/> Previous</small><strong>{prev.title}</strong></Link> : <span/>}{next ? <Link href={hrefFor(next.slug)} className={s.next}><small>Next <ArrowRight size={12}/></small><strong>{next.title}</strong></Link> : <span/>}</nav>
         <footer className={s.articleFooter}>Need help? <a href="https://github.com/AmanSagar0607/crease/issues" target="_blank" rel="noreferrer">Open an issue <ExternalLink size={11}/></a><span>Privacy-first analytics, built for developers.</span></footer>
       </main>
-      <aside className={s.toc}><div>ON THIS PAGE</div>{sections.map((section) => <a key={section.id} className={active === section.id ? s.tocActive : ''} href={'#' + section.id}>{section.title}</a>)}<section className={s.tocCard}><BookOpen size={16}/><strong>Building with Zappa?</strong><p>Explore guides and integration references.</p><button onClick={() => setSearchOpen(true)}>Find a guide <ArrowRight size={12}/></button></section></aside>
+      <aside className={s.toc} aria-label="On this page"><div><List size={16} aria-hidden="true"/>On this page</div><nav>{sections.map(section => <a key={section.id} className={active === section.id ? s.tocActive : ''} aria-current={active === section.id ? 'location' : undefined} href={'#' + section.id}>{section.title}</a>)}</nav></aside>
     </div>
-    {searchOpen && <div className={s.overlay} onMouseDown={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}><section className={s.dialog} role="dialog" aria-modal="true" aria-label="Search documentation"><div className={s.searchInput}><Search size={17}/><input autoFocus placeholder="Search documentation…" value={query} onChange={(e) => setQuery(e.target.value)}/><kbd>ESC</kbd><button onClick={() => setSearchOpen(false)} aria-label="Close search"><X size={16}/></button></div><div className={s.results}>{filtered.map((item) => <Link href={hrefFor(item.slug)} key={item.slug} onClick={() => setSearchOpen(false)}><FileText size={15}/><span><strong>{item.title}</strong><small>{item.group} · {item.description}</small></span><ArrowRight size={14}/></Link>)}{!filtered.length && <p>No results found.</p>}</div><footer>Search Zappa documentation <span>Ctrl / ⌘ K</span></footer></section></div>}
   </div>;
 }

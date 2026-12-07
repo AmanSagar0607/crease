@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { LogOut, PlusCircle } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -9,9 +9,9 @@ import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import ZappaWordmark from '../zappa-wordmark';
 import styles from './dashboard-header.module.css';
 
-export default function DashboardHeader({ login, name: displayName, imageUrl, onSignOut, navigation, onHome, onAddWebsite }: {
+export default function DashboardHeader({ login, name: displayName, imageUrl, onSignOut, navigation, onHome, onAddWebsite, contentWidth = 736 }: {
   login?: string; name?: string; imageUrl?: string; onAddWebsite?: () => void; dark: boolean; onTheme: () => void; onSignOut: () => void;
-  navigation?: ReactNode; onHome?: () => void;
+  navigation?: ReactNode; onHome?: () => void; contentWidth?: number;
 }) {
   const name = displayName?.trim() || (login && !login.includes('@') ? login : 'Account');
   const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
@@ -19,7 +19,7 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
     if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); onHome(); }
   } : undefined;
   return <header className={styles.header}>
-    <div className={styles.inner}>
+    <div className={styles.inner} style={{'--header-content-width': `${contentWidth}px`} as CSSProperties}>
       <Link href="/dashboard/home" aria-label="Zappa home" className={styles.brand} onClick={homeClick}><ZappaWordmark /></Link>
       <div className={styles.actions}>
         <Link href="/docs" className={styles.navButton}>Docs</Link>
