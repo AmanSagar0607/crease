@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
@@ -10,7 +10,7 @@ const CORNER = 6;
 const DASH =
   "repeating-linear-gradient(to top, transparent 0 2px, currentColor 2px 4px)";
 
-export type HookSidebarItem = string | { label: string; href?: string };
+export type HookSidebarItem = string | { label: string; href?: string; icon?: ReactNode };
 
 export type HookSidebarProps = Omit<ComponentProps<"nav">, "onChange"> & {
   items: HookSidebarItem[];
@@ -216,7 +216,7 @@ export function HookSidebar({
               href={href}
               aria-current={isActive ? "page" : undefined}
             >
-              {text}
+              {typeof item !== "string" && item.icon ? <span className="flex min-w-0 items-center gap-2"><span className="shrink-0" aria-hidden="true">{item.icon}</span><span className="truncate">{text}</span></span> : text}
             </Link>
           ) : (
             <button
@@ -226,7 +226,7 @@ export function HookSidebar({
               type="button"
               aria-current={isActive ? "true" : undefined}
             >
-              {text}
+              {typeof item !== "string" && item.icon ? <span className="flex min-w-0 items-center gap-2"><span className="shrink-0" aria-hidden="true">{item.icon}</span><span className="truncate">{text}</span></span> : text}
             </button>
           );
         })}
