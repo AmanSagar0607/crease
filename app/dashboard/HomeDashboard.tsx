@@ -83,17 +83,36 @@ function ProjectActivity({ project, timestamp, onVerify }: { project: Project; t
     {label}
   </span>;
 }
-async function fetchCardTraffic(url: string): Promise<CardTraffic> {
-  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15_000) });
-  if (!response.ok) throw new Error('Summary unavailable');
-  const data: CardTraffic = await response.json();
-  if (!Array.isArray(data.series) || !data.metrics) throw new Error('Invalid summary');
-  return data;
+const maxSummaryRequests = 4;
+let activeSummaryRequests = 0;
+const pendingSummaries: Array<() => void> = [];
+
+async function fetchCardTraffic(url: string, canFetch: () => boolean): Promise<CardTraffic> {
+  if (activeSummaryRequests >= maxSummaryRequests) {
+    await new Promise<void>(resolve => pendingSummaries.push(resolve));
+  } else {
+    activeSummaryRequests++;
+  }
+  try {
+    if (!canFetch()) throw new DOMException('Summary is no longer visible', 'AbortError');
+    const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) throw new Error('Summary unavailable');
+    const data: CardTraffic = await response.json();
+    if (!Array.isArray(data.series) || !data.metrics) throw new Error('Invalid summary');
+    return data;
+  } finally {
+    const next = pendingSummaries.shift();
+    if (next) next();
+    else activeSummaryRequests--;
+  }
 }
 
 function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivity: (id: string, timestamp: string | null) => void }) {
   const chartRef = useRef<HTMLDivElement>(null);
+  const inViewport = useRef(false);
   const [visible, setVisible] = useState(false);
+  const [pageVisible, setPageVisible] = useState(false);
+  const canFetch = useCallback(() => !document.hidden && inViewport.current && Boolean(chartRef.current?.isConnected), []);
   const today = now('Asia/Kolkata');
   const params = new URLSearchParams({
     days: '7',
@@ -102,12 +121,26 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
     timezone: 'Asia/Kolkata',
   });
   const key = `/api/projects/${encodeURIComponent(projectId)}/summary?${params}`;
-  const { data, error, isLoading, isValidating, mutate } = useSWR<CardTraffic>(key, fetchCardTraffic, {
+  const lastRequest = useRef(0);
+  const fetchSummary = useCallback((url: string) => {
+    lastRequest.current = Date.now();
+    return fetchCardTraffic(url, canFetch);
+  }, [canFetch]);
+  const { data } = useSWR<CardTraffic>(key, null);
+  const { error, isLoading, isValidating, mutate } = useSWR<CardTraffic>(visible && pageVisible ? key : null, fetchSummary, {
     dedupingInterval: 30_000,
     focusThrottleInterval: 30_000,
-    revalidateOnFocus: true,
+    revalidateOnFocus: false,
+    shouldRetryOnError: error => error?.name !== 'AbortError',
     refreshInterval: visible ? 60_000 : 0,
   });
+
+  useEffect(() => {
+    const sync = () => setPageVisible(!document.hidden);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, []);
 
   useEffect(() => {
     if (data) onActivity(projectId, data.last_event_at ?? null);
@@ -115,10 +148,14 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
 
   useEffect(() => {
     if (!('IntersectionObserver' in window) || !chartRef.current) {
+      inViewport.current = true;
       setVisible(true);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '100px' });
+    const observer = new IntersectionObserver(([entry]) => {
+      inViewport.current = entry.isIntersecting;
+      setVisible(entry.isIntersecting);
+    });
     observer.observe(chartRef.current);
     return () => observer.disconnect();
   }, []);
@@ -134,7 +171,10 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
       stream = new EventSource(`/api/events/stream?projectId=${encodeURIComponent(projectId)}`, { withCredentials: true });
       stream.addEventListener('analytics-event', () => {
         clearTimeout(timer);
-        timer = setTimeout(() => void mutate(), 150);
+        const wait = Math.max(150, 30_000 - (Date.now() - lastRequest.current));
+        timer = setTimeout(() => {
+          if (!document.hidden && Date.now() - lastRequest.current >= 30_000) void mutate();
+        }, wait);
       });
     };
     sync();
