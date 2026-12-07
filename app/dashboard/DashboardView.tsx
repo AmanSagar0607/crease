@@ -1626,7 +1626,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                         onRefresh={refreshAnalytics}
                         onLiveActivity={() => selectAnalyticsSection('live')}
                         refreshing={summaryBusy}
-                        updatedLabel={`Last event ${relativeWhen(project.last_event_at)}`}
+                        lastEventAt={project.last_event_at}
                       />
 
                       {project.verified === false && !summaryError && (

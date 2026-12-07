@@ -16,7 +16,7 @@ type Props = {
   onPresetChange: (preset: Preset) => void; onDraftChange: (draft: Range) => void;
   onApplyRange: () => void; onModelChange: (model: AttributionModel) => void;
   onConversionEventChange: (value: string) => void; onRefresh?: () => void;
-  onLiveActivity?: () => void; refreshing?: boolean; updatedLabel?: string;
+  onLiveActivity?: () => void; refreshing?: boolean; lastEventAt?: string | null;
 };
 const periods = [
   {value:'today',label:'Today'}, {value:'yesterday',label:'Yesterday'},
@@ -63,7 +63,7 @@ function ReportDatePicker({ label, value, max, onChange }: {
 
 export default function ReportToolbar(props: Props) {
   const {preset,range,draft,model,conversionEvent,onPresetChange,onDraftChange,onApplyRange,
-    onModelChange,onConversionEventChange,onRefresh,onLiveActivity,refreshing=false,updatedLabel}=props;
+    onModelChange,onConversionEventChange,onRefresh,onLiveActivity,refreshing=false,lastEventAt}=props;
   const query = createFilterQuery<unknown>([
     createFilterRule({id:'period',path:['period'],operator:'is',value:[preset]}),
     createFilterRule({id:'model',path:['model'],operator:'is',value:[model]}),
@@ -91,7 +91,7 @@ export default function ReportToolbar(props: Props) {
         }} />
       {onRefresh && <button className={s.refreshIconButton} type="button" onClick={onRefresh} disabled={refreshing} aria-label="Refresh analytics"><RefreshCw aria-hidden="true" className={refreshing?s.spinning:undefined}/></button>}
       {onLiveActivity && <button className={s.liveActivityButton} type="button" onClick={onLiveActivity}><Activity aria-hidden="true"/>Live events</button>}
-    <div className={s.filterStatus}><span>UTC calendar days</span>{updatedLabel && <span>{updatedLabel}</span>}<span aria-live="polite">{range.start} – {range.end}</span></div>
+    {lastEventAt && isValid(parseISO(lastEventAt)) && <div className={s.filterStatus}><time dateTime={lastEventAt} title={`Last event · ${Intl.DateTimeFormat().resolvedOptions().timeZone}`} aria-live="polite">Last event {format(parseISO(lastEventAt), 'd MMMM yyyy, h:mm a').replace(':00 ', ' ').replace('AM', 'am').replace('PM', 'pm')}</time></div>}
 
 
     </div>
