@@ -8,6 +8,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { clerkConfigured } from '@/lib/clerk-config';
 import { Analytics } from '@aman-sagar06077/zappa-analytics/next';
 import AuthDataCache from './auth-data-cache';
+import LoadingProbe from './loading-probe';
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </Script>
       </head>
       <body>
+        {process.env.NODE_ENV === 'development' && <LoadingProbe />}
         {clerkConfigured ? <ClerkProvider appearance={clerkAppearance}><AuthDataCache>{app}</AuthDataCache></ClerkProvider> : app}
         <Analytics
           projectId={process.env.NEXT_PUBLIC_ZAPPA_PROJECT_ID!}
