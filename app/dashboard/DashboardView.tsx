@@ -1609,7 +1609,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                   </div>
                 </section>
 
-                <div className={s.tabPanel}>
+                <div className={s.tabPanel} data-previous-report={tab === 'analytics' && activeSection === 'overview' && overviewReport.showingPrevious}>
                   {tab === 'analytics' && (
                     <>
                       <ReportToolbar
