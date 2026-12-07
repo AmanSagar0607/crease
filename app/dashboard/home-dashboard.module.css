@@ -99,7 +99,7 @@
 .revealActions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
 .revealActions button { min-height: 36px; cursor: pointer; }
 .revealActions .primary { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--lineStrong); background: var(--secondary); color: var(--foreground); }
-.revealActions .primary:hover, .revealActions .primary:active { background: var(--secondary); color: var(--foreground); border-color: var(--muted-foreground); }
+.revealActions .primary:hover, .revealActions .primary:active { background: var(--secondary); color: var(--foreground); border-color: var(--lineStrong); }
 @media (prefers-reduced-motion: reduce) { .cardReveal svg { transition: none; } }
 .card { display: block; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .card:hover { border-color: var(--lineStrong); }
