@@ -281,6 +281,6 @@
 .sek .sek-hit:focus-visible { outline: none; box-shadow: none; }
 .sek input.sek-field:focus, .sek input.sek-field:focus-visible { outline: none; box-shadow: none; }
 /* Keep keyboard focus on the outer frame so the pill cannot clip it. */
-.sek:has(:focus-visible) { outline: 2px solid var(--muted-foreground); outline-offset: 3px; border-radius: var(--sek-r); }
+.sek:has(.sek-hit:focus-visible) { outline: 2px solid var(--muted-foreground); outline-offset: 3px; border-radius: var(--sek-r); }
 .sek[data-flat] *, .sek[data-flat] *::before { transition: none; }
 
