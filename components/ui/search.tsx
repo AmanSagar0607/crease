@@ -182,7 +182,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
    repeating it: the skin's height and the closed width are the
    same number by definition, and two places holding it is two
    places to get it wrong. */
-const SHUT = 48;
+// Match the adjacent Add site control while keeping one height/width constant.
+const SHUT = 36;
 /* the lens, and its inset. See the note above — this number
    is doing two jobs and they agree by construction.
 
@@ -201,12 +202,12 @@ const SHUT = 48;
    the same 0.111. `stroke-width: 2` therefore matches the
    bench at any LENS, and resizing the icon does not disturb
    it. */
-const LENS = 20;
+const LENS = 16;
 const INSET = (SHUT - LENS) / 2;
 
 /* the field's corner. 24 is half of its 48px height, which is
    the circle it is when shut and the pill it is when open. */
-const CORNER = 24;
+const CORNER = SHUT / 2;
 
 /* the resting field, wide screen and narrow. See the note on
    the `width` prop for why there are two.
