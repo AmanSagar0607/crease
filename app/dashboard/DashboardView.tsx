@@ -1624,7 +1624,6 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                         onModelChange={setModel}
                         onConversionEventChange={setConversionEvent}
                         onRefresh={refreshAnalytics}
-                        onLiveActivity={() => selectAnalyticsSection('live')}
                         refreshing={summaryBusy}
                         lastEventAt={project.last_event_at}
                       />

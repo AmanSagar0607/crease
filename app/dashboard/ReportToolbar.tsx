@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { format, parseISO, isValid } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { HeartPulse, ArrowLeft, CalendarDays, RefreshCw } from 'lucide-react';
+import { ArrowLeft, CalendarDays, RefreshCw } from 'lucide-react';
 import { Filters } from '@/components/reui/filters/filters';
 import { createFilterQuery, createFilterRule, flattenFilterRules } from '@/components/reui/filters/filters-query';
 import type { FilterField, FilterQuery } from '@/components/reui/filters/filters-types';
@@ -16,7 +16,7 @@ type Props = {
   onPresetChange: (preset: Preset) => void; onDraftChange: (draft: Range) => void;
   onApplyRange: () => void; onModelChange: (model: AttributionModel) => void;
   onConversionEventChange: (value: string) => void; onRefresh?: () => void;
-  onLiveActivity?: () => void; refreshing?: boolean; lastEventAt?: string | null;
+  refreshing?: boolean; lastEventAt?: string | null;
 };
 const periods = [
   {value:'today',label:'Today'}, {value:'yesterday',label:'Yesterday'},
@@ -63,7 +63,7 @@ function ReportDatePicker({ label, value, max, onChange }: {
 
 export default function ReportToolbar(props: Props) {
   const {preset,range,draft,model,conversionEvent,onPresetChange,onDraftChange,onApplyRange,
-    onModelChange,onConversionEventChange,onRefresh,onLiveActivity,refreshing=false,lastEventAt}=props;
+    onModelChange,onConversionEventChange,onRefresh,refreshing=false,lastEventAt}=props;
   const query = createFilterQuery<unknown>([
     createFilterRule({id:'period',path:['period'],operator:'is',value:[preset]}),
     createFilterRule({id:'model',path:['model'],operator:'is',value:[model]}),
@@ -92,7 +92,6 @@ export default function ReportToolbar(props: Props) {
             && rules.every(rule => rule.operator === 'is' && !rule.negated);
         }} />
       {onRefresh && <button className={s.refreshIconButton} type="button" onClick={onRefresh} disabled={refreshing} aria-label="Refresh analytics"><RefreshCw aria-hidden="true" className={refreshing?s.spinning:undefined}/></button>}
-      {onLiveActivity && <button className={s.liveActivityButton} type="button" onClick={onLiveActivity} aria-label="Live events" title="Live events"><HeartPulse aria-hidden="true" />Events</button>}
       {lastEventAt && isValid(parseISO(lastEventAt)) && <div className={s.filterStatus}><time dateTime={lastEventAt} title={`Last event · ${format(parseISO(lastEventAt), 'd MMMM yyyy, p zzzz')}`} aria-live="polite">Last event {format(parseISO(lastEventAt), 'd MMM, h:mm aaa')}</time></div>}
 
 
