@@ -1686,12 +1686,6 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
                         </div>
                       )}
 
-                      {activeSection !== 'overview' && <div className={s.overviewBack}>
-                        <Button type="button" variant="outline" size="sm" onClick={() => selectAnalyticsSection('overview')}>
-                          <ArrowLeft aria-hidden="true" /> Back to overview
-                        </Button>
-                      </div>}
-
                       {activeSection === 'overview' && (
                         <>
                           <OverviewV1
