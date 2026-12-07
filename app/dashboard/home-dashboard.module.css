@@ -241,7 +241,8 @@
 .chartMessage { display: grid; min-height: 124px; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
 .emptyTraffic {
   min-height: 112px;
-  padding: 12px 8px;
+  margin: 12px 4px 14px;
+  padding: 16px 12px;
   gap: 8px;
   border: 1px dashed color-mix(in srgb, var(--line) 65%, transparent);
 }
