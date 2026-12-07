@@ -430,6 +430,16 @@
 .sidebarSiteIcon > * { width: 18px; height: 18px; min-width: 18px; border: 0; border-radius: 4px; font-size: 11px; }
 .sidebarSiteIcon img, .sidebarSiteIcon svg { width: 16px; height: 16px; object-fit: contain; }
 .analyticsNavIcon { display: block; margin-inline: 1px; transition: transform 180ms ease; }
+.liveNavDot { position: relative; display: grid; place-items: center; width: 18px; height: 16px; color: var(--positive, #238653); }
+.liveNavDot::before, .liveNavDot::after { content: ''; grid-area: 1 / 1; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.liveNavDot::after { opacity: 0; }
+@keyframes liveNavPulse {
+  from { transform: scale(1); opacity: .6; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='hook-sidebar-item']:is(:hover, :focus-visible) .liveNavDot::after { animation: liveNavPulse 1s ease-out infinite; }
+}
 [data-slot='hook-sidebar-item']:is(:hover, :focus-visible) .analyticsNavIcon { transform: translateY(-2px) scale(1.08); }
 @media (prefers-reduced-motion: reduce) {
   .analyticsNavIcon { transition: none; }
