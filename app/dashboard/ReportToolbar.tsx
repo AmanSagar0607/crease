@@ -1,10 +1,11 @@
 'use client';
 
 import { useId, useState } from 'react';
+import Link from 'next/link';
 import { format, parseISO, isValid } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Activity, CalendarDays, RefreshCw } from 'lucide-react';
+import { Activity, ArrowLeft, CalendarDays, RefreshCw } from 'lucide-react';
 import { Filters } from '@/components/reui/filters/filters';
 import { createFilterQuery, createFilterRule, flattenFilterRules } from '@/components/reui/filters/filters-query';
 import type { FilterField, FilterQuery } from '@/components/reui/filters/filters-types';
@@ -78,7 +79,9 @@ export default function ReportToolbar(props: Props) {
     if (models.some(option=>option.value===attribution) && attribution!==model) onModelChange(attribution as AttributionModel);
     if (conversion!==conversionEvent) onConversionEventChange(conversion.trim());
   };
-  return <section className={s.toolbar} aria-label="Report controls">
+  return <>
+    <Link href="/dashboard/home" className={s.backToDashboard}><ArrowLeft size={16} aria-hidden="true" />Back to dashboard</Link>
+    <section className={s.toolbar} aria-label="Report controls">
     <div className={s.toolbarRow}>
       <Filters fields={fields} query={query} onQueryChange={change}
         fieldPickerClassName={s.reportFilterEditor}
@@ -101,5 +104,5 @@ export default function ReportToolbar(props: Props) {
       <button type="button" disabled={invalidCustomRange(draft)} onClick={onApplyRange}>Apply dates</button>
       {invalidCustomRange(draft) && <span className={s.rangeError}>Choose up to 90 UTC calendar days ending no later than today.</span>}
     </div>}
-  </section>;
+  </section></>;
 }
