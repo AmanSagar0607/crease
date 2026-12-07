@@ -3,6 +3,8 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/
 
 
 import Link from 'next/link';
+import useSWR from 'swr';
+import DataRegion from '../data-region';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { usePathname, useRouter } from 'next/navigation';
@@ -81,69 +83,76 @@ function ProjectActivity({ project, timestamp, onVerify }: { project: Project; t
     {label}
   </span>;
 }
-function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivity: (id: string, timestamp: string | null) => void }) {
-  const [data, setData] = useState<CardTraffic | null>(null);
-  const [error, setError] = useState(false);
-  const chartRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let disposed = false;
-    let visible = !('IntersectionObserver' in window);
-    let request: AbortController | null = null;
-    let stream: EventSource | null = null;
-    let refreshTimer = 0;
-    let pending = false;
-    const refresh = async () => {
-      if (disposed || document.hidden || !visible) return;
-      if (request) { pending = true; return; }
-      pending = false;
-      const controller = new AbortController(); request = controller;
-      try {
-        const today = now('Asia/Kolkata');
-        const end = today.format('YYYY-MM-DD');
-        const start = today.clone().subtract(6, 'days').format('YYYY-MM-DD');
-        const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/summary?days=7&start=${start}&end=${end}&timezone=Asia%2FKolkata`, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]) });
-        if (!response.ok) throw new Error('Summary unavailable');
-        const payload: CardTraffic = await response.json();
-        if (!Array.isArray(payload.series) || !payload.metrics) throw new Error('Invalid summary');
-        if (!disposed) { setData(payload); setError(false); onActivity(projectId, payload.last_event_at ?? null); }
-      } catch { if (!disposed && !controller.signal.aborted) { setError(true); } }
-      finally { if (request === controller) { request = null; if (pending && !disposed && visible && !document.hidden) void refresh(); } }
-    };
-    const syncStream = () => {
-      if (disposed || document.hidden || !visible) {
-        stream?.close();
-        stream = null;
-        window.clearTimeout(refreshTimer);
-        request?.abort();
-        return;
-      }
-      if (!stream) {
-        stream = new EventSource(`/api/events/stream?projectId=${encodeURIComponent(projectId)}`, { withCredentials: true });
+async function fetchCardTraffic(url: string): Promise<CardTraffic> {
+  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15_000) });
+  if (!response.ok) throw new Error('Summary unavailable');
+  const data: CardTraffic = await response.json();
+  if (!Array.isArray(data.series) || !data.metrics) throw new Error('Invalid summary');
+  return data;
+}
 
-        stream.addEventListener('analytics-event', () => {
-          // Coalesce bursts without dropping events that arrive during a summary request.
-          window.clearTimeout(refreshTimer);
-          refreshTimer = window.setTimeout(() => { void refresh(); }, 150);
-        });
-        stream.onerror = () => { void refresh(); };
-      }
+function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivity: (id: string, timestamp: string | null) => void }) {
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const today = now('Asia/Kolkata');
+  const params = new URLSearchParams({
+    days: '7',
+    end: today.format('YYYY-MM-DD'),
+    start: today.clone().subtract(6, 'days').format('YYYY-MM-DD'),
+    timezone: 'Asia/Kolkata',
+  });
+  const key = `/api/projects/${encodeURIComponent(projectId)}/summary?${params}`;
+  const { data, error, isLoading, isValidating, mutate } = useSWR<CardTraffic>(key, fetchCardTraffic, {
+    dedupingInterval: 30_000,
+    focusThrottleInterval: 30_000,
+    revalidateOnFocus: true,
+    refreshInterval: visible ? 60_000 : 0,
+  });
+
+  useEffect(() => {
+    if (data) onActivity(projectId, data.last_event_at ?? null);
+  }, [data, projectId, onActivity]);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || !chartRef.current) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '100px' });
+    observer.observe(chartRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    let stream: EventSource | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sync = () => {
+      stream?.close();
+      clearTimeout(timer);
+      if (document.hidden) return;
+      stream = new EventSource(`/api/events/stream?projectId=${encodeURIComponent(projectId)}`, { withCredentials: true });
+      stream.addEventListener('analytics-event', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => void mutate(), 150);
+      });
     };
-    const onVisible = () => { syncStream(); if (!document.hidden) void refresh(); };
-    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncStream(); if (visible) void refresh(); }, { rootMargin: '100px' }) : null;
-    if (observer && chartRef.current) observer.observe(chartRef.current); else void refresh();
-    const interval = window.setInterval(refresh, 60_000);
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('focus', onVisible);
-    window.addEventListener('online', onVisible);
-    return () => { disposed = true; stream?.close(); window.clearTimeout(refreshTimer); observer?.disconnect(); request?.abort(); window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible); window.removeEventListener('online', onVisible); };
-  }, [projectId, onActivity]);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      stream?.close();
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [visible, projectId, mutate]);
   const points = data?.series ?? [];
   const max = Math.max(0, ...points.map((point) => point.visitors));
   const description = points.map((point) => `${point.date}: ${point.visitors} visitors`).join(', ');
   return <div ref={chartRef} className={h.trafficChart}>
     <span id={`project-traffic-${projectId}`} className={h.visuallyHidden}>{!data ? (error ? 'Traffic unavailable.' : 'Loading traffic.') : `${data.metrics.visitors} visitors and ${data.metrics.events} events in the last 7 IST calendar days. ${description}. ${error ? 'The latest refresh failed.' : 'Updates as live events arrive while visible.'}`}</span>
-    <div className={h.trafficHead}><span>Visitors <small>· last 7 days IST</small></span><span role="status">{error ? 'Update unavailable' : ''}</span></div>
-    {!data && !error ? <ChartSkeleton compact /> : !data ? <div className={h.chartMessage} role="status">Traffic unavailable</div> : points.length === 0 || max === 0 ? <Empty className={h.emptyTraffic}><EmptyHeader><EmptyMedia variant="icon"><BarChart3 aria-hidden="true" /></EmptyMedia><EmptyTitle>No visitors yet</EmptyTitle><EmptyDescription>Visits will appear here once your tracker receives events.</EmptyDescription></EmptyHeader></Empty> : <>
+    <div className={h.trafficHead}><span>Visitors <small>· last 7 days IST</small></span></div>
+    <DataRegion hasData={!!data} loading={isLoading} refreshing={isValidating} error={error ? 'Could not update traffic.' : undefined} retry={() => void mutate()} skeleton={<ChartSkeleton compact />}>
+    {!data ? null : points.length === 0 || max === 0 ? <Empty className={h.emptyTraffic}><EmptyHeader><EmptyMedia variant="icon"><BarChart3 aria-hidden="true" /></EmptyMedia><EmptyTitle>No visitors yet</EmptyTitle><EmptyDescription>Visits will appear here once your tracker receives events.</EmptyDescription></EmptyHeader></Empty> : <>
       <div className={h.projectArea} role="img" aria-label={`Daily visitors, IST. ${description}`}>
         <div className={h.projectMetric}><strong>{data.metrics.visitors.toLocaleString()}</strong><span>visitors this week</span></div>
         <ResponsiveContainer width="100%" height="100%">
@@ -163,7 +172,8 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
         </ResponsiveContainer>
       </div>
     </>}
-    {!data && !error ? <div className={h.chartTotal} aria-hidden="true"><span className={h.trafficPlaceholder} /></div> : data && <div className={h.chartTotal}><strong>{data.metrics.visitors.toLocaleString()}</strong> visitors <span>·</span> <strong>{data.metrics.events.toLocaleString()}</strong> events</div>}
+    {data && <div className={h.chartTotal}><strong>{data.metrics.visitors.toLocaleString()}</strong> visitors <span>·</span> <strong>{data.metrics.events.toLocaleString()}</strong> events</div>}
+    </DataRegion>
   </div>;
 }
 

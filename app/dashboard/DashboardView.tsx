@@ -888,7 +888,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
     );
   }, [clerkLoaded, isSignedIn, router]);
   const identity = useSWR<User>(clerkLoaded && isSignedIn ? '/api/me' : null, api, { dedupingInterval: 60_000 });
-  const workspace = useSWR<Project[]>(identity.data ? '/api/projects' : null, api, { dedupingInterval: 15_000 });
+  const workspace = useSWR<Project[]>(clerkLoaded && isSignedIn ? '/api/projects' : null, api, { dedupingInterval: 300_000 });
   const user = identity.data ?? null;
   const projects = workspace.data ?? NO_PROJECTS;
   const setProjects = useCallback((value: Project[] | ((current: Project[]) => Project[])) => {

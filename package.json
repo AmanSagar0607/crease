@@ -46,12 +46,15 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@clerk/testing": "^2.3.15",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/topojson-client": "^3.1.0",
+    "msw": "^3.0.9",
     "postcss": "^8.5.33",
     "shadcn": "^4.23.0",
     "tailwindcss": "^4.3.5",
