@@ -20,6 +20,7 @@ export type HookSidebarProps = Omit<ComponentProps<"nav">, "onChange"> & {
   onChange?: (index: number) => void;
   color?: string;
   dashed?: boolean;
+  showRail?: boolean;
 };
 
 const hrefOf = (item: HookSidebarItem) =>
@@ -96,6 +97,7 @@ export function HookSidebar({
   onChange,
   color = "#FC4C01",
   dashed = true,
+  showRail = true,
   className,
   ...props
 }: HookSidebarProps) {
@@ -166,13 +168,13 @@ export function HookSidebar({
         <Rail
           from={hoverFrom}
           y={hoverY}
-          visible={(pointerInside || focusInside) && hoverIndex !== activeIndex}
+          visible={showRail && (pointerInside || focusInside) && hoverIndex !== activeIndex}
           dashed={dashed}
           className="text-foreground/30"
         />
         <Rail
           y={activeY}
-          visible={activeY !== null}
+          visible={showRail && activeY !== null}
           color={color}
           dashed={dashed}
         />

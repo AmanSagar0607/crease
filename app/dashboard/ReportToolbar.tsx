@@ -1,7 +1,6 @@
 'use client';
 
 import { useId, useState } from 'react';
-import Link from 'next/link';
 import { format, parseISO, isValid } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -80,7 +79,7 @@ export default function ReportToolbar(props: Props) {
     if (conversion!==conversionEvent) onConversionEventChange(conversion.trim());
   };
   return <>
-    <Link href="/dashboard/home" className={s.backToDashboard}><ArrowLeft size={16} aria-hidden="true" />Back to dashboard</Link>
+    <a href="/dashboard/home" className={s.backToDashboard}><ArrowLeft size={16} aria-hidden="true" />Back to dashboard</a>
     <section className={s.toolbar} aria-label="Report controls">
     <div className={s.toolbarRow}>
       <Filters fields={fields} query={query} onQueryChange={change}
