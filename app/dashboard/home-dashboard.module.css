@@ -412,7 +412,7 @@
 .homeDashboard .workspace { min-height: 100vh; background: var(--paper); }
 .analyticsRail { position: fixed; left: max(16px, calc((100vw - 1240px) / 2 - 220px)); top: 112px; width: 200px; max-height: calc(100dvh - 136px); overflow: visible; z-index: 20; }
 .analyticsRail [data-slot='hook-sidebar-item'] { display: block; width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-block: 10px; padding-right: 16px; border: 0; background: transparent; box-shadow: none; font: inherit; font-size: 13px; min-height: 40px; }
-.sidebarScrollArea { height: min(680px, calc(100dvh - 184px)); padding-right: 12px; }
+.sidebarScrollArea { height: min(480px, calc(100dvh - 184px)); padding-right: 12px; }
 .sidebarScrollArea [data-slot='scroll-area-scrollbar'] { width: 4px; border: 0; padding: 0; }
 .sidebarScrollArea [data-slot='scroll-area-viewport'] { scrollbar-width: none; }
 .sidebarScrollArea [data-slot='scroll-area-viewport']::-webkit-scrollbar { display: none; }
