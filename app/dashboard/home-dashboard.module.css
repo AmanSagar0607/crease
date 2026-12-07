@@ -137,6 +137,8 @@
 .nav > .projectsButton:hover { background: color-mix(in srgb, var(--soft2) 35%, transparent); }
 .nav > .projectsButton .projectCount { height: 22px; min-width: 22px; padding: 0 5px; border-color: color-mix(in srgb, var(--line) 35%, transparent); background: transparent; font-size: 13px; }
 .projectsHead h2 { display: inline-flex; align-items: center; gap: 8px; }
+.projectActions { display: flex; align-items: center; gap: 10px; }
+@media(max-width:560px) { .projectsHead { flex-wrap: wrap; } .projectActions { margin-left: auto; } }
 .addWebsiteCard { align-self: stretch; display: flex; min-height: 230px; width: 100%; align-items: center; justify-content: center; flex-direction: column; gap: 10px; padding: 20px; border: 1px dashed var(--lineStrong); border-radius: 14px; background: transparent; color: var(--ink); cursor: pointer; }
 .addWebsiteCard:hover { border-color: var(--muted); background: var(--soft2); }
 .addWebsiteCard > span:last-child { color: var(--muted); font-size: 12px; }
