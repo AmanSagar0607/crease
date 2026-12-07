@@ -3,13 +3,18 @@
 .brand { display: inline-flex; flex-shrink: 0; align-items: center; }
 .actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .navButton { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); font-size: 13px; font-weight: 500; }
-.navButton:hover { background: var(--soft2); }
+.navButton { background: transparent; font-family: inherit; cursor: pointer; }
+.navButton:hover, .navButton[data-state='open'] { background: var(--soft2); color: var(--ink); }
 .trigger { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 2px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .trigger:hover, .trigger[data-state='open'] { background: var(--soft2); }
 .avatar { width: 32px; height: 32px; }
 .avatarFallback { background: #a347b8; color: white; font-size: 12px; }
 .menu { width: 258px; max-width: calc(100vw - 24px); padding: 6px 0; border-radius: 14px; box-shadow: 0 8px 24px #0000000d; }
-.identity { display: grid; gap: 5px; padding: 14px 16px 10px; font-size: 13px; font-weight: 400; }
+.identity { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; font-size: 13px; font-weight: 400; }
+.identity > div { display: grid; gap: 3px; min-width: 0; }
+.menu [role='menuitem'].row { justify-content: flex-start; }
+.menu .row svg { width: 16px; height: 16px; flex: none; }
+.menu .logout { color: var(--destructive); }
 .identity strong { font-weight: 500; }
 .identity span { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin-inline: 6px; padding: 10px; border-radius: 6px; color: var(--muted-foreground); font-size: 13px; font-weight: 400; }

@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { LogOut, PlusCircle } from 'lucide-react';
+import { LogOut, PlusCircle, UserRound, CreditCard, Settings, LifeBuoy, BookOpen } from 'lucide-react';
+import { DashboardMenuContent } from '@/components/examples/c-dropdown-menu-10';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
@@ -30,19 +31,24 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
         <Link href="/docs" className={styles.navButton}>Docs</Link>
         {navigation ? <DropdownMenu open={dashboardOpen} onOpenChange={setDashboardOpen} modal={false}>
           <DropdownMenuTrigger asChild><button type="button" className={styles.navButton} onPointerEnter={event => { if (event.pointerType === 'mouse') keepDashboardOpen(); }} onPointerLeave={closeDashboard}>Dashboard</button></DropdownMenuTrigger>
-          <DropdownMenuContent align="end" sideOffset={8} className={`w-52 ${styles.submenu}`} onPointerEnter={keepDashboardOpen} onPointerLeave={event => { if (!(event.relatedTarget instanceof Element && event.relatedTarget.closest('[role="menu"]'))) closeDashboard(); }}>{navigation}</DropdownMenuContent>
+          <DashboardMenuContent className={`w-56 ${styles.submenu}`} onPointerEnter={keepDashboardOpen} onPointerLeave={event => { if (!(event.relatedTarget instanceof Element && event.relatedTarget.closest('[role="menu"]'))) closeDashboard(); }}>{navigation}</DashboardMenuContent>
         </DropdownMenu> : <Link href="/dashboard/home" className={styles.navButton} onClick={homeClick}>Dashboard</Link>}
         <DropdownMenu>
           <DropdownMenuTrigger asChild><button type="button" className={styles.trigger} aria-label={`Open account menu for ${name}`}><Avatar className={styles.avatar} aria-hidden="true"><AvatarImage src={imageUrl} alt="" /><AvatarFallback className={styles.avatarFallback}>{initials}</AvatarFallback></Avatar></button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={8} className={styles.menu}>
-            <DropdownMenuLabel className={styles.identity}><strong>{name}</strong></DropdownMenuLabel>
-            <DropdownMenuItem asChild className={styles.row}><Link href="/account">Profile settings</Link></DropdownMenuItem>
-            {navigation ? <DropdownMenuSub><DropdownMenuSubTrigger className={styles.row}>Dashboard</DropdownMenuSubTrigger><DropdownMenuSubContent className={`w-52 ${styles.submenu}`}>{navigation}</DropdownMenuSubContent></DropdownMenuSub> : <DropdownMenuItem asChild className={styles.row}><Link href="/dashboard/home" onClick={homeClick}>Dashboard</Link></DropdownMenuItem>}
+            <DropdownMenuLabel className={styles.identity}><Avatar className={styles.avatar}><AvatarImage src={imageUrl} alt="" /><AvatarFallback>{initials}</AvatarFallback></Avatar><div><strong>{name}</strong><span>Personal account</span></div></DropdownMenuLabel>
+            <DropdownMenuSeparator className={styles.separator} />
+            <DropdownMenuItem asChild className={styles.row}><Link href="/account"><UserRound aria-hidden="true" />Profile</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild className={styles.row}><Link href="/account#subscription"><CreditCard aria-hidden="true" />Billing</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild className={styles.row}><Link href="/account"><Settings aria-hidden="true" />Settings</Link></DropdownMenuItem>
             {onAddWebsite ? <DropdownMenuItem className={styles.row} onSelect={onAddWebsite}>Add website<PlusCircle aria-hidden="true" /></DropdownMenuItem> : <DropdownMenuItem asChild className={styles.row}><Link href="/dashboard/home?new=1">Add website<PlusCircle aria-hidden="true" /></Link></DropdownMenuItem>}
             <DropdownMenuSeparator className={styles.separator} />
             <div className={styles.themeRow}><span>Theme</span><ThemeSwitcher small /></div>
             <DropdownMenuSeparator className={styles.separator} />
-            <DropdownMenuItem className={styles.row} onSelect={onSignOut}>Log Out<LogOut aria-hidden="true" /></DropdownMenuItem>
+            <DropdownMenuItem asChild className={styles.row}><a href="https://github.com/AmanSagar0607/crease/issues" target="_blank" rel="noreferrer"><LifeBuoy aria-hidden="true" />Support</a></DropdownMenuItem>
+            <DropdownMenuItem asChild className={styles.row}><Link href="/docs"><BookOpen aria-hidden="true" />Documentation</Link></DropdownMenuItem>
+            <DropdownMenuSeparator className={styles.separator} />
+            <DropdownMenuItem className={`${styles.row} ${styles.logout}`} onSelect={onSignOut}><LogOut aria-hidden="true" />Log out</DropdownMenuItem>
             <DropdownMenuSeparator className={styles.separator} />
             <div className={styles.upgradeWrap}><DropdownMenuItem asChild><Link href="/account#subscription" className={styles.upgrade}>Upgrade to Pro</Link></DropdownMenuItem></div>
           </DropdownMenuContent>
