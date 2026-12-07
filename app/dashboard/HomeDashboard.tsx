@@ -166,6 +166,7 @@ type SidebarPanel = 'main' | 'projects' | 'analytics' | 'domains' | 'developers'
 
 export default function HomeDashboard({ developerContext, developerApiOrigin, setup, onExitSetup, user, projects, busy, error, saving, name, domain, deleting, deleteTarget, dark, setName, setDomain, onDomainVerified, onFavourite, onCreate, onRetry, onSignOut, onTheme, onDelete, onConfirmDelete }: Props) {
   const [projectQuery, setProjectQuery] = useState("");
+  const [sitesMenuOpen, setSitesMenuOpen] = useState(false);
   const orderedProjects = [...projects].sort(compareProjectPriority);
   const visibleProjects = orderedProjects.filter(item => `${item.name} ${item.domain}`.toLowerCase().includes(projectQuery.trim().toLowerCase()));
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
@@ -264,9 +265,9 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
       <a className={s.skip} href="#home-main">Skip to content</a>
       <div className={h.workspace}>
         <DashboardHeader contentWidth={sidebarProjectId || routeProject ? 896 : 736} login={user?.login} name={user?.name} imageUrl={user?.imageUrl} onAddWebsite={openCreate} dark={dark} onHome={showProjects} onTheme={onTheme} onSignOut={onSignOut} navigation={<>
-          <DropdownMenuItem onSelect={showProjects}><Home aria-hidden="true" />Sites</DropdownMenuItem>
+          <DropdownMenuItem aria-expanded={sitesMenuOpen} aria-controls="dashboard-sites-list" onSelect={event => { event.preventDefault(); setSitesMenuOpen(open => !open); }}><Home aria-hidden="true" />Sites<ChevronDown className="ml-auto size-4" style={{ transform: sitesMenuOpen ? 'rotate(180deg)' : undefined }} aria-hidden="true" /></DropdownMenuItem>
+          {sitesMenuOpen && <div id="dashboard-sites-list" className="max-h-64 overflow-y-auto pl-4"><DropdownMenuItem onSelect={showProjects}>All sites</DropdownMenuItem>{orderedProjects.map(item => <DropdownMenuItem key={item.id} onSelect={() => openProject(item)}><FolderOpen aria-hidden="true" />{item.name}</DropdownMenuItem>)}</div>}
           <DropdownMenuItem onSelect={showDomainsList}><Globe aria-hidden="true" />Domains</DropdownMenuItem>
-          {orderedProjects.length > 0 && <><DropdownMenuSeparator /><div className="max-h-64 overflow-y-auto">{orderedProjects.map(item => <DropdownMenuItem key={item.id} onSelect={() => openProject(item)}><FolderOpen aria-hidden="true" />{item.name}</DropdownMenuItem>)}</div></>}
           {sidebarProject && <>
             <DropdownMenuSub><DropdownMenuSubTrigger><BarChart3 aria-hidden="true" />Analytics</DropdownMenuSubTrigger><DropdownMenuSubContent>{NAV_GROUPS.flatMap(group => group.items).map(({id,label,icon:Icon}) => <DropdownMenuItem key={id} onSelect={() => openProject(sidebarProject,id)}><Icon aria-hidden="true" />{label}</DropdownMenuItem>)}</DropdownMenuSubContent></DropdownMenuSub>
             <DropdownMenuSub><DropdownMenuSubTrigger>Settings</DropdownMenuSubTrigger><DropdownMenuSubContent>{PROJECT_NAV.map(section => {const Icon=PROJECT_ICONS[section]; return <DropdownMenuItem key={section} onSelect={() => openProject(sidebarProject,section)}><Icon aria-hidden="true" />{section[0].toUpperCase()+section.slice(1)}</DropdownMenuItem>;})}</DropdownMenuSubContent></DropdownMenuSub>

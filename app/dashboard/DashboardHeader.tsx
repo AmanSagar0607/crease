@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { LogOut, PlusCircle, UserRound, CreditCard, Settings, LifeBuoy, BookOpen } from 'lucide-react';
+import { LogOut, PlusCircle, UserRound, CreditCard, Settings, LifeBuoy, BookOpen, ChevronDown } from 'lucide-react';
 import { DashboardMenuContent } from '@/components/examples/c-dropdown-menu-10';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -30,7 +30,7 @@ export default function DashboardHeader({ login, name: displayName, imageUrl, on
       <div className={styles.actions}>
         <Link href="/docs" className={styles.navButton}>Docs</Link>
         {navigation ? <DropdownMenu open={dashboardOpen} onOpenChange={setDashboardOpen} modal={false}>
-          <DropdownMenuTrigger asChild><button type="button" className={styles.navButton} onPointerEnter={event => { if (event.pointerType === 'mouse') keepDashboardOpen(); }} onPointerLeave={closeDashboard}>Dashboard</button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><button type="button" className={styles.navButton} onPointerEnter={event => { if (event.pointerType === 'mouse') keepDashboardOpen(); }} onPointerLeave={closeDashboard}>Dashboard<ChevronDown size={14} aria-hidden="true" className={dashboardOpen ? styles.chevronOpen : undefined} /></button></DropdownMenuTrigger>
           <DashboardMenuContent className={`w-56 ${styles.submenu}`} onPointerEnter={keepDashboardOpen} onPointerLeave={event => { if (!(event.relatedTarget instanceof Element && event.relatedTarget.closest('[role="menu"]'))) closeDashboard(); }}>{navigation}</DashboardMenuContent>
         </DropdownMenu> : <Link href="/dashboard/home" className={styles.navButton} onClick={homeClick}>Dashboard</Link>}
         <DropdownMenu>
