@@ -37,7 +37,7 @@ type Props = {
   developerApiOrigin?: string;
   setup: ReactNode;
   onExitSetup: () => void;
-  user: { login: string } | null; projects: Project[]; busy: boolean; error: string; saving: boolean;
+  user: { login: string; name?: string; imageUrl?: string } | null; projects: Project[]; busy: boolean; error: string; saving: boolean;
   name: string; domain: string; deleting: boolean; deleteTarget: Project | null; dark: boolean;
   onDomainVerified: (id: string, verified: boolean) => void;
   onFavourite: (id: string, favorite: boolean) => Promise<void>;
@@ -257,7 +257,7 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
     <div className={`${s.dashboard} ${h.homeDashboard}`}>
       <a className={s.skip} href="#home-main">Skip to content</a>
       <div className={h.workspace}>
-        <DashboardHeader login={user?.login} dark={dark} onHome={showProjects} onTheme={onTheme} onSignOut={onSignOut} navigation={<>
+        <DashboardHeader login={user?.login} name={user?.name} imageUrl={user?.imageUrl} onAddWebsite={openCreate} dark={dark} onHome={showProjects} onTheme={onTheme} onSignOut={onSignOut} navigation={<>
           <DropdownMenuItem onSelect={showProjects}><Home aria-hidden="true" />All websites</DropdownMenuItem>
           <DropdownMenuItem onSelect={openCreate}><Plus aria-hidden="true" />Add website</DropdownMenuItem>
           <DropdownMenuItem onSelect={showDomainsList}><Globe aria-hidden="true" />Domains</DropdownMenuItem>

@@ -13,8 +13,10 @@ export async function GET() {
     [user.firstName, user.lastName].filter(Boolean).join(' ') ??
     user.id;
 
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || user.username || 'Account';
+
   return NextResponse.json(
-    { id: user.id, login },
+    { id: user.id, login, name, imageUrl: user.imageUrl },
     { headers: { 'Cache-Control': 'private, no-store' } },
   );
 }

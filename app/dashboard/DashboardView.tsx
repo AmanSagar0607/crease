@@ -64,7 +64,7 @@ import s from './dashboard.module.css';
 
 registerLocale(englishLocale);
 
-type User = { id: string; login: string };
+type User = { id: string; login: string; name?: string; imageUrl?: string };
 export type Project = {
   id: string;
   name: string;
@@ -1512,7 +1512,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
         Skip to content
       </a>
 
-      {!isDesignLab && !isEmbedded && <DashboardHeader login={user?.login} dark={resolvedTheme === 'dark'} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onSignOut={() => void logout()} navigation={<>
+      {!isDesignLab && !isEmbedded && <DashboardHeader login={user?.login} name={user?.name} imageUrl={user?.imageUrl} dark={resolvedTheme === 'dark'} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onSignOut={() => void logout()} navigation={<>
         <DropdownMenuItem asChild><Link href="/dashboard/home">All websites</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link href="/dashboard/home?new=1">Add website</Link></DropdownMenuItem>
         {project && <>
