@@ -428,3 +428,8 @@
 .sidebarSiteIcon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
 .sidebarSiteIcon > * { width: 18px; height: 18px; min-width: 18px; border: 0; border-radius: 4px; font-size: 11px; }
 .sidebarSiteIcon img, .sidebarSiteIcon svg { width: 16px; height: 16px; object-fit: contain; }
+.sitesScrollArea { height: auto; max-height: min(480px, calc(100dvh - 228px)); }
+.sitesScrollArea [data-slot='scroll-area-viewport'] { max-height: min(480px, calc(100dvh - 228px)); }
+.sitesScrollArea [data-slot='scroll-area-scrollbar'] { display: none; }
+.seeMoreSites { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 20px; border: 0; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 13px; cursor: pointer; }
+.seeMoreSites:hover { color: var(--foreground); }
