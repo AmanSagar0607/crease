@@ -511,3 +511,20 @@
   margin-bottom: 16px;
   --ring: var(--muted-foreground);
 }
+.setupFooter .skipSetup {
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid var(--lineStrong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  --ring: var(--muted-foreground);
+}
+.setupFooter .skipSetup:hover {
+  background: var(--soft2);
+  border-color: var(--muted);
+}
