@@ -526,3 +526,18 @@ html body [role^='menuitem']:is(:focus, :focus-visible, :hover) {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* Renaming is a neutral action; retain red only for actual errors. */
+.rename-project-dialog {
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --ring: var(--muted-foreground);
+  --focus: var(--muted-foreground);
+}
+.rename-project-dialog input:focus-visible {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: 2px;
+}
+.rename-project-dialog [data-slot='dialog-footer'] {
+  background: transparent;
+}

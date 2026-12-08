@@ -259,7 +259,7 @@
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* Keep project summaries compact even when the workspace is wide. */
-.columns.withProjects .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 360px)); gap: 16px; }
+.columns.withProjects .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .card { height: 100%; padding: 14px; background: var(--paper); }
 .cardHead { gap: 10px; min-height: 54px; padding-right: 40px; padding-bottom: 10px; }
 .cardHead > svg { width: 32px; height: 32px; padding: 8px; border-radius: 6px; }
