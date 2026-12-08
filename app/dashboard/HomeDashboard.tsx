@@ -25,7 +25,7 @@ import { HookSidebar } from '@/components/ui/hook-sidebar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ScrollArea as ProjectScrollArea } from '@base-ui/react/scroll-area';
 import '@/components/ui/search.css';
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, BarChart3, ChevronDown, ChevronRight, FolderOpen, Globe, Home, MoreHorizontal, PanelLeft, Plus, Star } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/components/ui/dropdown-menu';
 import { ProjectDeleteDialog } from '@/components/ui/project-delete-dialog';
@@ -180,7 +180,7 @@ function ProjectTraffic({ projectId, onActivity }: { projectId: string; onActivi
 
 type SidebarPanel = 'main' | 'projects' | 'analytics' | 'domains' | 'developers';
 
-export default function HomeDashboard({ developerContext, developerApiOrigin, setup, onExitSetup, user, projects, busy, error, saving, name, domain, deleting, deleteTarget, dark, setName, setDomain, onDomainVerified, onRename, onFavourite, onCreate, onRetry, onSignOut, onTheme, onDelete, onConfirmDelete }: Props) {
+function HomeDashboardContent({ developerContext, developerApiOrigin, setup, onExitSetup, user, projects, busy, error, saving, name, domain, deleting, deleteTarget, dark, setName, setDomain, onDomainVerified, onRename, onFavourite, onCreate, onRetry, onSignOut, onTheme, onDelete, onConfirmDelete }: Props) {
   const [renameTarget, setRenameTarget] = useState<Project | null>(null);
   const [renameName, setRenameName] = useState("");
   const [renameBusy, setRenameBusy] = useState(false);
@@ -316,4 +316,8 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
       <ProjectDeleteDialog name={deleteTarget?.name ?? null} busy={deleting} error={error} onCancel={() => onDelete(null)} onConfirm={onConfirmDelete} />
     </div>
   );
+}
+
+export default function HomeDashboard(props: Props) {
+  return <Suspense fallback={<WorkspaceReportSkeleton section="pending" />}><HomeDashboardContent {...props} /></Suspense>;
 }
