@@ -1,6 +1,21 @@
 import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 import { clerkConfigured } from './lib/clerk-config';
+import { createNextCrawlerProxy } from '@aman-sagar06077/zappa-analytics/next-crawler';
+
+// Optional telemetry must never interrupt authentication or page responses.
+const collectCrawlerRequest = (() => {
+  try {
+    return createNextCrawlerProxy({
+      projectId: process.env.ZAPPA_PROJECT_ID || process.env.NEXT_PUBLIC_ZAPPA_PROJECT_ID,
+      crawlerKey: process.env.ZAPPA_CRAWLER_KEY,
+      onDiagnostic: ({ code, statusCode }) => console.warn('[Zappa crawler]', code, statusCode ?? ''),
+    });
+  } catch {
+    console.warn('[Zappa crawler]', 'invalid_configuration');
+    return () => false;
+  }
+})();
 
 const publicApiPaths = new Set(['/api/events', '/api/ai-crawlers', '/api/waitlist', '/api/clerk-webhook']);
 
@@ -33,9 +48,12 @@ const clerkProxy = clerkConfigured
   : null;
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  const pathname = request.nextUrl.pathname;
+  if (!pathname.startsWith('/api/') && !isProtectedPage(pathname)) {
+    collectCrawlerRequest(request, event);
+  }
   if (clerkProxy) return clerkProxy(request, event);
 
-  const pathname = request.nextUrl.pathname;
   if (isProtectedApi(pathname)) {
     return NextResponse.json({ error: 'Authentication is not configured for this environment.' }, { status: 503 });
   }
@@ -49,5 +67,10 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ['/dashboard(.*)', '/account(.*)', '/api(.*)'],
+  matcher: [
+    '/dashboard(.*)',
+    '/account(.*)',
+    '/api(.*)',
+    '/((?!api(?:/|$)|_next(?:/|$)|.*\\.(?:avif|bmp|css|gif|ico|jpe?g|js|map|mjs|png|svg|webp|woff2?|ttf|eot|pdf|zip|xml|txt|webmanifest)$).*)',
+  ],
 };
