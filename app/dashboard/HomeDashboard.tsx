@@ -7,7 +7,7 @@ import useSWR from 'swr';
 import DataRegion from '../data-region';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import DeveloperApis from './developers/DeveloperApis';
 import ApiKeysPage from './developers/api-keys/ApiKeysPage';
 import { DEVELOPER_NAV, developerHref, developerRoute } from './developers/navigation';
@@ -217,6 +217,8 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
   }, []);
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const routeQuery = searchParams.toString();
   const developer = developerContext || developerRoute(pathname);
   const routeProject = developer?.projectId || decodeURIComponent(pathname.match(/^\/dashboard\/projects\/([^/]+)\/?$/)?.[1] || '');
   const routeSection = developer?.section || '';
@@ -240,7 +242,7 @@ export default function HomeDashboard({ developerContext, developerApiOrigin, se
     syncProject();
     window.addEventListener('popstate', syncProject);
     return () => window.removeEventListener('popstate', syncProject);
-  }, [routeProject,routeSection]);
+  }, [routeProject, routeSection, routeQuery]);
   const [developerRange] = useState(() => dateRange('30'));
   const collectorState = useOverviewReport({projectId:routeProject || sidebarProjectId,range:developerRange,model:'first_touch',conversionEvent:'',refresh:0,enabled:!!user && !!routeProject && ['apis','installation','logs','api-keys'].includes(routeSection)});
   const sidebarProject = projects.find((item) => item.id === sidebarProjectId);
