@@ -1512,7 +1512,7 @@ function AuthenticatedDashboardView({ projectId, initialTab, developerApiOrigin,
         Skip to content
       </a>
 
-      {!isDesignLab && !isEmbedded && <DashboardHeader contentWidth={896} login={user?.login} name={user?.name} imageUrl={user?.imageUrl} dark={resolvedTheme === 'dark'} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onSignOut={() => void logout()} navigation={<>
+      {!isDesignLab && !isEmbedded && <DashboardHeader developerProjects={projects} activeProjectId={project?.id} contentWidth={896} login={user?.login} name={user?.name} imageUrl={user?.imageUrl} dark={resolvedTheme === 'dark'} onTheme={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} onSignOut={() => void logout()} navigation={<>
         <DropdownMenuItem asChild><Link href="/dashboard/home">Sites</Link></DropdownMenuItem>
         {project && <>
           <DropdownMenuSeparator />
