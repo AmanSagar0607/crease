@@ -451,3 +451,52 @@
 .sitesScrollArea [data-slot='scroll-area-scrollbar'] { display: none; }
 .seeMoreSites { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 20px; border: 0; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 13px; cursor: pointer; }
 .seeMoreSites:hover { color: var(--foreground); }
+
+/* Custom project scrolling keeps native scrollbar arrows out of the grid. */
+.projectsScroll {
+  position: relative;
+  width: 100%;
+  max-width: 736px;
+  min-width: 0;
+  margin-inline: auto;
+  overflow: hidden;
+}
+.projectsViewport {
+  max-height: max(240px, calc(100dvh - 180px));
+  padding-right: 12px;
+  overscroll-behavior-y: contain;
+  outline: none;
+}
+.projectsViewport:focus-visible {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.projectsScrollbar {
+  display: flex;
+  width: 8px;
+  padding: 1px;
+  margin-block: 4px;
+  border-radius: 999px;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.projectsScrollbar[data-hovering],
+.projectsScrollbar[data-scrolling],
+.projectsScroll:focus-within .projectsScrollbar {
+  opacity: 1;
+}
+.projectsScrollThumb {
+  width: 100%;
+  min-height: 24px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--foreground) 24%, transparent);
+}
+.projectsScrollThumb:hover,
+.projectsScrollThumb:active {
+  background: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .projectsScrollbar { transition: none; }
+}
