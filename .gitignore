@@ -33,3 +33,4 @@ packages/*/.npm-cache/
 
 !.agents/skills/apple-design/
 !.agents/skills/apple-design/SKILL.md
+.originkit/
