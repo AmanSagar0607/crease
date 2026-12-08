@@ -29,13 +29,14 @@ export default function Home() {
 
       <main id="main" className={h.home} tabIndex={-1}>
         <Hero />
-        <ProductPreview />
 
         <TrustStrip />
         <GridSpacer />
         <HeroPanel />
         <GridSpacer />
         <QuoteStrip />
+        <GridSpacer />
+        <ProductPreview />
 
         <GridSpacer />
         <BentoFeatures />
