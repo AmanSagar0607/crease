@@ -500,3 +500,14 @@
 @media (prefers-reduced-motion: reduce) {
   .projectsScrollbar { transition: none; }
 }
+.setupFlow {
+  width: 100%;
+  max-width: 766px;
+  min-width: 0;
+  margin-inline: auto;
+  align-self: start;
+}
+.setupBack {
+  margin-bottom: 16px;
+  --ring: var(--muted-foreground);
+}
