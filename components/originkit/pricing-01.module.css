@@ -1,0 +1,42 @@
+.section { --pricing-paper:#f0efeb;--pricing-ink:#24221f;--pricing-muted:#67625b;--pricing-card:#fffefa;--pricing-soft:#e6e2da;--pricing-line:#d5d0c7; padding:64px 24px 56px;background:var(--pricing-paper);color:var(--pricing-ink); }
+.header { max-width:760px;margin:0 auto 46px;text-align:center; }
+.badge { display:inline-flex;padding:7px 12px;border:1px solid var(--pricing-line);border-radius:7px;background:var(--pricing-card);font-size:11px;font-weight:600; }
+.header h1 { margin:24px 0 20px;font-family:'Instrument Serif',Georgia,serif;font-size:clamp(44px,5.4vw,72px);font-weight:400;line-height:1.04;letter-spacing:-.035em;text-wrap:balance; }
+.header h1 span { color:var(--pricing-muted); }
+.header p { max-width:580px;margin:0 auto;color:var(--pricing-muted);font-size:14px;line-height:1.75; }
+.cards { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:20px;max-width:1100px;margin:auto; }
+.card { display:flex;flex-direction:column;min-width:0;border:1px solid var(--pricing-line);border-radius:20px;background:var(--pricing-soft);box-shadow:0 2px 4px #24221f05;overflow:hidden; }
+.featured { border-color:#bd4a2c;box-shadow:0 0 0 1px #bd4a2c; }
+.surface { display:flex;flex-direction:column;gap:24px;padding:27px;border-radius:19px;background:var(--pricing-card);box-shadow:0 2px 5px #24221f08; }
+.cardTop { display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px; }
+.cardTop img { width:44px;height:44px; }
+.recommended { display:inline-flex;padding:6px 10px;border-radius:6px;background:var(--pricing-ink);color:var(--pricing-card);font-size:10px;font-weight:600;white-space:nowrap; }
+.planIntro { min-height:80px; }
+.planIntro h2 { margin:0 0 7px;font-size:20px;font-weight:600;letter-spacing:-.03em; }
+.planIntro p { margin:0;color:var(--pricing-muted);font-size:13px;line-height:1.65; }
+.price { display:flex;align-items:baseline;gap:8px; }
+.price strong { font-size:52px;font-weight:550;line-height:1;letter-spacing:-.06em; }
+.price span { color:var(--pricing-muted);font-size:12px; }
+.section .action { display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:12px;border:1px solid var(--pricing-ink);border-radius:8px;background:var(--pricing-ink);color:var(--pricing-card);font-size:13px;font-weight:600;transition:background 150ms; }
+.section .action:hover { background:#49433b;color:#fff; }
+.section .featured .action { background:#c12c10;border-color:#c12c10;color:#fff; }
+.section .featured .action:hover { background:#a8240c; }
+.features { display:flex;flex-direction:column;gap:12px;padding:24px 27px;margin:0;list-style:none; }
+.features li { display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.5; }
+.features svg { flex:none;margin-top:2px;color:#71634e; }
+.notice { display:flex;justify-content:space-between;align-items:center;gap:24px;max-width:1100px;margin:28px auto 0;padding:18px 22px;border:1px solid var(--pricing-line);border-radius:10px;background:var(--pricing-soft); }
+.notice p { margin:0;color:var(--pricing-muted);font-size:12px;line-height:1.7; }
+.notice strong { color:var(--pricing-ink);font-weight:600; }
+.notice a { display:inline-flex;align-items:center;gap:8px;flex:none;padding:9px 12px;border:1px solid var(--pricing-line);border-radius:6px;background:var(--pricing-card);font-size:12px;font-weight:600; }
+.benefits { display:flex;justify-content:center;flex-wrap:wrap;gap:24px;margin:28px 0 0;padding:0;list-style:none; }
+.benefits li { display:flex;align-items:center;gap:7px;color:var(--pricing-muted);font-size:12px; }
+.section a:focus-visible { outline:2px solid #c12c10;outline-offset:4px; }
+:global([data-theme='dark']) .section { --pricing-paper:#171614;--pricing-ink:#f1ede5;--pricing-muted:#b8b1a7;--pricing-card:#22201c;--pricing-soft:#2b2822;--pricing-line:#49433a; }
+:global([data-theme='dark']) .features svg { color:#c9b59a; }
+:global([data-theme='dark']) .section .action:hover { background:#d9d0c2;color:#191715; }
+:global([data-theme='dark']) .section .featured .action:hover { background:#a8240c;color:#fff; }
+@media(max-width:900px) { .cards{gap:12px}.surface{padding:20px}.features{padding:22px 20px}.recommended{font-size:9px;padding:5px 7px}.planIntro{min-height:100px} }
+@media(max-width:700px) { .section{padding:44px 20px}.header{margin-bottom:32px}.cards{grid-template-columns:minmax(0,420px);justify-content:center;gap:20px}.surface{padding:26px}.planIntro{min-height:0}.features{padding:24px 26px}.notice{align-items:flex-start;flex-direction:column;gap:14px}.benefits{gap:14px;font-size:11px}.header p br{display:none} }
+@media(prefers-reduced-motion:reduce) { .action{transition:none} }
+
+.section .featured .action { color:#fff; }

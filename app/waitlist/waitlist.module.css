@@ -277,3 +277,13 @@
   .submit { transition: none; }
   .spinner { animation-duration: 2s; }
 }
+
+/* The real form inherits its surface colors from the early-access composition. */
+.emailInput { color:var(--waitlist-ink) !important; }
+:global([data-theme='dark']) .emailInput { background:#24211d !important;border-color:#4f483e !important;color:var(--waitlist-ink) !important; }
+:global([data-theme='dark']) .consentCopy label { color:#d0c7ba; }
+:global([data-theme='dark']) .checkbox { background:#24211d;border-color:#706352; }
+:global([data-theme='dark']) .checkbox:checked { background:var(--waitlist-accent);border-color:var(--waitlist-accent); }
+:global([data-theme='dark']) .error { color:#ff9d86; }
+:global([data-theme='dark']) .success { background:#1c3023;border-color:#33543d; }
+:global([data-theme='dark']) .success p { color:#c9e4ce; }

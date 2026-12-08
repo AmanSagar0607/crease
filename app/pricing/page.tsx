@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Pricing01 from '@/components/originkit/pricing-01';
+import ZappaWordmark from '../zappa-wordmark';
 import Link from 'next/link';
 import ThemeToggle from '../theme-toggle';
 import p from './pricing.module.css';
@@ -26,7 +28,7 @@ const plans = [
       'GitHub installation PR',
       'Community support',
     ],
-    action: { label: 'Start free', href: '/dashboard', style: 'secondary' },
+    action: { label: 'Start free', href: '/dashboard/home', style: 'secondary' },
   },
   {
     name: 'Open source',
@@ -53,7 +55,7 @@ const plans = [
       'Early access to new features',
       'Input on the roadmap',
     ],
-    action: { label: 'Open dashboard', href: '/dashboard', style: 'primary' },
+    action: { label: 'Open dashboard', href: '/dashboard/home', style: 'primary' },
     featured: true,
   },
 ] as const;
@@ -95,20 +97,6 @@ const faqs = [
   },
 ];
 
-function Check() {
-  return (
-    <svg className={p.check} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="m3.5 8.4 2.9 2.9 6.1-6.6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export default function Pricing() {
   return (
     <div className={s.landing}>
@@ -118,7 +106,7 @@ export default function Pricing() {
 
       <div className={s.navWrap}>
         <nav className={s.nav} aria-label="Main navigation">
-          <Link className={s.brand} href="/">Zappa</Link>
+          <Link className={s.brand} href="/" aria-label="Zappa home"><ZappaWordmark /></Link>
           <div className={s.navLinks}>
             <Link href="/#how">How it works</Link>
             <Link className={p.navActive} href="/pricing" aria-current="page">
@@ -127,7 +115,7 @@ export default function Pricing() {
             <Link href="/docs">Docs</Link>
           </div>
           <div className={s.navEnd}>
-            <ThemeToggle />
+            <ThemeToggle iconOnly />
             <Link className={s.navAction} href="/dashboard/home">
               Open dashboard
             </Link>
@@ -136,82 +124,7 @@ export default function Pricing() {
       </div>
 
       <main id="main">
-        <section className={p.hero}>
-          <span className={p.eyebrow}>PRICING</span>
-          <h1 className={p.heroTitle}>
-            Free while it’s early.
-            <br />
-            Free for every project, today.
-          </h1>
-          <p className={p.heroLead}>
-            Hosted Zappa is free for unlimited projects while it is in early access. Self-host
-            the same stack whenever you like. When paid plans arrive, existing projects will hear
-            about it well before anything changes.
-          </p>
-          <div className={p.heroActions}>
-            <Link className={`${s.btn} ${s.btnPrimary}`} href="/dashboard/home">
-              Open dashboard <span aria-hidden="true">↗</span>
-            </Link>
-            <a className={`${s.btn} ${s.btnSecondary}`} href={repo}>
-              Read the source
-            </a>
-          </div>
-          <p className={p.heroNote}>No credit card. No trial timer. No sales call.</p>
-        </section>
-
-        <section className={p.plans} aria-label="Plans">
-          <div className={p.plansGrid}>
-            {plans.map((plan) => (
-              <article
-                className={`${p.plan} ${'featured' in plan && plan.featured ? p.planFeatured : ''}`}
-                key={plan.name}
-              >
-                <div className={p.planTop}>
-                  <span className={p.planName}>{plan.name}</span>
-                  {'featured' in plan && plan.featured && (
-                    <span className={p.planBadge}>Recommended</span>
-                  )}
-                </div>
-                <div className={p.planPrice}>
-                  <strong>{plan.price}</strong>
-                  <span>{plan.period}</span>
-                </div>
-                <p className={p.planDesc}>{plan.description}</p>
-                <ul className={p.planFeatures}>
-                  {plan.features.map((feature) => (
-                    <li key={feature}>
-                      <Check />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                {plan.action.href.startsWith('http') ? (
-                  <a
-                    className={`${s.btn} ${
-                      plan.action.style === 'primary' ? s.btnPrimary : s.btnSecondary
-                    } ${p.planAction}`}
-                    href={plan.action.href}
-                  >
-                    {plan.action.label}
-                  </a>
-                ) : (
-                  <Link
-                    className={`${s.btn} ${
-                      plan.action.style === 'primary' ? s.btnPrimary : s.btnSecondary
-                    } ${p.planAction}`}
-                    href={plan.action.href}
-                  >
-                    {plan.action.label}
-                  </Link>
-                )}
-              </article>
-            ))}
-          </div>
-          <p className={p.guarantee}>
-            No credit card. No trial timer. Paid plans may arrive after early access — existing
-            projects will hear first.
-          </p>
-        </section>
+        <Pricing01 plans={plans} />
 
         <section className={p.compare} aria-labelledby="compare-title">
           <span className={p.eyebrow}>WHAT’S INCLUDED</span>
@@ -286,10 +199,7 @@ export default function Pricing() {
       <footer className={s.footer}>
         <div className={s.footerInner}>
           <div>
-            <Link className={s.footerBrand} href="/">
-              <span aria-hidden="true">✳</span>
-              Zappa
-            </Link>
+            <Link className={s.footerBrand} href="/" aria-label="Zappa home"><ZappaWordmark variant="footer" /></Link>
             <p className={s.footerTagline}>Analytics for the things you make.</p>
           </div>
           <div className={s.footerCol}>
